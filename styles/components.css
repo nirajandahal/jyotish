@@ -1,0 +1,898 @@
+/* ==========================================================================
+   Jyotish Vidya Peeth — Components, Charts, Cards, Drawers & Progressive UX
+   ========================================================================== */
+
+/* Progressive Disclosure Mode Controls */
+body[data-mode="simple"] .study-only {
+  display: none !important;
+}
+body[data-mode="study"] .simple-only {
+  display: none !important;
+}
+
+.app-container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+}
+
+/* Sticky Top Navigation Header */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.top-header-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--saffron), var(--marigold));
+  color: #FFFBEB;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: var(--shadow-glow);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.brand-subtitle {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Sticky Saffron-Gold Mode Switcher */
+.header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mode-switcher {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-glow);
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, var(--saffron), var(--marigold));
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(255, 107, 0, 0.35);
+}
+
+.theme-toggle-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--saffron);
+  color: var(--saffron);
+}
+
+/* Sub-navigation Tab Bar */
+.nav-tabs-bar {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 20px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.nav-tab:hover {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.nav-tab.active {
+  background: rgba(255, 107, 0, 0.14);
+  border-color: var(--saffron);
+  color: var(--saffron);
+}
+
+/* Birth Details Bar */
+.birth-bar {
+  margin-top: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.birth-bar-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.birth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--saffron);
+}
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(135deg, var(--saffron), var(--kumkum));
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(255, 107, 0, 0.35);
+}
+
+.btn-secondary {
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-secondary:hover {
+  border-color: var(--saffron);
+  color: var(--saffron);
+}
+
+.btn-study-cta {
+  margin-top: 10px;
+  background: rgba(255, 107, 0, 0.12);
+  color: var(--saffron);
+  border: 1px solid rgba(255, 107, 0, 0.35);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-study-cta:hover {
+  background: var(--saffron);
+  color: #FFFFFF;
+}
+
+/* Generic Card & Grid System */
+.section-panel {
+  display: none;
+  margin-top: 20px;
+  animation: fadeIn 0.22s ease;
+}
+
+.section-panel.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.card-elevated {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .grid-4, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* Badges & Clickable Vedic Entities */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.badge-saffron { background: rgba(255, 107, 0, 0.16); color: var(--saffron); border: 1px solid rgba(255, 107, 0, 0.35); }
+.badge-gold { background: rgba(245, 158, 11, 0.16); color: var(--marigold-bright); border: 1px solid rgba(245, 158, 11, 0.38); }
+.badge-benefic { background: var(--benefic-bg); color: var(--benefic); border: 1px solid rgba(16, 185, 129, 0.32); }
+.badge-malefic { background: var(--malefic-bg); color: var(--malefic); border: 1px solid rgba(239, 68, 68, 0.32); }
+.badge-caution { background: var(--caution-bg); color: var(--caution); border: 1px solid rgba(245, 158, 11, 0.32); }
+.badge-neutral { background: rgba(168, 162, 158, 0.14); color: var(--text-secondary); border: 1px solid rgba(168, 162, 158, 0.25); }
+
+.entity-link {
+  cursor: pointer;
+  border-bottom: 1px dashed var(--marigold);
+  color: inherit;
+  font-weight: 600;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.entity-link:hover {
+  color: var(--saffron);
+  border-bottom-color: var(--saffron);
+}
+
+/* Rashi Selector 12-Grid */
+.rashi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .rashi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .rashi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.rashi-card {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.rashi-card:hover {
+  border-color: var(--saffron);
+  transform: translateY(-2px);
+}
+
+.rashi-card.active {
+  background: linear-gradient(145deg, rgba(255, 107, 0, 0.18), rgba(245, 158, 11, 0.14));
+  border-color: var(--saffron);
+  box-shadow: var(--shadow-glow);
+}
+
+.rashi-card .sym {
+  font-size: 1.35rem;
+  display: block;
+  color: var(--marigold-bright);
+}
+
+.rashi-card .name {
+  font-weight: 700;
+  font-size: 0.84rem;
+  display: block;
+}
+
+.rashi-card .sub {
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+}
+
+/* Kundali Layout & North Indian Diamond SVG Chart */
+.kundali-split {
+  display: grid;
+  grid-template-columns: minmax(320px, 470px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .kundali-split { grid-template-columns: 1fr; }
+}
+
+.chart-wrapper {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.kundali-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.house-poly {
+  fill: var(--chart-fill);
+  stroke: var(--chart-stroke);
+  stroke-width: 1.6;
+  cursor: pointer;
+  transition: fill 0.15s ease;
+}
+
+.house-poly:hover {
+  fill: var(--chart-house-hover);
+}
+
+.house-poly.locked {
+  fill: var(--chart-house-locked);
+  stroke: var(--saffron);
+  stroke-width: 2.5;
+}
+
+.house-poly.owned-highlight {
+  fill: rgba(255, 107, 0, 0.12);
+}
+
+.chart-house-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  fill: var(--text-muted);
+  pointer-events: none;
+}
+
+.chart-rashi-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--marigold-bright);
+  pointer-events: none;
+}
+
+.chart-planet-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chart-transit-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #38BDF8;
+}
+
+/* Floating Chart Hover Tooltip */
+.chart-tooltip {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--saffron);
+  border-radius: 12px;
+  padding: 10px 13px;
+  max-width: 280px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  font-size: 0.8rem;
+  display: none;
+}
+
+/* 4-Step Parashari Deduction Chain Cards */
+.deduction-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.deduction-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .deduction-steps { grid-template-columns: 1fr; }
+}
+
+.step-box {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 0.83rem;
+}
+
+.step-box-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--marigold-bright);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.cancellation-box {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.cancellation-box.cancelled {
+  background: var(--benefic-bg);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+}
+
+.cancellation-box.active {
+  background: var(--malefic-bg);
+  border: 1px solid rgba(239, 68, 68, 0.38);
+}
+
+.cancellation-box.partial,
+.cancellation-box.neutral {
+  background: var(--caution-bg);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+
+/* Conjunction (Yuti) Synthesis Card */
+.yuti-card {
+  background: linear-gradient(155deg, var(--bg-surface-elevated), var(--bg-surface));
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--saffron);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.yuti-triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .yuti-triad { grid-template-columns: 1fr; }
+}
+
+.yuti-col {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.84rem;
+}
+
+/* 5-Level Vimshottari Dasha Explorer */
+.dasha-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.crumb-btn {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.crumb-btn.active {
+  border-color: var(--saffron);
+  color: var(--saffron);
+}
+
+.dasha-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1100px) {
+  .dasha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .dasha-grid { grid-template-columns: 1fr; }
+}
+
+.dasha-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dasha-card:hover {
+  border-color: var(--marigold);
+  transform: translateY(-2px);
+}
+
+.dasha-card.inspected {
+  border-color: var(--saffron);
+  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.25), var(--shadow-glow);
+  background: var(--bg-surface-elevated);
+}
+
+.dasha-card.active-now {
+  border-color: var(--marigold-bright);
+}
+
+.active-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.18);
+  color: var(--benefic);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.active-pulse::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--benefic);
+  animation: pulseDot 1.6s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.35); }
+}
+
+/* Planetary Table */
+.data-table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.data-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.data-table tr:hover td {
+  background: rgba(255, 107, 0, 0.05);
+}
+
+/* Sarvashtakavarga Grid */
+.sav-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .sav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .sav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.sav-cell {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+
+.sav-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+/* Jyotish Reference Slide-Over Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  z-index: 150;
+  display: none;
+}
+
+.drawer-backdrop.open {
+  display: block;
+}
+
+.ref-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(540px, 95vw);
+  height: 100vh;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-strong);
+  z-index: 160;
+  transform: translateX(102%);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+}
+
+.ref-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.ref-drawer-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-surface-elevated);
+}
+
+.ref-drawer-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Pill Selector */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill-btn {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.pill-btn:hover {
+  border-color: var(--saffron);
+  color: var(--text-primary);
+}
+
+.pill-btn.active {
+  background: var(--saffron);
+  border-color: var(--saffron);
+  color: #FFFFFF;
+}
+
+/* News Feed Items */
+.news-item {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sutra-quote {
+  font-family: 'Cinzel', Georgia, serif;
+  font-style: italic;
+  color: var(--marigold-bright);
+  border-left: 3px solid var(--saffron);
+  padding-left: 12px;
+  margin: 8px 0;
+  font-size: 0.88rem;
+}
+
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}

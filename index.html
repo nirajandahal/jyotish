@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jyotish Vidya Peeth — Interactive Vedic Astrology &amp; Janma Kundali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/theme.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body data-mode="simple" data-theme="night">
+  <!-- Sticky Top Navigation & Mode Switcher -->
+  <header class="top-header">
+    <div class="top-header-inner">
+      <div class="brand">
+        <div class="brand-emblem font-devanagari" aria-hidden="true">ॐ</div>
+        <div>
+          <h1 class="brand-title">Jyotish Vidya Peeth <span class="font-devanagari" style="font-weight:400; color: var(--marigold-bright);">ज्योतिष विद्या पीठ</span></h1>
+          <div class="brand-subtitle">
+            <span>Siddhanta Ephemeris · Parashari Kundali · Daily Panchang</span>
+            <span class="font-mono study-only" id="header-ayanamsa-pill" style="color: var(--marigold-bright);"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="mode-switcher" role="group" aria-label="Experience Mode">
+          <button type="button" class="mode-btn active" id="btn-mode-simple" data-mode="simple">✨ Simple Mode</button>
+          <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Jyotish Study Mode</button>
+        </div>
+        <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" title="Toggle Temple Night / Sacred Bhojpatra Parchment">
+          <span id="theme-toggle-icon">☀️</span>
+          <span id="theme-toggle-label">Bhojpatra Light</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs-bar" aria-label="Primary Sections">
+      <button type="button" class="nav-tab active" data-tab="daily">🌅 Daily Horoscope &amp; Panchang</button>
+      <button type="button" class="nav-tab" data-tab="kundali">☸ Janma Kundali &amp; Chart</button>
+      <button type="button" class="nav-tab" data-tab="dasha">⏳ Vimshottari Dasha</button>
+      <button type="button" class="nav-tab" data-tab="varga">◈ Shodashvarga &amp; Gochar</button>
+      <button type="button" class="nav-tab" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
+      <button type="button" class="nav-tab" data-tab="encyclopedia">📜 Jyotish Encyclopedia</button>
+      <button type="button" class="nav-tab" data-tab="news">📡 Cosmic News &amp; APIs</button>
+    </nav>
+  </header>
+
+  <main class="app-container">
+    <!-- Birth Details & Astronomical Configuration Bar -->
+    <section class="birth-bar" aria-label="Birth Chart Details">
+      <div class="birth-bar-header">
+        <div>
+          <strong class="font-vedic" style="font-size: 1rem;">Janma Details (Birth Profile)</strong>
+          <span class="muted" id="active-profile-meta" style="margin-left: 10px;"></span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="btn-use-now">Use Current Moment (Prashna)</button>
+          <button type="button" class="btn-secondary" id="btn-sample-chart">Load Sample Chart</button>
+        </div>
+      </div>
+
+      <form id="birth-form" class="birth-grid">
+        <div class="field">
+          <label for="inp-name">Native Name</label>
+          <input id="inp-name" type="text" value="Aarav Sharma" placeholder="Your Name" />
+        </div>
+        <div class="field">
+          <label for="inp-date">Birth Date</label>
+          <input id="inp-date" type="date" value="1995-08-14" required />
+        </div>
+        <div class="field">
+          <label for="inp-time">Birth Time (24h)</label>
+          <input id="inp-time" type="time" step="1" value="06:42:00" required />
+        </div>
+        <div class="field">
+          <label for="inp-city">City Preset</label>
+          <select id="inp-city"></select>
+        </div>
+        <div class="field">
+          <label for="inp-lat">Latitude (°N/+)</label>
+          <input id="inp-lat" type="number" step="0.0001" value="27.7172" required />
+        </div>
+        <div class="field">
+          <label for="inp-lon">Longitude (°E/+)</label>
+          <input id="inp-lon" type="number" step="0.0001" value="85.3240" required />
+        </div>
+        <div class="field">
+          <label for="inp-tz">UTC Offset (e.g. 5.75)</label>
+          <input id="inp-tz" type="text" value="+05:45" required />
+        </div>
+        <div class="field study-only">
+          <label for="inp-ayanamsa">Ayanamsa</label>
+          <select id="inp-ayanamsa">
+            <option value="lahiri">Chitrapaksha (Lahiri)</option>
+            <option value="kp">KP (Krishnamurti)</option>
+            <option value="raman">B.V. Raman</option>
+          </select>
+        </div>
+        <div class="field study-only">
+          <label for="inp-node">Lunar Node</label>
+          <select id="inp-node">
+            <option value="mean">Mean Rahu/Ketu</option>
+            <option value="true">True Rahu/Ketu</option>
+          </select>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn-primary">Compute Kundali</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 1: DAILY HOROSCOPE & TODAY'S PANCHANG -->
+    <section id="panel-daily" class="section-panel active">
+      <div id="daily-panchang-banner" class="card-elevated" style="margin-bottom: 18px;"></div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-title">
+          <span>Select Your Rashi (Moon Sign or Rising Sign)</span>
+          <button type="button" class="btn-secondary" id="btn-sync-natal-moon">Sync to My Natal Moon</button>
+        </div>
+        <div id="daily-rashi-selector" class="rashi-grid"></div>
+      </div>
+
+      <div id="daily-reading-container"></div>
+
+      <!-- Embedded Live Cosmic Feed Preview on Landing View (Simple Mode requirement #3) -->
+      <div class="card" style="margin-top: 20px;">
+        <div class="card-title">
+          <span>📡 Live Cosmic &amp; Panchang Wire</span>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="font-mono muted" id="news-countdown-inline" style="font-size:0.78rem;">Auto-refresh: 60s</span>
+            <button type="button" class="btn-secondary" id="btn-open-news-tab">View Full Feed →</button>
+          </div>
+        </div>
+        <div id="daily-news-preview" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: JANMA KUNDALI & INTERACTIVE NORTH INDIAN DIAMOND CHART -->
+    <section id="panel-kundali" class="section-panel">
+      <div class="kundali-split">
+        <!-- Left Column: Interactive SVG Chart & Controls -->
+        <div>
+          <div class="chart-wrapper">
+            <div class="card-title" style="margin-bottom:10px;">
+              <span id="chart-heading">D1 Lagna Kundali (North Indian)</span>
+              <span class="badge badge-gold font-mono" id="chart-lagna-badge"></span>
+            </div>
+
+            <div class="pill-row study-only" id="chart-varga-quickbar" style="margin-bottom: 10px;"></div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;" class="study-only">
+              <button type="button" class="pill-btn" id="btn-toggle-gochar">🛰️ Overlay Live Gochar (Transits)</button>
+              <button type="button" class="pill-btn" id="btn-clear-lock">Clear House Lock</button>
+            </div>
+
+            <div id="kundali-svg-container"></div>
+
+            <div class="muted study-only" style="margin-top:10px; font-size:0.78rem;">
+              Hover any house for instant Bhava preview · Click a house to lock &amp; draw <span style="color:var(--marigold-bright); font-weight:700;">Gold Benefic</span> / <span style="color:var(--malefic); font-weight:700;">Crimson Malefic</span> Drishti vectors · Click any planet or sign name to open its Lore Drawer.
+            </div>
+          </div>
+
+          <!-- House Click-Lock Inspector Card (Study Mode) -->
+          <div id="house-lock-inspector" class="card study-only" style="margin-top: 16px;"></div>
+        </div>
+
+        <!-- Right Column: Simple Summary OR Full Study Mode Deduction + Yuti Engine -->
+        <div>
+          <!-- Simple Mode Core Triad + Current Dasha + Practical Upayas -->
+          <div id="kundali-simple-view" class="simple-only"></div>
+
+          <!-- Study Mode Astronomical Telemetry + Planetary Table + Conjunction Synthesis + 4-Step Deduction -->
+          <div id="kundali-study-view" class="study-only"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 5-LEVEL VIMSHOTTARI DASHA EXPLORER -->
+    <section id="panel-dasha" class="section-panel">
+      <div id="dasha-explorer-container"></div>
+    </section>
+
+    <!-- TAB 4: SHODASHVARGA (8 DIVISIONAL CHARTS) & LIVE GOCHAR OVERLAY -->
+    <section id="panel-varga" class="section-panel">
+      <div id="varga-gochar-container"></div>
+    </section>
+
+    <!-- TAB 5: YOGAS, DOSHAS, SARVASHTAKAVARGA (337 BINDUS) & JAIMINI KARAKAS -->
+    <section id="panel-yogas" class="section-panel">
+      <div id="yogas-sav-jaimini-container"></div>
+    </section>
+
+    <!-- TAB 6: INTERCONNECTED JYOTISH ENCYCLOPEDIA -->
+    <section id="panel-encyclopedia" class="section-panel">
+      <div id="encyclopedia-container"></div>
+    </section>
+
+    <!-- TAB 7: REAL-TIME COSMIC NEWS FEED & FREE API CROSS-CHECK -->
+    <section id="panel-news" class="section-panel">
+      <div id="news-api-container"></div>
+    </section>
+  </main>
+
+  <!-- Floating Chart Hover Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip"></div>
+
+  <!-- Interconnected Jyotish Reference Slide-Over Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="ref-drawer" class="ref-drawer" aria-label="Jyotish Reference Drawer">
+    <div class="ref-drawer-head">
+      <div>
+        <div id="drawer-kicker" class="muted" style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em;"></div>
+        <h2 id="drawer-title" class="font-vedic" style="margin:2px 0 0; font-size:1.15rem;"></h2>
+      </div>
+      <button type="button" class="btn-secondary" id="btn-close-drawer">✕ Close</button>
+    </div>
+    <div id="drawer-body" class="ref-drawer-body"></div>
+  </aside>
+
+  <!-- Modular Vanilla JS Stack (Works cleanly over HTTP and file:// without build tools) -->
+  <script src="js/ephemeris.js"></script>
+  <script src="js/data-lore.js"></script>
+  <script src="js/data-matrix.js"></script>
+  <script src="js/jyotish-engine.js"></script>
+  <script src="js/api-news.js"></script>
+  <script src="js/chart-svg.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

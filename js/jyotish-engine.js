@@ -1,0 +1,1118 @@
+/**
+ * Jyotish Vidya Peeth — Core Vedic Deduction & Analysis Engine
+ * - 8 Shodashvarga Charts (D1, Chandra, D9, D10, D2, D7, D4, D12)
+ * - Dignity, Panchadha Maitri, Digbala, Functional Nature & Vargottama/Neecha Bhanga
+ * - Parashari Drishti (Aspects) & Visual Vectors
+ * - 4-Step Parashari Deduction Chain & Automated Chart Modifier/Cancellation Checks
+ * - Conjunction (Yuti) Synthesis Engine (Orb, Shadow, Mastery, Planetary Chemistry)
+ * - 5-Level Vimshottari Dasha Explorer (MD -> AD -> PD -> Sookshma -> Prana)
+ * - Automated Yoga, Dosha, Sade Sati, Sarvashtakavarga (337 Bindus) & Jaimini Karakas
+ * - Daily Horoscope & Personalized Tarabala Calculator
+ */
+(function (global) {
+  'use strict';
+
+  const Eph = global.JyotishEphemeris;
+  const Lore = global.JyotishLore;
+  const Matrix = global.JyotishMatrix;
+
+  const MS_PER_DAY = 86400000;
+  const DAYS_PER_YEAR = 365.2425;
+
+  function houseOf(signIdx, lagnaSignIdx) {
+    return ((signIdx - lagnaSignIdx + 12) % 12) + 1;
+  }
+
+  function signOfHouse(houseNum, lagnaSignIdx) {
+    return (lagnaSignIdx + houseNum - 1) % 12;
+  }
+
+  function getVargaSign(lon, vargaKey) {
+    const d = Eph.norm360(lon);
+    const signIdx = Math.floor(d / 30);
+    const degInSign = d % 30;
+    const isOdd = (signIdx % 2) === 0; // Mesha(0), Mithuna(2), Simha(4)... are Odd
+
+    switch (vargaKey) {
+      case 'D1':
+        return signIdx;
+      case 'D9': {
+        const navIdx = Math.floor(d / (30 / 9));
+        return navIdx % 12;
+      }
+      case 'D10': {
+        const part = Math.floor(degInSign / 3); // 0..9
+        return isOdd ? (signIdx + part) % 12 : (signIdx + 8 + part) % 12;
+      }
+      case 'D2': {
+        if (degInSign < 15) return isOdd ? 4 : 3; // Leo : Cancer
+        return isOdd ? 3 : 4;
+      }
+      case 'D7': {
+        const part = Math.floor(degInSign / (30 / 7)); // 0..6
+        return isOdd ? (signIdx + part) % 12 : (signIdx + 6 + part) % 12;
+      }
+      case 'D4': {
+        const part = Math.floor(degInSign / 7.5); // 0..3
+        return (signIdx + part * 3) % 12;
+      }
+      case 'D12': {
+        const part = Math.floor(degInSign / 2.5); // 0..11
+        return (signIdx + part) % 12;
+      }
+      default:
+        return signIdx;
+    }
+  }
+
+  /**
+   * 5-fold Compound Friendship (Panchadha Maitri) between planet A and planet B (sign lord)
+   */
+  function getPanchadhaFriendship(planetId, targetSignLord, allPlanets) {
+    if (planetId === targetSignLord) return 'Own Sign';
+    const pInfo = Lore.PLANETS[planetId];
+    let natural = 'Neutral';
+    if (pInfo.friends.includes(targetSignLord)) natural = 'Friend';
+    else if (pInfo.enemies.includes(targetSignLord)) natural = 'Enemy';
+
+    const pSign = allPlanets[planetId].rashiIndex;
+    const lSign = allPlanets[targetSignLord].rashiIndex;
+    const dist = ((lSign - pSign + 12) % 12) + 1; // 1..12
+    const temporalFriend = [2, 3, 4, 10, 11, 12].includes(dist);
+
+    if (natural === 'Friend' && temporalFriend) return 'Adhi Mitra (Great Friend)';
+    if (natural === 'Friend' && !temporalFriend) return 'Sama (Neutral)';
+    if (natural === 'Neutral' && temporalFriend) return 'Mitra (Friend)';
+    if (natural === 'Neutral' && !temporalFriend) return 'Shatru (Enemy)';
+    if (natural === 'Enemy' && temporalFriend) return 'Sama (Neutral)';
+    return 'Adhi Shatru (Great Enemy)';
+  }
+
+  /**
+   * Functional Nature for a given Lagna (Parashari Principles)
+   */
+  function getFunctionalNature(planetId, lagnaSignIdx) {
+    if (planetId === 'Rahu' || planetId === 'Ketu') {
+      return {
+        label: 'Shadow Graha (Node)',
+        tag: 'shadow',
+        ruledHouses: [],
+        explanation: 'Nodes carry the results of the house they occupy and their sign dispositor.'
+      };
+    }
+
+    const ruledHouses = [];
+    for (let h = 1; h <= 12; h++) {
+      const s = signOfHouse(h, lagnaSignIdx);
+      if (Lore.RASHIS[s].ruler === planetId) ruledHouses.push(h);
+    }
+
+    const hasTrikona = ruledHouses.some((h) => [1, 5, 9].includes(h));
+    const hasKendra = ruledHouses.some((h) => [4, 7, 10].includes(h));
+    const hasLagna = ruledHouses.includes(1);
+    const hasDusthana = ruledHouses.some((h) => [6, 8, 12].includes(h));
+    const hasTrishadaya = ruledHouses.some((h) => [3, 6, 11].includes(h));
+    const isMaraka = ruledHouses.some((h) => [2, 7].includes(h));
+
+    let label = 'Neutral / Mixed';
+    let tag = 'neutral';
+    let explanation = `Rules house(s) ${ruledHouses.join(' & ')} for ${Lore.RASHIS[lagnaSignIdx].id} Lagna.`;
+
+    if (hasTrikona && hasKendra && !hasLagna && ruledHouses.length === 2) {
+      label = 'Yogakaraka (Supreme Benefic)';
+      tag = 'yogakaraka';
+      explanation = `Rules both a Kendra and a Trikona (Houses ${ruledHouses.join(' & ')}), making ${planetId} the chart's premier power-planet.`;
+    } else if (hasLagna || (hasTrikona && !hasDusthana)) {
+      label = 'Functional Benefic';
+      tag = 'benefic';
+      explanation = `Rules auspicious Trikona/Lagna house(s) (${ruledHouses.join(' & ')}), aligning with core Dharma and vitality.`;
+    } else if (hasDusthana && !hasTrikona) {
+      label = isMaraka ? 'Functional Malefic / Maraka' : 'Functional Malefic (Dusthana Lord)';
+      tag = 'malefic';
+      explanation = `Governs challenging house(s) ${ruledHouses.join(' & ')}; performs best when disciplined or placed in Upachaya/Vipareeta positions.`;
+    } else if (hasTrishadaya && !hasTrikona && !hasLagna) {
+      label = isMaraka ? 'Functional Malefic / Maraka' : 'Functional Malefic (Trishadaya)';
+      tag = 'malefic';
+      explanation = `Rules effort/desire house(s) ${ruledHouses.join(' & ')}; intensifies ambition with competitive tests.`;
+    } else if (hasKendra) {
+      const natBenefic = ['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(planetId);
+      label = natBenefic ? 'Kendra Lord (Kendradhipati Nuance)' : 'Kendra Lord (Active Strength)';
+      tag = isMaraka ? 'mixed' : 'benefic';
+      explanation = `Rules Kendra house(s) ${ruledHouses.join(' & ')}${isMaraka ? ' (with Maraka 7th/2nd nuance)' : ''}.`;
+    }
+
+    if (isMaraka && !label.includes('Maraka')) {
+      label += ' · Maraka';
+    }
+
+    return { label, tag, ruledHouses, explanation };
+  }
+
+  /**
+   * Houses aspected by a planet from its occupied house (Parashari Drishti)
+   */
+  function getAspectedHouses(planetId, occupiedHouse) {
+    const spec = Lore.PLANETS[planetId].specialAspects || [7];
+    return spec.map((offset) => ((occupiedHouse - 1 + offset - 1) % 12) + 1);
+  }
+
+  /**
+   * Build complete Kundali analysis object from birth inputs
+   */
+  function analyzeKundali(birthInput) {
+    const jd = Eph.toJulianDayUTC(
+      birthInput.year,
+      birthInput.month,
+      birthInput.day,
+      birthInput.hour,
+      birthInput.minute,
+      birthInput.second || 0,
+      birthInput.tz
+    );
+
+    const pos = Eph.calculatePositions(jd, birthInput.lat, birthInput.lon, {
+      ayanamsaMode: birthInput.ayanamsaMode || 'lahiri',
+      trueNode: Boolean(birthInput.trueNode)
+    });
+
+    const lagnaSign = pos.ascRashiIndex;
+    const moonSign = pos.planets.Moon.rashiIndex;
+
+    // Build all 8 Varga maps
+    const vargas = {};
+    ['D1', 'D9', 'D10', 'D2', 'D7', 'D4', 'D12'].forEach((vk) => {
+      const ascVSign = getVargaSign(pos.ascendant, vk);
+      const pMap = {};
+      Lore.PLANET_ORDER.forEach((pid) => {
+        const s = getVargaSign(pos.planets[pid].siderealLon, vk);
+        pMap[pid] = {
+          signIdx: s,
+          house: houseOf(s, ascVSign)
+        };
+      });
+      vargas[vk] = { ascSign: ascVSign, planets: pMap };
+    });
+    // Chandra (Moon) Lagna Chart
+    const chandraMap = {};
+    Lore.PLANET_ORDER.forEach((pid) => {
+      const s = pos.planets[pid].rashiIndex;
+      chandraMap[pid] = { signIdx: s, house: houseOf(s, moonSign) };
+    });
+    vargas.Chandra = { ascSign: moonSign, planets: chandraMap };
+
+    // Enrich planets with D1 house, dignity, functional nature, aspects, D9 Vargottama
+    const enrichedPlanets = {};
+    const houseResidents = {};
+    for (let h = 1; h <= 12; h++) houseResidents[h] = [];
+
+    Lore.PLANET_ORDER.forEach((pid) => {
+      const p = pos.planets[pid];
+      const info = Lore.PLANETS[pid];
+      const d1House = houseOf(p.rashiIndex, lagnaSign);
+      houseResidents[d1House].push(pid);
+
+      const signRuler = Lore.RASHIS[p.rashiIndex].ruler;
+      const d9Sign = vargas.D9.planets[pid].signIdx;
+      const isVargottama = d9Sign === p.rashiIndex;
+      const isDigbala = info.digbalaHouse === d1House;
+      const funcNature = getFunctionalNature(pid, lagnaSign);
+      const compoundFriend = getPanchadhaFriendship(pid, signRuler, pos.planets);
+
+      // Dignity Tier
+      let dignity = compoundFriend;
+      let dignityScore = 0;
+      if (info.exaltation && info.exaltation.sign === p.rashiIndex) {
+        dignity = 'Exalted (Uchcha)';
+        dignityScore = 3;
+      } else if (info.debilitation && info.debilitation.sign === p.rashiIndex) {
+        dignity = 'Debilitated (Neecha)';
+        dignityScore = -3;
+      } else if (info.moolatrikona && info.moolatrikona.sign === p.rashiIndex &&
+                 p.degInSign >= info.moolatrikona.start && p.degInSign <= info.moolatrikona.end) {
+        dignity = 'Moolatrikona';
+        dignityScore = 2.5;
+      } else if (info.ownSigns.includes(p.rashiIndex)) {
+        dignity = 'Own Sign (Swakshetra)';
+        dignityScore = 2;
+      } else if (compoundFriend.startsWith('Adhi Mitra')) {
+        dignityScore = 1.5;
+      } else if (compoundFriend.startsWith('Mitra')) {
+        dignityScore = 1;
+      } else if (compoundFriend.startsWith('Shatru')) {
+        dignityScore = -1;
+      } else if (compoundFriend.startsWith('Adhi Shatru')) {
+        dignityScore = -2;
+      }
+
+      const aspectedHouses = getAspectedHouses(pid, d1House);
+      const isNaturalBenefic = (pid === 'Jupiter' || pid === 'Venus' ||
+        (pid === 'Moon' && pos.isWaxing) || pid === 'Mercury');
+
+      enrichedPlanets[pid] = {
+        ...p,
+        info,
+        rashi: Lore.RASHIS[p.rashiIndex],
+        nakshatra: Lore.NAKSHATRAS[p.nakshatraIndex],
+        d1House,
+        signRuler,
+        dignity,
+        dignityScore,
+        compoundFriend,
+        funcNature,
+        isDigbala,
+        isVargottama,
+        d9SignIdx: d9Sign,
+        d9Rashi: Lore.RASHIS[d9Sign],
+        aspectedHouses,
+        isNaturalBenefic,
+        aspectType: isNaturalBenefic ? 'benefic' : 'malefic'
+      };
+    });
+
+    // Compute incoming aspects on each house & each planet
+    const houseAspects = {};
+    for (let h = 1; h <= 12; h++) houseAspects[h] = [];
+    Lore.PLANET_ORDER.forEach((pid) => {
+      const ep = enrichedPlanets[pid];
+      ep.aspectedHouses.forEach((targetH) => {
+        houseAspects[targetH].push({
+          fromPlanet: pid,
+          fromHouse: ep.d1House,
+          type: ep.aspectType,
+          isSpecial: Math.abs(((targetH - ep.d1House + 12) % 12) + 1) !== 7
+        });
+      });
+    });
+
+    // Neecha Bhanga check per debilitated planet
+    Lore.PLANET_ORDER.forEach((pid) => {
+      const ep = enrichedPlanets[pid];
+      ep.neechaBhanga = false;
+      ep.neechaBhangaReasons = [];
+      if (ep.dignity === 'Debilitated (Neecha)') {
+        const debSignLord = Lore.RASHIS[ep.rashiIndex].ruler;
+        const exSign = ep.info.exaltation.sign;
+        const exSignLord = Lore.RASHIS[exSign].ruler;
+        const lordFromLagna = enrichedPlanets[debSignLord].d1House;
+        const lordFromMoon = houseOf(enrichedPlanets[debSignLord].rashiIndex, moonSign);
+        const exLordFromLagna = enrichedPlanets[exSignLord].d1House;
+        const exLordFromMoon = houseOf(enrichedPlanets[exSignLord].rashiIndex, moonSign);
+
+        if ([1, 4, 7, 10].includes(lordFromLagna) || [1, 4, 7, 10].includes(lordFromMoon)) {
+          ep.neechaBhanga = true;
+          ep.neechaBhangaReasons.push(`Debilitation lord ${debSignLord} occupies a Kendra from Lagna or Moon.`);
+        }
+        if ([1, 4, 7, 10].includes(exLordFromLagna) || [1, 4, 7, 10].includes(exLordFromMoon)) {
+          ep.neechaBhanga = true;
+          ep.neechaBhangaReasons.push(`Exaltation lord ${exSignLord} sits in a Kendra.`);
+        }
+        if (ep.aspectedHouses.length && houseAspects[ep.d1House].some((a) => a.fromPlanet === debSignLord)) {
+          ep.neechaBhanga = true;
+          ep.neechaBhangaReasons.push(`Aspected by its sign dispositor ${debSignLord}.`);
+        }
+        if (ep.isVargottama || ep.d9SignIdx === exSign || Lore.PLANETS[pid].ownSigns.includes(ep.d9SignIdx)) {
+          ep.neechaBhanga = true;
+          ep.neechaBhangaReasons.push(`Strengthened in D9 Navamsa (${ep.d9Rashi.id}).`);
+        }
+      }
+    });
+
+    // House Summaries (Lords, Bhavat Bhavam, Residents, Aspects)
+    const houses = [];
+    for (let h = 1; h <= 12; h++) {
+      const sIdx = signOfHouse(h, lagnaSign);
+      const rashi = Lore.RASHIS[sIdx];
+      const lordId = rashi.ruler;
+      const lordPlanet = enrichedPlanets[lordId];
+      const bhavaInfo = Lore.BHAVAS[h - 1];
+      const lordPlacedHouse = lordPlanet.d1House;
+      const bhavatBhavamDist = ((lordPlacedHouse - h + 12) % 12) + 1;
+      houses.push({
+        house: h,
+        bhava: bhavaInfo,
+        rashi,
+        lordId,
+        lordPlanet,
+        lordPlacedHouse,
+        bhavatBhavamDist,
+        residents: houseResidents[h].map((id) => enrichedPlanets[id]),
+        incomingAspects: houseAspects[h]
+      });
+    }
+
+    // Build 4-Step Parashari Deduction & Automated Cancellation Checks for every planet
+    const deductions = {};
+    Lore.PLANET_ORDER.forEach((pid) => {
+      deductions[pid] = buildPlanetDeduction(enrichedPlanets[pid], houses, enrichedPlanets, pos);
+    });
+
+    // Build Conjunction (Yuti) Synthesis Cards for every house with >= 2 planets
+    const conjunctions = [];
+    for (let h = 1; h <= 12; h++) {
+      if (houseResidents[h].length >= 2) {
+        conjunctions.push(buildConjunctionSynthesis(h, houseResidents[h], enrichedPlanets, houses[h - 1], pos));
+      }
+    }
+
+    // Vimshottari Dasha
+    const dashaRoot = buildVimshottariRoot(pos.planets.Moon.siderealLon, jd, birthInput.tz);
+
+    // Automated Yogas, Doshas, SAV, Jaimini
+    const yogas = scanYogasAndDoshas(enrichedPlanets, houses, pos, lagnaSign, moonSign);
+    const sav = calculateAshtakavarga(enrichedPlanets, lagnaSign);
+    const jaimini = calculateJaiminiKarakas(enrichedPlanets, vargas.D9);
+
+    return {
+      birthInput,
+      jd,
+      positions: pos,
+      lagna: {
+        signIdx: lagnaSign,
+        rashi: Lore.RASHIS[lagnaSign],
+        degInSign: pos.ascDegInSign,
+        dms: pos.ascDMS,
+        nakshatra: Lore.NAKSHATRAS[pos.ascNakshatraIndex],
+        pada: pos.ascPada,
+        lordId: Lore.RASHIS[lagnaSign].ruler
+      },
+      vargas,
+      planets: enrichedPlanets,
+      houses,
+      deductions,
+      conjunctions,
+      dashaRoot,
+      yogas,
+      sav,
+      jaimini
+    };
+  }
+
+  /**
+   * 4-Step Parashari Deduction + Automated Chart Modifier & Cancellation Check
+   */
+  function buildPlanetDeduction(ep, houses, allPlanets, pos) {
+    const h = ep.d1House;
+    const matrixEntry = Matrix.HOUSE_PLANET_MATRIX[ep.id][h];
+    const houseObj = houses[h - 1];
+    const incoming = houseObj.incomingAspects;
+    const conjuncts = houseObj.residents.filter((r) => r.id !== ep.id);
+
+    const hasJupiterAspect = incoming.some((a) => a.fromPlanet === 'Jupiter') || conjuncts.some((c) => c.id === 'Jupiter');
+    const hasVenusAspect = incoming.some((a) => a.fromPlanet === 'Venus') || conjuncts.some((c) => c.id === 'Venus');
+    const hasBeneficSupport = hasJupiterAspect || hasVenusAspect ||
+      incoming.some((a) => a.type === 'benefic');
+    const hasMaleficPressure = incoming.some((a) => a.type === 'malefic') ||
+      conjuncts.some((c) => !c.isNaturalBenefic);
+
+    const isStrongDignity = ep.dignityScore >= 1 || ep.isVargottama || ep.neechaBhanga;
+    const isUpachaya = [3, 6, 10, 11].includes(h);
+    const isMaleficPlanet = ['Mars', 'Saturn', 'Rahu', 'Ketu', 'Sun'].includes(ep.id);
+
+    // Automated Chart Modifier & Cancellation Status
+    let status = 'Active (Standard Classical Expression)';
+    let statusTone = 'neutral';
+    const modifierReasons = [];
+
+    if (ep.id === 'Moon' && h === 4) {
+      if (pos.isWaxing && (hasJupiterAspect || ep.dignityScore >= 1)) {
+        status = 'Cancelled — Transformed into Benefic Protection';
+        statusTone = 'cancelled';
+        modifierReasons.push(`Waxing Moon (${pos.pakshaStrengthPct}% Shukla Bala) in ${ep.dignity}${hasJupiterAspect ? " + Guru's protective aspect" : ''} cancels classical Jalaghat/respiratory vulnerability, manifesting strongly as Matru Sukha, home, and vehicles.`);
+      } else if (!pos.isWaxing && hasMaleficPressure && !hasBeneficSupport) {
+        status = 'Active Caution — Monitor Fluid & Emotional Peace';
+        statusTone = 'active';
+        modifierReasons.push(`Waning Moon (${pos.paksha}) receives malefic pressure without Jupiter/Venus rescue—classical fluid/respiratory sensitivity and water caution remain relevant.`);
+      } else {
+        status = 'Partially Modified';
+        statusTone = 'partial';
+        modifierReasons.push(`Mixed Lunar modifiers (${pos.paksha}${hasBeneficSupport ? ', benefic aspect present' : ''}${hasMaleficPressure ? ', malefic influence noted' : ''}); practice balanced emotional and respiratory care.`);
+      }
+    } else if (ep.dignity === 'Debilitated (Neecha)') {
+      if (ep.neechaBhanga) {
+        status = 'Cancelled (Neecha Bhanga Raja Yoga Active)';
+        statusTone = 'cancelled';
+        modifierReasons.push(...ep.neechaBhangaReasons);
+      } else {
+        status = 'Active Debilitation Caution';
+        statusTone = 'active';
+        modifierReasons.push(`${ep.id} is debilitated in ${ep.rashi.id} without full cancellation; results require conscious effort and maturation.`);
+      }
+    } else if (isMaleficPlanet && isUpachaya) {
+      status = 'Constructive Override (Malefic in Upachaya Bhava)';
+      statusTone = 'cancelled';
+      modifierReasons.push(`Natural malefics gain constructive growth in Upachaya House ${h} (${houseObj.bhava.name}), converting classical friction into resilience and victory over time.`);
+    } else if (hasBeneficSupport && isStrongDignity) {
+      status = 'Fortified / Classical Caution Cancelled';
+      statusTone = 'cancelled';
+      if (hasJupiterAspect) modifierReasons.push("Jupiter's protective Drishti/association purifies and elevates this placement.");
+      if (isStrongDignity) modifierReasons.push(`Strong dignity (${ep.dignity}${ep.isVargottama ? ' + Vargottama' : ''}) stabilizes classical cautions.`);
+    } else if (hasMaleficPressure && !hasBeneficSupport && ep.dignityScore < 0) {
+      status = 'Active Classical Caution';
+      statusTone = 'active';
+      modifierReasons.push(`Unfriendly/weak dignity (${ep.dignity}) combined with malefic aspect/conjunction amplifies the classical caution.`);
+    } else {
+      status = 'Partially Modified';
+      statusTone = 'partial';
+      modifierReasons.push(`Dignity (${ep.dignity}) and mixed aspects moderate both the gifts and cautions of this placement.`);
+    }
+
+    if (ep.combust) {
+      modifierReasons.push(`Combust (Asta) at ${ep.sunOrb.toFixed(1)}° from Sun—internalizes outward expression and requires conscious clarity.`);
+    }
+    if (ep.retrograde && ep.id !== 'Rahu' && ep.id !== 'Ketu') {
+      modifierReasons.push(`Retrograde (Vakri) motion increases Chesta Bala (motional intensity), making results deeply internalized and persistent.`);
+    }
+
+    const step1 = `House ${h} (${houseObj.bhava.name}) governs ${houseObj.bhava.significations}. ${ep.id} (${ep.info.sanskrit}) brings natural Karakatvas: ${ep.info.karakatvas}.`;
+
+    const ruledText = ep.funcNature.ruledHouses.length
+      ? `Rules House(s) ${ep.funcNature.ruledHouses.join(' & ')} (${ep.funcNature.label}) and sits ${houseObj.bhavatBhavamDist} houses from its own house ${ep.funcNature.ruledHouses[0]}.`
+      : `Shadow node (${ep.funcNature.label}) acting as agent of sign lord ${ep.signRuler} (placed in House ${allPlanets[ep.signRuler].d1House}).`;
+    const step2 = `${ruledText} House ${h}'s own lord ${houseObj.lordId} sits in House ${houseObj.lordPlacedHouse} (${houseObj.bhavatBhavamDist}th from House ${h} by Bhavat Bhavam).`;
+
+    const step3 = `${ep.dms} in ${ep.rashi.id} (${ep.nakshatra.id} Pada ${ep.pada}, ruled by ${ep.nakshatra.dashaLord}). Dignity: ${ep.dignity}. ${ep.isDigbala ? 'Attains Digbala (Directional Strength)! ' : ''}${ep.id === 'Moon' ? `Paksha: ${pos.paksha} (${pos.pakshaStrengthPct}%). ` : ''}${ep.retrograde && ep.id !== 'Rahu' && ep.id !== 'Ketu' ? 'Retrograde (R). ' : ''}${ep.combust ? 'Combust (C). ' : ''}Navamsa (D9): ${ep.d9Rashi.id}${ep.isVargottama ? ' — VARGOTTAMA!' : ''}.`;
+
+    const incomingDesc = incoming.length
+      ? incoming.map((a) => `${a.fromPlanet} (${a.type} aspect from H${a.fromHouse})`).join(', ')
+      : 'No external planetary aspects on this house';
+    const conjDesc = conjuncts.length
+      ? conjuncts.map((c) => `${c.id} (${Eph.angDiff(ep.siderealLon, c.siderealLon).toFixed(1)}° orb)`).join(', ')
+      : 'None (solitary occupant)';
+    const step4 = `${ep.id} aspects House(s) ${ep.aspectedHouses.join(', ')}. Incoming Drishti: ${incomingDesc}. Conjunctions (Yuti): ${conjDesc}.`;
+
+    return {
+      matrixEntry,
+      status,
+      statusTone,
+      modifierReasons,
+      steps: { step1, step2, step3, step4 }
+    };
+  }
+
+  /**
+   * Conjunction (Yuti) Synthesis Card for Houses with >= 2 Planets
+   */
+  function buildConjunctionSynthesis(houseNum, planetIds, allPlanets, houseObj, pos) {
+    const residents = planetIds.map((id) => allPlanets[id]);
+    const pairs = [];
+    for (let i = 0; i < residents.length; i++) {
+      for (let j = i + 1; j < residents.length; j++) {
+        const a = residents[i];
+        const b = residents[j];
+        const key = [a.id, b.id].sort().join('+');
+        const orb = Eph.angDiff(a.siderealLon, b.siderealLon);
+        const orbTier = orb < 8 ? 'Tight / Intense (< 8°)' : (orb <= 16 ? 'Moderate (8°–16°)' : 'Wide / Diluted (> 16°)');
+        const pairData = Matrix.YUTI_PAIR_DATA[key] || {
+          name: `${a.id}–${b.id} Yuti`,
+          classicalRef: 'Parashari Planetary Synthesis',
+          shadow: `Combines ${a.id}'s and ${b.id}'s natural drives in House ${houseNum}, creating internal tension if either planet is weak or combust.`,
+          mastery: `Unites ${a.info.sanskrit} and ${b.info.sanskrit} in ${houseObj.bhava.name}, creating multi-dimensional skill in ${houseObj.bhava.significations.split(',')[0]}.`,
+          chemistry: `${a.id} (${a.info.element}) interacts with ${b.id} (${b.info.element}) inside ${houseObj.rashi.id} (${houseObj.rashi.element}).`
+        };
+        pairs.push({ a, b, orb, orbTier, pairData });
+      }
+    }
+
+    // Primary pair (tightest orb or most prominent classical yoga)
+    pairs.sort((x, y) => x.orb - y.orb);
+    const primary = pairs[0];
+
+    // Automated Cancellation & Dignity Checks for the Conjunction
+    const checks = [];
+    const isUpachaya = [3, 6, 10, 11].includes(houseNum);
+    if (isUpachaya) {
+      checks.push(`Upachaya Amplification: House ${houseNum} (${houseObj.bhava.name}) rewards intense or malefic conjunctions with compounding resilience over time.`);
+    }
+    const jupPresent = residents.some((r) => r.id === 'Jupiter') ||
+      houseObj.incomingAspects.some((a) => a.fromPlanet === 'Jupiter');
+    if (jupPresent) {
+      checks.push(`Jupiterian Grace: Guru's presence or Drishti elevates and stabilizes the conjunction's shadow expression.`);
+    }
+    residents.forEach((r) => {
+      if (r.dignityScore >= 2 || r.isVargottama) {
+        checks.push(`${r.id} holds strong dignity (${r.dignity}${r.isVargottama ? ', Vargottama in D9' : ''}), anchoring the Yuti constructively.`);
+      }
+      if (r.combust) {
+        checks.push(`${r.id} is combust (${r.sunOrb.toFixed(1)}° from Sun), internalizing its outward results.`);
+      }
+    });
+    const dispositor = allPlanets[houseObj.lordId];
+    checks.push(`Dispositor Audit: House lord ${houseObj.lordId} sits in House ${dispositor.d1House} (${dispositor.dignity}), governing ultimate delivery.`);
+
+    return {
+      house: houseNum,
+      bhava: houseObj.bhava,
+      rashi: houseObj.rashi,
+      planetIds,
+      residents,
+      pairs,
+      primary,
+      checks,
+      simpleSummary: `${primary.pairData.name} in your ${houseNum}th house (${houseObj.bhava.name.split(' ')[0]}): ${primary.pairData.mastery}`
+    };
+  }
+
+  /**
+   * 5-Level Vimshottari Dasha Tree Generator
+   * Level 0: Mahadasha -> 1: Antardasha -> 2: Pratyantardasha -> 3: Sookshma -> 4: Prana
+   */
+  const DASHA_LEVEL_NAMES = ['Mahadasha', 'Antardasha', 'Pratyantardasha', 'Sookshma', 'Prana'];
+
+  function buildVimshottariRoot(moonLon, birthJD, tzOffset) {
+    const nakSize = 360 / 27;
+    const nakIdx = Math.floor(moonLon / nakSize) % 27;
+    const fracTraversed = (moonLon % nakSize) / nakSize;
+    const fracRemaining = 1 - fracTraversed;
+
+    const firstLord = Lore.NAKSHATRAS[nakIdx].dashaLord;
+    const startIdx = Lore.DASHA_SEQUENCE.findIndex((d) => d.planet === firstLord);
+
+    const periods = [];
+    let cursorJD = birthJD;
+
+    // Generate full 120-year cycle (9 Mahadashas starting from birth Nakshatra lord)
+    for (let i = 0; i < 9; i++) {
+      const seq = Lore.DASHA_SEQUENCE[(startIdx + i) % 9];
+      const durYears = (i === 0) ? (seq.years * fracRemaining) : seq.years;
+      const durDays = durYears * DAYS_PER_YEAR;
+      const endJD = cursorJD + durDays;
+
+      // Exact theoretical start of the first Mahadasha (before birth) so sub-periods match classical balance!
+      const theoreticalStartJD = (i === 0) ? (endJD - seq.years * DAYS_PER_YEAR) : cursorJD;
+
+      periods.push({
+        level: 0,
+        levelName: DASHA_LEVEL_NAMES[0],
+        planet: seq.planet,
+        lineage: [seq.planet],
+        startJD: cursorJD,
+        theoreticalStartJD,
+        endJD,
+        fullSpanYears: seq.years,
+        durationDays: durDays,
+        startLabel: Eph.formatDateParts(Eph.jdToDateParts(cursorJD, tzOffset)),
+        endLabel: Eph.formatDateParts(Eph.jdToDateParts(endJD, tzOffset)),
+        balanceYears: i === 0 ? durYears : seq.years
+      });
+
+      cursorJD = endJD;
+    }
+
+    return {
+      birthJD,
+      tzOffset,
+      nakshatra: Lore.NAKSHATRAS[nakIdx],
+      fracRemainingPct: Math.round(fracRemaining * 1000) / 10,
+      periods
+    };
+  }
+
+  function generateSubDashas(parentPeriod, tzOffset) {
+    const nextLevel = parentPeriod.level + 1;
+    if (nextLevel > 4) return [];
+
+    const startIdx = Lore.DASHA_SEQUENCE.findIndex((d) => d.planet === parentPeriod.planet);
+    const parentTheoreticalStart = parentPeriod.theoreticalStartJD !== undefined
+      ? parentPeriod.theoreticalStartJD
+      : parentPeriod.startJD;
+    const parentFullDays = (parentPeriod.endJD - parentTheoreticalStart);
+
+    const children = [];
+    let cursor = parentTheoreticalStart;
+
+    for (let i = 0; i < 9; i++) {
+      const seq = Lore.DASHA_SEQUENCE[(startIdx + i) % 9];
+      const subDays = parentFullDays * (seq.years / 120.0);
+      const endJD = cursor + subDays;
+
+      // Only include sub-periods that end after birthJD (skip pre-birth portion of birth MD)
+      if (endJD > parentPeriod.startJD + 0.0001) {
+        const clippedStart = Math.max(cursor, parentPeriod.startJD);
+        children.push({
+          level: nextLevel,
+          levelName: DASHA_LEVEL_NAMES[nextLevel],
+          planet: seq.planet,
+          lineage: [...parentPeriod.lineage, seq.planet],
+          startJD: clippedStart,
+          theoreticalStartJD: cursor,
+          endJD,
+          durationDays: endJD - clippedStart,
+          startLabel: nextLevel >= 3
+            ? Eph.formatDateTimeParts(Eph.jdToDateParts(clippedStart, tzOffset))
+            : Eph.formatDateParts(Eph.jdToDateParts(clippedStart, tzOffset)),
+          endLabel: nextLevel >= 3
+            ? Eph.formatDateTimeParts(Eph.jdToDateParts(endJD, tzOffset))
+            : Eph.formatDateParts(Eph.jdToDateParts(endJD, tzOffset))
+        });
+      }
+      cursor = endJD;
+    }
+    return children;
+  }
+
+  function findActiveDashaChain(dashaRoot, nowJD) {
+    const chain = [];
+    let list = dashaRoot.periods;
+    for (let lvl = 0; lvl <= 4; lvl++) {
+      const active = list.find((p) => nowJD >= p.startJD && nowJD < p.endJD) || list[0];
+      if (!active) break;
+      chain.push(active);
+      if (lvl < 4) list = generateSubDashas(active, dashaRoot.tzOffset);
+    }
+    return chain;
+  }
+
+  /**
+   * Automated Yoga, Dosha & Sade Sati Scanner
+   */
+  function scanYogasAndDoshas(planets, houses, pos, lagnaSign, moonSign) {
+    const items = [];
+    const moonH = planets.Moon.d1House;
+    const jupFromMoon = houseOf(planets.Jupiter.rashiIndex, moonSign);
+
+    // 1. Gajakesari Yoga
+    if ([1, 4, 7, 10].includes(jupFromMoon)) {
+      const jupStrong = planets.Jupiter.dignityScore >= 0;
+      items.push({
+        name: 'Gajakesari Yoga',
+        category: 'Auspicious Raja / Wealth Yoga',
+        status: jupStrong ? 'Active & Strong' : 'Active (Mild)',
+        tone: 'benefic',
+        rule: `Jupiter sits in House ${jupFromMoon} (a Kendra) from Natal Moon.`,
+        meaning: 'Grants enduring intelligence, persuasive public goodwill, ethical wisdom, and protection during life transitions.'
+      });
+    }
+
+    // 2. Budhaditya Yoga
+    if (planets.Sun.d1House === planets.Mercury.d1House) {
+      const orb = Eph.angDiff(planets.Sun.siderealLon, planets.Mercury.siderealLon);
+      const combustNote = planets.Mercury.combust ? `Mercury is ${orb.toFixed(1)}° from Sun (Combust—internalized brilliance).` : `Clean ${orb.toFixed(1)}° separation—luminous outward intellect.`;
+      items.push({
+        name: 'Budhaditya Yoga',
+        category: 'Intellect & Leadership Yoga',
+        status: 'Active',
+        tone: 'benefic',
+        rule: `Sun and Mercury conjoin in House ${planets.Sun.d1House} (${planets.Sun.rashi.id}).`,
+        meaning: `Sharp analytical eloquence, administrative intelligence, and communicative authority. ${combustNote}`
+      });
+    }
+
+    // 3. Pancha Mahapurusha Yogas
+    const mahapurushaMap = [
+      { id: 'Mars', name: 'Ruchaka Mahapurusha Yoga', desc: 'Courageous commander, real-estate/engineering mastery, physical vigor.' },
+      { id: 'Mercury', name: 'Bhadra Mahapurusha Yoga', desc: 'Scholarly eloquence, commercial acumen, sharp witty leadership.' },
+      { id: 'Jupiter', name: 'Hamsa Mahapurusha Yoga', desc: 'Dharmic wisdom, spiritual grace, noble character, respected teacher.' },
+      { id: 'Venus', name: 'Malavya Mahapurusha Yoga', desc: 'Artistic refinement, luxury, harmonious relationships, magnetic charm.' },
+      { id: 'Saturn', name: 'Shasha Mahapurusha Yoga', desc: 'Disciplined executive authority, institutional longevity, strategic command.' }
+    ];
+    mahapurushaMap.forEach((m) => {
+      const p = planets[m.id];
+      const inKendra = [1, 4, 7, 10].includes(p.d1House);
+      const isOwnOrExalt = p.info.ownSigns.includes(p.rashiIndex) || (p.info.exaltation && p.info.exaltation.sign === p.rashiIndex);
+      if (inKendra && isOwnOrExalt) {
+        items.push({
+          name: m.name,
+          category: 'Pancha Mahapurusha Raja Yoga',
+          status: 'Active',
+          tone: 'benefic',
+          rule: `${m.id} occupies Kendra House ${p.d1House} in ${p.dignity} (${p.rashi.id}).`,
+          meaning: m.desc
+        });
+      }
+    });
+
+    // 4. Vipareeta Raja Yoga (6th, 8th, 12th lords in 6th, 8th, or 12th)
+    [6, 8, 12].forEach((h) => {
+      const lordId = houses[h - 1].lordId;
+      const lordPlaced = planets[lordId].d1House;
+      if ([6, 8, 12].includes(lordPlaced) && lordId !== houses[0].lordId) {
+        const vryNames = { 6: 'Harsha', 8: 'Sarala', 12: 'Vimala' };
+        items.push({
+          name: `${vryNames[h]} Vipareeta Raja Yoga`,
+          category: 'Adversity-to-Triumph Yoga',
+          status: 'Active',
+          tone: 'benefic',
+          rule: `${h}th lord ${lordId} sits in Dusthana House ${lordPlaced}.`,
+          meaning: 'Turns unexpected crises, competition, or setbacks into sudden breakthroughs and resilient victory.'
+        });
+      }
+    });
+
+    // 5. Neecha Bhanga Raja Yoga
+    Lore.PLANET_ORDER.forEach((pid) => {
+      if (planets[pid].neechaBhanga) {
+        items.push({
+          name: `Neecha Bhanga Raja Yoga (${pid})`,
+          category: 'Cancellation-to-Rise Yoga',
+          status: 'Active',
+          tone: 'benefic',
+          rule: planets[pid].neechaBhangaReasons.join(' '),
+          meaning: `Converts initial vulnerability in ${pid}'s domain into extraordinary earned mastery after early tests.`
+        });
+      }
+    });
+
+    // 6. Dhana Yoga (Lords of 2, 5, 9, 11 connecting with 1, 2, 5, 9, 11)
+    const dhanaLords = new Set([houses[1].lordId, houses[4].lordId, houses[8].lordId, houses[10].lordId]);
+    houses.forEach((hObj) => {
+      if ([1, 2, 5, 9, 11].includes(hObj.house) && hObj.residents.length >= 2) {
+        const matching = hObj.residents.filter((r) => dhanaLords.has(r.id));
+        if (matching.length >= 2) {
+          items.push({
+            name: 'Dhana Yoga (Wealth Conjunction)',
+            category: 'Prosperity Yoga',
+            status: 'Active',
+            tone: 'benefic',
+            rule: `Wealth/Trikona lords (${matching.map((m) => m.id).join(' + ')}) unite in House ${hObj.house}.`,
+            meaning: 'Indicates strong capacity for wealth generation and resource accumulation through combined house lords.'
+          });
+        }
+      }
+    });
+
+    // 7. Kemadruma Yoga Check (Moon isolated: no planets except Sun/Rahu/Ketu in 2nd or 12th from Moon)
+    const sign2FromMoon = (moonSign + 1) % 12;
+    const sign12FromMoon = (moonSign + 11) % 12;
+    const physPlanets = ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+    const moonNeighbors = physPlanets.filter((id) =>
+      planets[id].rashiIndex === sign2FromMoon || planets[id].rashiIndex === sign12FromMoon
+    );
+    if (moonNeighbors.length === 0) {
+      const moonConj = physPlanets.some((id) => planets[id].rashiIndex === moonSign);
+      const kendraFromMoon = physPlanets.some((id) => [1, 4, 7, 10].includes(houseOf(planets[id].rashiIndex, moonSign)));
+      const isCancelled = moonConj || kendraFromMoon || [1, 4, 7, 10].includes(moonH);
+      items.push({
+        name: 'Kemadruma Yoga',
+        category: 'Lunar Isolation Check',
+        status: isCancelled ? 'Cancelled (Kemadruma Bhanga)' : 'Active',
+        tone: isCancelled ? 'cancelled' : 'caution',
+        rule: 'No physical planets occupy the 2nd or 12th houses from Moon.',
+        meaning: isCancelled
+          ? 'Cancelled because Moon receives Kendra/conjunction support—transforming solitude into self-reliant emotional independence.'
+          : 'Classical isolation pattern: cultivates deep self-reliance, though periodic feelings of unsupported loneliness benefit from mindful community.'
+      });
+    }
+
+    // 8. Mangal / Kuja Dosha Check (Mars in 1, 2, 4, 7, 8, 12 from Lagna or Moon)
+    const marsH = planets.Mars.d1House;
+    const marsFromMoon = houseOf(planets.Mars.rashiIndex, moonSign);
+    const kujaHouses = [1, 4, 7, 8, 12];
+    if (kujaHouses.includes(marsH) || kujaHouses.includes(marsFromMoon)) {
+      const cancelReasons = [];
+      if ([0, 7, 9].includes(planets.Mars.rashiIndex)) cancelReasons.push(`Mars is in own/exalted sign (${planets.Mars.rashi.id}).`);
+      if (planets.Jupiter.d1House === marsH || houses[marsH - 1].incomingAspects.some((a) => a.fromPlanet === 'Jupiter')) {
+        cancelReasons.push("Jupiter conjoins or aspects Mars.");
+      }
+      if (planets.Mars.funcNature.tag === 'yogakaraka') cancelReasons.push(`Mars is Yogakaraka for ${Lore.RASHIS[lagnaSign].id} Lagna.`);
+      const cancelled = cancelReasons.length > 0;
+      items.push({
+        name: 'Kuja (Mangal) Dosha Check',
+        category: 'Relational Vitality & Mars Audit',
+        status: cancelled ? 'Cancelled / Mitigated' : 'Active (Mindful Pairing Recommended)',
+        tone: cancelled ? 'cancelled' : 'caution',
+        rule: `Mars sits in House ${marsH} from Lagna and House ${marsFromMoon} from Moon.`,
+        meaning: cancelled
+          ? `Mitigated: ${cancelReasons.join(' ')} High drive channels constructively into shared ambition.`
+          : 'Indicates strong passionate energy and independence in partnerships; thrives with open patience and balanced chart compatibility.'
+      });
+    }
+
+    // 9. Kaal Sarp Yoga Check (All 7 physical planets hemmed on one side of Rahu-Ketu axis)
+    const rLon = planets.Rahu.siderealLon;
+    const kLon = planets.Ketu.siderealLon;
+    const seven = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+    const allBetweenRK = seven.every((id) => Eph.norm360(planets[id].siderealLon - rLon) < Eph.norm360(kLon - rLon));
+    const allBetweenKR = seven.every((id) => Eph.norm360(planets[id].siderealLon - kLon) < Eph.norm360(rLon - kLon));
+    if (allBetweenRK || allBetweenKR) {
+      items.push({
+        name: 'Kaal Sarp Yoga',
+        category: 'Nodal Axis Alignment',
+        status: 'Active',
+        tone: 'caution',
+        rule: `All 7 physical Grahas lie between Rahu (H${planets.Rahu.d1House}) and Ketu (H${planets.Ketu.d1House}).`,
+        meaning: 'Creates intense karmic focus and unconventional ambition; early fluctuations often mature into breakthrough leadership after age 36–42.'
+      });
+    }
+
+    return items;
+  }
+
+  /**
+   * Live Transit Sade Sati & Dhaiya Check (Gochar Saturn relative to Natal Moon)
+   */
+  function evaluateGocharStatus(natalKundali, transitPos) {
+    const natalMoonSign = natalKundali.planets.Moon.rashiIndex;
+    const natalLagnaSign = natalKundali.lagna.signIdx;
+    const trSatSign = transitPos.planets.Saturn.rashiIndex;
+    const trJupSign = transitPos.planets.Jupiter.rashiIndex;
+    const trSatFromMoon = houseOf(trSatSign, natalMoonSign);
+
+    let sadeSati = { active: false, phase: 'Inactive', desc: `Transit Saturn is in the ${trSatFromMoon}th sign from Natal Moon (${Lore.RASHIS[trSatSign].id}).` };
+    if (trSatFromMoon === 12) {
+      sadeSati = { active: true, phase: 'Sade Sati — Rising Phase (1st 2.5 Years)', desc: 'Saturn transits 12th from Natal Moon: invites restructuring expenses, inner discipline, and letting go of outdated patterns.' };
+    } else if (trSatFromMoon === 1) {
+      sadeSati = { active: true, phase: 'Sade Sati — Peak Phase (Janma Shani)', desc: 'Saturn transits directly over Natal Moon: intense emotional maturity, identity responsibility, and lasting endurance.' };
+    } else if (trSatFromMoon === 2) {
+      sadeSati = { active: true, phase: 'Sade Sati — Setting Phase (Final 2.5 Years)', desc: 'Saturn transits 2nd from Natal Moon: tests finances and family values while consolidating the lessons of the cycle.' };
+    } else if (trSatFromMoon === 4 || trSatFromMoon === 8) {
+      sadeSati = { active: true, phase: `Shani Dhaiya (Ashtama / Ardha-Ashtama — ${trSatFromMoon}th from Moon)`, desc: '2.5-year Saturn transit testing inner resilience, health discipline, and steady patience.' };
+    }
+
+    // Jupiter Double-Transit Activation (houses receiving aspect or occupation from BOTH Gochar Jupiter & Gochar Saturn)
+    const trJupH = houseOf(trJupSign, natalLagnaSign);
+    const trSatH = houseOf(trSatSign, natalLagnaSign);
+    const jupTargets = new Set([trJupH, ...getAspectedHouses('Jupiter', trJupH)]);
+    const satTargets = new Set([trSatH, ...getAspectedHouses('Saturn', trSatH)]);
+    const doubleTransitHouses = [];
+    for (let h = 1; h <= 12; h++) {
+      if (jupTargets.has(h) && satTargets.has(h)) doubleTransitHouses.push(h);
+    }
+
+    return {
+      sadeSati,
+      doubleTransitHouses,
+      trJupH,
+      trSatH,
+      transitHouses: Lore.PLANET_ORDER.reduce((acc, pid) => {
+        acc[pid] = {
+          ...transitPos.planets[pid],
+          rashi: Lore.RASHIS[transitPos.planets[pid].rashiIndex],
+          fromLagna: houseOf(transitPos.planets[pid].rashiIndex, natalLagnaSign),
+          fromMoon: houseOf(transitPos.planets[pid].rashiIndex, natalMoonSign)
+        };
+        return acc;
+      }, {})
+    };
+  }
+
+  /**
+   * Sarvashtakavarga (Exact 337-Bindu BPHS Calculator)
+   */
+  const ASHTAKAVARGA_RULES = {
+    Sun: {
+      Sun: [1,2,4,7,8,9,10,11], Moon: [3,6,10,11], Mars: [1,2,4,7,8,9,10,11],
+      Mercury: [3,5,6,9,10,11,12], Jupiter: [5,6,9,11], Venus: [6,7,12],
+      Saturn: [1,2,4,7,8,9,10,11], Lagna: [3,4,6,10,11,12]
+    },
+    Moon: {
+      Sun: [3,6,7,8,10,11], Moon: [1,3,6,7,10,11], Mars: [2,3,5,6,9,10,11],
+      Mercury: [1,3,4,5,7,8,10,11], Jupiter: [1,4,7,8,10,11,12], Venus: [3,4,5,7,9,10,11],
+      Saturn: [3,5,6,11], Lagna: [3,6,10,11]
+    },
+    Mars: {
+      Sun: [3,5,6,10,11], Moon: [3,6,11], Mars: [1,2,4,7,8,10,11],
+      Mercury: [3,5,6,11], Jupiter: [6,10,11,12], Venus: [6,8,11,12],
+      Saturn: [1,4,7,8,9,10,11], Lagna: [1,3,6,10,11]
+    },
+    Mercury: {
+      Sun: [5,6,9,11,12], Moon: [2,4,6,8,10,11], Mars: [1,2,4,7,8,9,10,11],
+      Mercury: [1,3,5,6,9,10,11,12], Jupiter: [6,8,11,12], Venus: [1,2,3,4,5,8,9,11],
+      Saturn: [1,2,4,7,8,9,10,11], Lagna: [1,2,4,6,8,10,11]
+    },
+    Jupiter: {
+      Sun: [1,2,3,4,7,8,9,10,11], Moon: [2,5,7,9,11], Mars: [1,2,4,7,8,10,11],
+      Mercury: [1,2,4,5,6,9,10,11], Jupiter: [1,2,3,4,7,8,10,11], Venus: [2,5,6,9,10,11],
+      Saturn: [3,5,6,12], Lagna: [1,2,4,5,6,7,9,10,11]
+    },
+    Venus: {
+      Sun: [8,11,12], Moon: [1,2,3,4,5,8,9,11,12], Mars: [3,5,6,9,11,12],
+      Mercury: [3,5,6,9,11], Jupiter: [5,8,9,10,11], Venus: [1,2,3,4,5,8,9,10,11],
+      Saturn: [3,4,5,8,9,10,11], Lagna: [1,2,3,4,5,8,9,11]
+    },
+    Saturn: {
+      Sun: [1,2,4,7,8,10,11], Moon: [3,6,11], Mars: [3,5,6,10,11,12],
+      Mercury: [6,8,9,10,11,12], Jupiter: [5,6,11,12], Venus: [6,11,12],
+      Saturn: [3,5,6,11], Lagna: [1,3,4,6,10,11]
+    }
+  };
+
+  function calculateAshtakavarga(planets, lagnaSign) {
+    const seven = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+    const refSigns = { Lagna: lagnaSign };
+    seven.forEach((p) => { refSigns[p] = planets[p].rashiIndex; });
+
+    const bav = {};
+    const savBySign = new Array(12).fill(0);
+
+    seven.forEach((targetP) => {
+      const signPoints = new Array(12).fill(0);
+      const rules = ASHTAKAVARGA_RULES[targetP];
+      Object.keys(rules).forEach((refKey) => {
+        const baseSign = refSigns[refKey];
+        rules[refKey].forEach((hOffset) => {
+          const s = (baseSign + hOffset - 1) % 12;
+          signPoints[s] += 1;
+          savBySign[s] += 1;
+        });
+      });
+      bav[targetP] = signPoints;
+    });
+
+    const savByHouse = [];
+    for (let h = 1; h <= 12; h++) {
+      const s = signOfHouse(h, lagnaSign);
+      savByHouse.push({
+        house: h,
+        signIdx: s,
+        rashi: Lore.RASHIS[s],
+        bindus: savBySign[s],
+        strength: savBySign[s] >= 30 ? 'Strong (30+)' : (savBySign[s] >= 25 ? 'Balanced (25–29)' : 'Needs Support (<25)')
+      });
+    }
+
+    return {
+      bav,
+      savBySign,
+      savByHouse,
+      totalBindus: savBySign.reduce((a, b) => a + b, 0)
+    };
+  }
+
+  /**
+   * Jaimini 7-Chara Karakas & Karakamsa
+   */
+  const KARAKA_TITLES = [
+    { code: 'AK', name: 'Atmakaraka (AK)', role: 'Soul Purpose & Primary Life Lesson' },
+    { code: 'AmK', name: 'Amatyakaraka (AmK)', role: 'Career, Advisory & Livelihood' },
+    { code: 'BK', name: 'Bhratrukaraka (BK)', role: 'Courage, Mentors & Siblings' },
+    { code: 'MK', name: 'Matrukaraka (MK)', role: 'Mother, Home & Emotional Roots' },
+    { code: 'PK', name: 'Putrakaraka (PK)', role: 'Creativity, Intellect & Progeny' },
+    { code: 'GK', name: 'Gnatikaraka (GK)', role: 'Competition, Obstacles & Healing' },
+    { code: 'DK', name: 'Darakaraka (DK)', role: 'Spouse & Deepest Partnership Mirror' }
+  ];
+
+  function calculateJaiminiKarakas(planets, d9Varga) {
+    const seven = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+    const sorted = seven.map((id) => ({
+      planetId: id,
+      degInSign: planets[id].degInSign,
+      dms: planets[id].dms,
+      rashi: planets[id].rashi,
+      d1House: planets[id].d1House
+    })).sort((a, b) => b.degInSign - a.degInSign);
+
+    const karakas = sorted.map((item, idx) => ({
+      ...KARAKA_TITLES[idx],
+      ...item
+    }));
+
+    const ak = karakas[0];
+    const karakamsaSignIdx = d9Varga.planets[ak.planetId].signIdx;
+
+    return {
+      karakas,
+      atmakaraka: ak,
+      karakamsa: {
+        signIdx: karakamsaSignIdx,
+        rashi: Lore.RASHIS[karakamsaSignIdx]
+      }
+    };
+  }
+
+  /**
+   * Daily Horoscope & Tarabala Engine
+   */
+  function getDailyHoroscopeForRashi(rashiIndex, panchang, natalKundali) {
+    const rashi = Lore.RASHIS[rashiIndex];
+    const moonSign = panchang.positions.planets.Moon.rashiIndex;
+    const sunSign = panchang.positions.planets.Sun.rashiIndex;
+    const chandraDist = ((moonSign - rashiIndex + 12) % 12) + 1;
+    const sunDist = ((sunSign - rashiIndex + 12) % 12) + 1;
+    const favorableHouses = [1, 3, 6, 7, 10, 11];
+    const chandraFavorable = favorableHouses.includes(chandraDist);
+
+    const rulerPlanet = panchang.positions.planets[rashi.ruler];
+    const rulerRashi = Lore.RASHIS[rulerPlanet.rashiIndex];
+    const transitNak = Lore.NAKSHATRAS[panchang.nakshatraIndex];
+
+    // Tarabala if user has a birth Moon Nakshatra
+    let tarabala = null;
+    if (natalKundali) {
+      const birthNakIdx = natalKundali.planets.Moon.nakshatraIndex;
+      const dist = ((panchang.nakshatraIndex - birthNakIdx + 27) % 27) + 1;
+      const taraIdx = ((dist - 1) % 9);
+      tarabala = {
+        ...Lore.TARABALA_TABLE[taraIdx],
+        birthNak: natalKundali.planets.Moon.nakshatra.id,
+        transitNak: transitNak.id,
+        count: dist
+      };
+    }
+
+    const energyScore = chandraFavorable ? (chandraDist === 11 || chandraDist === 10 ? 92 : 84) : (chandraDist === 8 ? 58 : 68);
+
+    const careerText = [1, 6, 10, 11].includes(chandraDist)
+      ? `Transit Moon in your ${chandraDist}th house sharpens momentum—ideal for visible decisions, pitches, and closing open loops while ${rashi.ruler} transits ${rulerRashi.id}.`
+      : `Moon in your ${chandraDist}th house favors behind-the-scenes refinement, research, and steady preparation over rushed announcements.`;
+
+    const loveText = [1, 5, 7, 11].includes(chandraDist)
+      ? `Warm emotional resonance flows easily today; share appreciation openly and make space for heartfelt conversation.`
+      : `Emotions run thoughtful and sensitive today; listen patiently and avoid reading too much into brief silences.`;
+
+    const financeText = [2, 5, 9, 11].includes(chandraDist)
+      ? `Favorable Chandra Bala supports practical financial planning, client follow-ups, and value-driven investments.`
+      : `Keep discretionary spending measured today; focus on reviewing subscriptions, contracts, and long-term reserves.`;
+
+    const healthText = chandraDist === 8 || chandraDist === 12
+      ? `Prioritize hydration, early rest, and gentle nervous-system grounding; avoid over-caffeination during ${panchang.rahuKaalWindow}.`
+      : `Vitality stays steady—match ${rashi.element.split(' ')[0]} energy with balanced movement and mindful breathing.`;
+
+    return {
+      rashi,
+      chandraDist,
+      sunDist,
+      chandraFavorable,
+      energyScore,
+      moodLabel: chandraFavorable ? 'Flowing & Supportive' : (chandraDist === 8 ? 'Reflective & Careful' : 'Steady & Grounded'),
+      careerText,
+      loveText,
+      financeText,
+      healthText,
+      luckyColor: rashi.color,
+      luckyNumber: rashi.luckyNumbers.join(' & '),
+      muhurat: panchang.abhijitWindow,
+      rahuKaal: panchang.rahuKaalWindow,
+      tarabala,
+      transitReason: `Gochar Moon sits in ${Lore.RASHIS[moonSign].id} (${transitNak.id} Nakshatra, Pada ${panchang.pada}) — ${chandraDist}th house from ${rashi.id}. Lagna/Sign lord ${rashi.ruler} transits ${rulerRashi.id} (${Eph.formatDMS(rulerPlanet.degInSign, false)})${rulerPlanet.retrograde ? ' (R)' : ''}.`
+    };
+  }
+
+  /**
+   * Personalized Dasha Interpretation for any clicked Dasha Period
+   */
+  function interpretDashaPeriod(period, kundali) {
+    const pId = period.planet;
+    const ep = kundali.planets[pId];
+    const ded = kundali.deductions[pId];
+    return {
+      planet: pId,
+      sanskrit: ep.info.sanskrit,
+      d1House: ep.d1House,
+      rashi: ep.rashi.id,
+      dignity: ep.dignity,
+      funcNature: ep.funcNature,
+      nakshatra: ep.nakshatra.id,
+      nakLord: ep.nakshatra.dashaLord,
+      themes: ded.matrixEntry.simpleSummary,
+      classicalSpectrum: ded.matrixEntry.spectrum,
+      caution: ded.matrixEntry.warning,
+      upaya: ep.info.upaya,
+      mantra: ep.info.mantra,
+      lineageStr: period.lineage.join(' → ')
+    };
+  }
+
+  global.JyotishEngine = {
+    houseOf,
+    signOfHouse,
+    getVargaSign,
+    analyzeKundali,
+    generateSubDashas,
+    findActiveDashaChain,
+    evaluateGocharStatus,
+    getDailyHoroscopeForRashi,
+    interpretDashaPeriod,
+    getAspectedHouses,
+    DASHA_LEVEL_NAMES
+  };
+})(window);
