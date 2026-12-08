@@ -1532,6 +1532,34 @@ body[data-mode="study"] .simple-only {
   margin-top: 4px;
 }
 
+/* Dream Analysis (Swapna Shastra) Textarea */
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 104px;
+  resize: vertical;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field textarea:focus {
+  border-color: var(--saffron);
+}
+
+@media (max-width: 768px) {
+  .field textarea {
+    font-size: 16px;
+  }
+}
+
 </style>
 </head>
 <body data-mode="simple" data-theme="night">
@@ -1567,6 +1595,7 @@ body[data-mode="study"] .simple-only {
       <button type="button" class="nav-tab" data-tab="dasha">⏳ Dasha (Life Chapters)</button>
       <button type="button" class="nav-tab" data-tab="numerology">🔢 Numerology &amp; Lo Shu</button>
       <button type="button" class="nav-tab" data-tab="lalkitab">📕 Lal Kitab</button>
+      <button type="button" class="nav-tab" data-tab="dream">🌙 Dream Analysis (Swapna Shastra)</button>
       <button type="button" class="nav-tab study-only" data-tab="milan">💞 Kundali Milan (36-Pt Match)</button>
       <button type="button" class="nav-tab study-only" data-tab="varga">◈ Shodashvarga (Divisional Charts)</button>
       <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
@@ -1754,6 +1783,11 @@ body[data-mode="study"] .simple-only {
     <!-- TAB 3D: LAL KITAB (HOUSES, RIN / KARMIC DEBTS & REMEDIES) -->
     <section id="panel-lalkitab" class="section-panel">
       <div id="lalkitab-container"></div>
+    </section>
+
+    <!-- TAB 3E: DREAM ANALYSIS (SWAPNA SHASTRA) -->
+    <section id="panel-dream" class="section-panel">
+      <div id="dream-container"></div>
     </section>
 
     <!-- TAB 7: REAL-TIME COSMIC NEWS FEED & FREE API CROSS-CHECK -->
@@ -5950,6 +5984,573 @@ body[data-mode="study"] .simple-only {
 
 
 /**
+ * Jyotish Vidya Peeth — Dream Analysis (Swapna Shastra) Engine
+ * 45+ traditional Vedic dream symbols & keyword stems, Prahar fruition timing,
+ * Simple Mode (warm plain-English) vs. Pandit Mode (classical Swapna Shastra & Upay),
+ * and natal Kundali Dasha / Moon Rashi context linking.
+ */
+(function (global) {
+  'use strict';
+
+  const QUICK_CHIPS = [
+    'Snake / Naga',
+    'Water / River / Ocean',
+    'Flying',
+    'Falling',
+    'Temple / Deity',
+    'Fire / Lamp',
+    'Deceased Relative / Pitru',
+    'Teeth',
+    'Cow / Elephant / Dog',
+    'Gold / Money',
+    'Being Chased',
+    'Exam / Late'
+  ];
+
+  const PRAHAR_OPTIONS = [
+    {
+      value: 'Brahma Muhurta (3 AM – Sunrise)',
+      timing: 'Highest significance — near-term fruition (days to ~1 month)',
+      classical: 'According to Swapna Shastra, dreams seen during Brahma Muhurta carry the clearest sattvic signal and tend to manifest swiftly.'
+    },
+    {
+      value: 'Third Prahar (12 AM – 3 AM)',
+      timing: 'Result within ~1–3 months',
+      classical: 'Third Prahar dreams reflect deep subconscious currents and classically unfold within one to three lunar cycles.'
+    },
+    {
+      value: 'Second Prahar (9 PM – 12 AM)',
+      timing: 'Result within ~6–8 months',
+      classical: 'Second Prahar dreams blend emotional processing with longer-term karmic themes maturing over half a year.'
+    },
+    {
+      value: 'First Prahar (6 PM – 9 PM)',
+      timing: 'Result within ~1 year (or daytime impression)',
+      classical: 'First Prahar dreams are often echoes of waking thoughts and daily Vata/Pitta activity, with slower or symbolic fruition.'
+    },
+    {
+      value: 'Not Sure',
+      timing: 'Timing open — read as a present-moment mirror',
+      classical: 'When the exact Prahar is unknown, Swapna Shastra prioritizes the emotional tone and dominant planetary archetype.'
+    }
+  ];
+
+  const TONE_OPTIONS = [
+    'Peaceful / Auspicious',
+    'Anxious / Scary',
+    'Confusing / Neutral'
+  ];
+
+  // 45+ Traditional Swapna Shastra Symbols & Keyword Stems
+  const SYMBOL_DICT = [
+    {
+      id: 'snake', chip: 'Snake / Naga', title: 'Snake / Naga (Serpent)',
+      stems: ['snake', 'serpent', 'cobra', 'naga', 'python', 'viper', 'slither'],
+      grahas: ['Rahu', 'Ketu'], dosha: 'Naga / Rahu-Ketu Activation',
+      simplePeaceful: 'Seeing a calm or radiant snake often symbolizes deep intuition awakening, hidden potential, or shedding an old chapter of your life.',
+      simpleAnxious: 'An intimidating or chasing snake usually mirrors unspoken stress, a boundary issue, or fear of a sudden change you have been avoiding.',
+      pandit: 'Classical Swapna Shastra treats a peaceful white/golden serpent or being bitten peacefully as wealth, Kundalini awakening, and Naga grace; an attacking dark serpent signals Rahu restlessness or suppressed anxiety.',
+      upay: 'Keep living spaces uncluttered, offer milk or water calmly at a Shiva temple on Mondays/Saturdays, or chant "Om Namah Shivaya" 11 times.'
+    },
+    {
+      id: 'water', chip: 'Water / River / Ocean', title: 'Water / River / Ocean (Jala)',
+      stems: ['water', 'river', 'ocean', 'sea', 'lake', 'pond', 'stream', 'swim', 'flood', 'drown', 'wave', 'waterfall'],
+      grahas: ['Moon', 'Venus'], dosha: 'Chandra (Emotional Flow)',
+      simplePeaceful: 'Clear, flowing water reflects emotional clarity, healing, and a period where feelings and relationships begin moving smoothly again.',
+      simpleAnxious: 'Turbulent waves, floods, or struggling in water point to feeling emotionally overwhelmed—your mind is asking for rest and steadier boundaries.',
+      pandit: 'In Swapna Shastra, crossing clear rivers or bathing in clean water indicates auspicious Chandra strength and removal of mental worry; muddy or overflowing waters reflect Moon/4th-house turbulence.',
+      upay: 'Drink clean water mindfully upon waking, spend a few quiet minutes breathing deeply, and offer water to a sacred plant or Tulsi.'
+    },
+    {
+      id: 'flying', chip: 'Flying', title: 'Flying / Soaring in Sky (Akasha Gamana)',
+      stems: ['fly', 'flying', 'flew', 'soar', 'float', 'levitat', 'wings', 'sky'],
+      grahas: ['Jupiter', 'Rahu'], dosha: 'Guru / Vayu Elevation',
+      simplePeaceful: 'Flying effortlessly signifies rising confidence, breaking free from self-imposed limits, and gaining fresh perspective on your goals.',
+      simpleAnxious: 'Struggling to stay airborne or flying too close to wires suggests ambition paired with fear of losing control.',
+      pandit: 'Swapna Shastra associates soaring above the earth with upward fortune, travel, spiritual expansion (Jupiter), and victory over narrow obstacles.',
+      upay: 'Ground big visions into one concrete action step today and express gratitude to mentors or teachers.'
+    },
+    {
+      id: 'falling', chip: 'Falling', title: 'Falling / Slipping (Patana)',
+      stems: ['fall', 'falling', 'fell', 'drop', 'slip', 'cliff', 'abyss', 'trip'],
+      grahas: ['Saturn', 'Rahu'], dosha: 'Vata / Grounding Check',
+      simplePeaceful: 'A gentle landing after falling signals letting go of perfectionism and trusting that you will land on your feet.',
+      simpleAnxious: 'Falling dreams are one of the brain’s classic stress signals—pointing to insecurity around work, exams, or a transition where footing feels uncertain.',
+      pandit: 'Falling in Swapna Shastra cautions against overconfidence or hurried decisions, inviting Saturnian patience and careful verification before major leaps.',
+      upay: 'Avoid major impulsive commitments for a day or two; ground yourself physically with a morning walk and balanced warm meals.'
+    },
+    {
+      id: 'temple', chip: 'Temple / Deity', title: 'Temple / Deity / Sacred Shrine (Deva Darshan)',
+      stems: ['temple', 'deity', 'god', 'goddess', 'shiva', 'vishnu', 'krishna', 'devi', 'durga', 'ganesh', 'shrine', 'mandir', 'idol', 'puja', 'prayer', 'bell'],
+      grahas: ['Jupiter', 'Sun'], dosha: 'Guru / Daiva Anugraha (Auspicious)',
+      simplePeaceful: 'Dreaming of a peaceful temple or sacred presence reflects inner alignment, moral clarity, and quiet reassurance during life decisions.',
+      simpleAnxious: 'Searching for a temple or seeing a locked shrine mirrors a longing for direction or answers when you feel disconnected from purpose.',
+      pandit: 'Deva-darshan and temple dreams are among the highest auspicious omens in Matsya Purana Swapna Adhyaya—signifying Guru grace, protection, and auspicious outcomes.',
+      upay: 'Light a small diya or incense with quiet gratitude and extend kindness or charity to someone in need today.'
+    },
+    {
+      id: 'fire', chip: 'Fire / Lamp', title: 'Fire / Lamp / Diya (Agni)',
+      stems: ['fire', 'flame', 'lamp', 'diya', 'candle', 'burn', 'bonfire', 'torch', 'smoke'],
+      grahas: ['Sun', 'Mars'], dosha: 'Agni / Pitta Transformation',
+      simplePeaceful: 'A warm lamp or steady flame symbolizes creative passion, inner illumination, and burning away confusion.',
+      simpleAnxious: 'Wildfires or burning objects reflect built-up frustration, anger, or burnout needing a safe, constructive outlet.',
+      pandit: 'Swapna Shastra views a bright oil lamp (Deepa) or sacred fire without smoke as purification, vitality, and success through Surya/Agni energy; smoky flames warn of Pitta irritability.',
+      upay: 'Offer morning Arghya to the Sun or practice cooling pranayama; speak calmly if tensions arise today.'
+    },
+    {
+      id: 'pitru', chip: 'Deceased Relative / Pitru', title: 'Deceased Relative / Ancestors (Pitru Darshan)',
+      stems: ['ancestor', 'pitru', 'deceased', 'late ', 'grandfather', 'grandmother', 'grandpa', 'grandma', 'dead relative', 'passed away', 'ghost', 'spirit'],
+      grahas: ['Sun', 'Ketu', 'Saturn'], dosha: 'Pitru Smarana (Ancestral Memory)',
+      simplePeaceful: 'Seeing a departed loved one looking calm or smiling brings comfort, emotional closure, and a gentle reminder of the values they shared with you.',
+      simpleAnxious: 'An uneasy dream of departed elders often surfaces when you are carrying family guilt, unfinished grief, or major life crossroads.',
+      pandit: 'In Vedic Swapna Shastra, serene Pitru dreams signify ancestral blessings and lineage protection; restless ancestral dreams invite Pitru Tarpana, remembrance, and charity.',
+      upay: 'Offer clean water with gratitude in memory of ancestors, donate food or sesame/grains to elders or birds, and call/check in on living family.'
+    },
+    {
+      id: 'teeth', chip: 'Teeth', title: 'Teeth Falling / Loose (Danta Patana)',
+      stems: ['tooth', 'teeth', 'dental', 'molar', 'gum'],
+      grahas: ['Saturn', 'Mercury'], dosha: 'Asthi / Speech & Change Signal',
+      simplePeaceful: 'Noticeably shifting teeth without pain often reflects outgrowing an old self-image or preparing for a fresh communication style.',
+      simpleAnxious: 'Dreams of losing teeth are closely tied to self-consciousness, worry about how others perceive you, or biting back words you want to say.',
+      pandit: 'Classical Swapna Shastra associates loose teeth with temporary anxiety over family elders, speech restraint, or financial caution—calling for steady health care and calm dialogue.',
+      upay: 'Practice mindful oral/physical care, avoid harsh arguments, and donate white rice or milk gently if uneasy.'
+    },
+    {
+      id: 'animals', chip: 'Cow / Elephant / Dog', title: 'Cow / Elephant / Dog (Sacred Animal)',
+      stems: ['cow', 'calf', 'bull', 'elephant', 'dog', 'puppy', 'horse', 'lion', 'tiger', 'bird', 'owl', 'crow', 'cat', 'fish'],
+      grahas: ['Jupiter', 'Ketu', 'Saturn'], dosha: 'Pashu / Prana Symbolism',
+      simplePeaceful: 'Friendly sacred animals—like a calm cow, majestic elephant, or loyal dog—symbolize loyalty, grounded support, abundance, and trustworthy allies.',
+      simpleAnxious: 'Being barked at or confronted by an agitated animal mirrors external pressure, rivalry, or an instinct warning you to stay alert.',
+      pandit: 'Swapna Shastra hails elephants (Gaja) and cows (Gau) as royal prosperity and Dharma; loyal dogs align with Bhairava/Ketu protection, while horses signify swift travel and momentum.',
+      upay: 'Feed fresh green fodder to cows, bread/biscuits to stray dogs, or grains to birds with a calm heart.'
+    },
+    {
+      id: 'gold', chip: 'Gold / Money', title: 'Gold / Money / Treasure (Suvarna / Dhan)',
+      stems: ['gold', 'money', 'cash', 'coin', 'rupee', 'dollar', 'jewel', 'diamond', 'treasure', 'wealth', 'ring', 'necklace'],
+      grahas: ['Jupiter', 'Venus'], dosha: 'Lakshmi / Guru-Shukra Sign',
+      simplePeaceful: 'Discovering or holding gold cleanly reflects growing self-worth, recognition of your talents, and upcoming financial clarity.',
+      simpleAnxious: 'Losing money or frantic counting highlights money stress or fear of missing an opportunity.',
+      pandit: 'Note a classic Swapna Shastra nuance: while receiving radiant jewels or fruit brings prosperity, finding raw unclaimed gold can invite temporary financial vigilance—stay prudent with contracts.',
+      upay: 'Review your budget thoughtfully, donate a small portion sincerely, and avoid impulsive get-rich-quick risks.'
+    },
+    {
+      id: 'chased', chip: 'Being Chased', title: 'Being Chased / Pursued (Anudhavana)',
+      stems: ['chase', 'chased', 'chasing', 'pursue', 'run away', 'running from', 'escape', 'hiding', 'stalk'],
+      grahas: ['Mars', 'Rahu'], dosha: 'Fight-or-Flight / Unfaced Task',
+      simplePeaceful: 'Outrunning a pursuer and reaching safety shows resilience and your ability to protect your peace.',
+      simpleAnxious: 'Being chased is the classic sign of procrastinating on a tough conversation, deadline, or inner fear that feels bigger because you haven’t faced it yet.',
+      pandit: 'Swapna Shastra links pursuit dreams to Mars-Rahu restlessness; turning to face the pursuer symbolically restores courage (Parakrama) and dissolves shadow fear.',
+      upay: 'Pick the one avoided task or conversation today and take a small, calm step toward resolving it.'
+    },
+    {
+      id: 'exam', chip: 'Exam / Late', title: 'Exam / Unprepared / Running Late',
+      stems: ['exam', 'test', 'school', 'college', 'late', 'missed', 'train', 'flight', 'bus', 'unprepared', 'homework', 'class'],
+      grahas: ['Mercury', 'Saturn'], dosha: 'Budha-Shani Performance Check',
+      simplePeaceful: 'Finishing an exam or catching transport at the last second shows resourcefulness under pressure.',
+      simpleAnxious: 'Exam and "running late" dreams almost always reflect high self-standards, imposter syndrome, or feeling evaluated at work or school.',
+      pandit: 'Reflects Mercury (intellect/evaluation) tested by Saturn (time & duty); invites structured preparation and releasing unnecessary perfectionist worry.',
+      upay: 'Organize tomorrow’s priorities in writing before bed so your mind can rest without mental checklists.'
+    },
+    // Additional 30+ traditional keyword-stem entries for rich free-text matching
+    {
+      id: 'sun', title: 'Rising Sun / Sunlight (Surya Darshan)',
+      stems: ['sun', 'sunrise', 'sunlight', 'dawn', 'solar'],
+      grahas: ['Sun'], dosha: 'Surya Tejas (Highly Auspicious)',
+      simplePeaceful: 'Sunlight or sunrise symbolizes renewal, leadership, and vibrant clarity entering your life.',
+      simpleAnxious: 'Blinding heat or an eclipsed sun points to ego fatigue or needing a break from public pressure.',
+      pandit: 'Seeing the rising Sun in Swapna Shastra foretells health recovery, honor, and paternal/authority support.',
+      upay: 'Step into gentle morning sunlight and offer Surya Arghya.'
+    },
+    {
+      id: 'moon', title: 'Full Moon / Moonlight (Chandra)',
+      stems: ['moon', 'moonlight', 'full moon', 'crescent'],
+      grahas: ['Moon'], dosha: 'Chandra Prasad',
+      simplePeaceful: 'A glowing Moon brings emotional calm, romantic warmth, and clear intuition.',
+      simpleAnxious: 'A shadowed or red Moon reflects mood swings or unsettled family feelings.',
+      pandit: 'Shukla Chandra in dreams signifies peace of mind, maternal blessing, and social goodwill.',
+      upay: 'Prioritize early sleep and soothing hydration.'
+    },
+    {
+      id: 'rain', title: 'Rain / Storm / Clouds (Varsha)',
+      stems: ['rain', 'storm', 'thunder', 'lightning', 'cloud', 'shower'],
+      grahas: ['Moon', 'Rahu'], dosha: 'Varuna / Emotional Release',
+      simplePeaceful: 'Gentle rain represents emotional cleansing, relief after tension, and fresh growth.',
+      simpleAnxious: 'Heavy storms or lightning mirror sudden inner stress or dramatic external shifts.',
+      pandit: 'Pleasant rain in Swapna Shastra brings abundance and cooling relief; violent storms call for steady patience.',
+      upay: 'Let go of pent-up worry through journaling or a quiet walk.'
+    },
+    {
+      id: 'mountain', title: 'Mountain / Climbing (Parvata Arohana)',
+      stems: ['mountain', 'hill', 'climb', 'peak', 'summit', 'stair', 'ladder'],
+      grahas: ['Saturn', 'Mars'], dosha: 'Uchcha Ascent',
+      simplePeaceful: 'Climbing toward a peak reflects steady ambition, resilience, and reaching a major milestone.',
+      simpleAnxious: 'Steep exhausting climbs show you may be carrying too much alone—pace yourself.',
+      pandit: 'Ascending a mountain or staircase in classical Swapna Shastra promises promotion, status rise, and earned victory.',
+      upay: 'Break big goals into steady daily steps.'
+    },
+    {
+      id: 'lotus', title: 'Lotus / Blooming Flowers (Kamala / Pushpa)',
+      stems: ['lotus', 'flower', 'rose', 'garland', 'garden', 'bloom', 'blossom'],
+      grahas: ['Venus', 'Jupiter'], dosha: 'Shubha Lakshmi Yoga',
+      simplePeaceful: 'Blooming flowers or a lotus signal joy, affection, creativity, and gentle good news.',
+      simpleAnxious: 'Wilted flowers invite refreshing neglected creative or relationship routines.',
+      pandit: 'Lotus and garlands of white/yellow flowers are classic signs of auspicious grace and harmony.',
+      upay: 'Bring fresh flowers or clean beauty into your room.'
+    },
+    {
+      id: 'marriage', title: 'Wedding / Marriage / Partner (Vivaha)',
+      stems: ['wedding', 'marriage', 'bride', 'groom', 'marry', 'spouse', 'kiss', 'love'],
+      grahas: ['Venus', 'Jupiter'], dosha: 'Kalatra Synthesis',
+      simplePeaceful: 'Wedding or romantic dreams often symbolize integrating two parts of yourself or deepening commitment.',
+      simpleAnxious: 'Chaotic weddings reflect cold feet, unspoken expectations, or fear of losing independence.',
+      pandit: 'Note traditional nuance: joyful celebration signals union of goals, while overly noisy rituals advise patience in partnerships.',
+      upay: 'Communicate honestly and warmly with close loved ones.'
+    },
+    {
+      id: 'baby', title: 'Baby / Child (Shishu)',
+      stems: ['baby', 'infant', 'newborn', 'child', 'pregnant', 'birth'],
+      grahas: ['Jupiter', 'Moon'], dosha: 'Putra / Creative Seed',
+      simplePeaceful: 'A happy baby represents a fresh project, innocent joy, or a promising new beginning.',
+      simpleAnxious: 'Forgetting or worrying about a baby reflects anxiety over nurturing a delicate new responsibility.',
+      pandit: 'Indicates Purva Punya flowering, new creative ventures, and nurturing domestic energy.',
+      upay: 'Protect time for your newest creative or personal seed.'
+    },
+    {
+      id: 'tree', title: 'Tree / Forest / Fruit (Vriksha / Phala)',
+      stems: ['tree', 'forest', 'woods', 'fruit', 'mango', 'apple', 'branch', 'leaf', 'green'],
+      grahas: ['Mercury', 'Jupiter'], dosha: 'Prithvi Growth',
+      simplePeaceful: 'Lush trees and ripe fruit signify steady nourishment, health, and rewards for patient effort.',
+      simpleAnxious: 'Lost in a dark forest suggests uncertainty—step back to see the bigger map.',
+      pandit: 'Fruit-laden trees in Swapna Shastra signify prosperity, learning, and family continuity.',
+      upay: 'Water a plant or spend 10 minutes outdoors under trees.'
+    },
+    {
+      id: 'house', title: 'House / Home / Room / Key (Griha)',
+      stems: ['house', 'home', 'room', 'door', 'key', 'roof', 'wall', 'window', 'building'],
+      grahas: ['Moon', 'Saturn'], dosha: 'Sukha Bhava (Inner Self)',
+      simplePeaceful: 'Discovering new bright rooms in a house reflects expanding self-knowledge and security.',
+      simpleAnxious: 'Locked doors or crumbling rooms point to feeling boxed in or needing emotional repairs.',
+      pandit: 'A house in Swapna Shastra mirrors the 4th Bhava (mind & shelter); open doors herald fresh opportunity.',
+      upay: 'Tidy one corner of your bedroom or workspace today.'
+    },
+    {
+      id: 'blood', title: 'Blood / Wound / Injury (Rakta)',
+      stems: ['blood', 'bleed', 'wound', 'cut', 'injury', 'hurt', 'scar'],
+      grahas: ['Mars'], dosha: 'Mangala / Vitality Alert',
+      simplePeaceful: 'Healing wounds symbolize recovering strength after an emotionally draining period.',
+      simpleAnxious: 'Seeing blood or injury reflects feeling emotionally drained, hurt by harsh words, or physically overtired.',
+      pandit: 'Swapna Shastra advises avoiding risky haste, calming Mars-driven anger, and prioritizing physical rest.',
+      upay: 'Rest well, hydrate, and avoid heated confrontations today.'
+    },
+    {
+      id: 'hair', title: 'Hair / Cutting / Mirror (Kesha / Darpana)',
+      stems: ['hair', 'haircut', 'shave', 'bald', 'mirror', 'reflection'],
+      grahas: ['Saturn', 'Venus'], dosha: 'Self-Image & Release',
+      simplePeaceful: 'Looking into a clear mirror or trimming hair cleanly marks self-renewal and releasing old stress.',
+      simpleAnxious: 'Sudden unwanted hair loss or cracked mirrors reflect vulnerability around confidence or identity.',
+      pandit: 'Invites grounding self-care and avoiding vanity-driven decisions; clear mirrors reflect self-awareness.',
+      upay: 'Speak kindly to yourself and keep routines steady.'
+    },
+    {
+      id: 'food', title: 'Milk / Sweets / Feast (Payasa / Anna)',
+      stems: ['milk', 'sweet', 'feast', 'eat', 'food', 'rice', 'honey', 'ghee', 'mango', 'coconut'],
+      grahas: ['Moon', 'Jupiter', 'Venus'], dosha: 'Annapurna / Nourishment',
+      simplePeaceful: 'Enjoying sweet food, milk, or a warm meal reflects contentment, support, and good news.',
+      simpleAnxious: 'Spoiled food or inability to eat suggests unmet emotional needs or digestive stress.',
+      pandit: 'Drinking milk or eating kheer/sweets in classical texts is an auspicious sign of health and prosperity.',
+      upay: 'Share a simple meal or sweet with family or someone needy.'
+    },
+    {
+      id: 'vehicle', title: 'Car / Boat / Journey / Bridge (Yana / Setu)',
+      stems: ['car', 'drive', 'driving', 'boat', 'ship', 'bridge', 'road', 'train', 'plane', 'travel', 'journey'],
+      grahas: ['Venus', 'Moon', 'Rahu'], dosha: 'Chara Momentum',
+      simplePeaceful: 'Smooth driving or crossing a bridge marks smooth transition from one life phase to the next.',
+      simpleAnxious: 'Brake failure or losing control of a car points to feeling out of the driver’s seat in waking life.',
+      pandit: 'Crossing a bridge or riding steadily reflects directional progress; erratic vehicles counsel slowing down.',
+      upay: 'Slow down schedules and drive/travel mindfully today.'
+    },
+    {
+      id: 'book', title: 'Books / Guru / Teacher (Veda / Pustaka)',
+      stems: ['book', 'read', 'write', 'pen', 'guru', 'teacher', 'monk', 'saint', 'sage', 'scripture'],
+      grahas: ['Jupiter', 'Mercury'], dosha: 'Jnana / Budha-Guru Yoga',
+      simplePeaceful: 'Reading books or meeting a wise mentor points to insight, clarity, and upcoming breakthroughs in learning.',
+      simpleAnxious: 'Unreadable text means you need clearer information before deciding.',
+      pandit: 'Seeing a Guru, sage, or sacred book brings intellectual illumination and righteous counsel.',
+      upay: 'Read something uplifting or seek advice from a trusted mentor.'
+    },
+    {
+      id: 'dark', title: 'Darkness / Shadow / Lost (Tamas)',
+      stems: ['dark', 'night', 'shadow', 'lost', 'maze', 'trapped', 'cave'],
+      grahas: ['Saturn', 'Rahu', 'Ketu'], dosha: 'Tamas / Uncertainty',
+      simplePeaceful: 'Finding a light inside darkness represents resilient hope and emerging clarity.',
+      simpleAnxious: 'Being lost in the dark mirrors temporary uncertainty about your next step—you don’t need all answers tonight.',
+      pandit: 'Indicates temporary mental clouding; lighting a lamp and seeking structured counsel clears Rahu/Saturn fog.',
+      upay: 'Light a lamp/candle in the evening and break decisions into small steps.'
+    },
+    {
+      id: 'death', title: 'Funeral / Death / Rebirth (Mrityu / Mukti)',
+      stems: ['death', 'dying', 'died', 'funeral', 'coffin', 'cremat', 'grave'],
+      grahas: ['Saturn', 'Ketu'], dosha: '8th-Bhava Transformation',
+      simplePeaceful: 'In dream psychology and Swapna Shastra, death almost never means literal harm—it symbolizes ending an old habit and starting fresh.',
+      simpleAnxious: 'Seeing death can feel jarring, yet classically it marks the closure of a stressful cycle and renewed longevity.',
+      pandit: 'Paradoxically, classical Swapna Shastra interprets seeing one’s own death or a peaceful funeral as longevity (Ayur Vriddhi) and shedding old karma.',
+      upay: 'Take a refreshing morning bath, thank life for renewal, and release an old grudge.'
+    },
+    {
+      id: 'eclipse', title: 'Stars / Sky / Eclipse (Nakshatra / Grahana)',
+      stems: ['star', 'stars', 'planet', 'galaxy', 'eclipse', 'comet', 'rainbow'],
+      grahas: ['Jupiter', 'Rahu', 'Ketu'], dosha: 'Cosmic Alignment',
+      simplePeaceful: 'Stars, rainbows, or clear night skies spark awe, big-picture vision, and spiritual encouragement.',
+      simpleAnxious: 'An eclipse or falling star invites pausing major leaps until the dust settles.',
+      pandit: 'Seeing bright stars or a rainbow signals Dharma alignment; eclipses advise quiet meditation and charity.',
+      upay: 'Spend a quiet moment stargazing or meditating.'
+    },
+    {
+      id: 'lion', title: 'Lion / Tiger (Simha / Vyaghra)',
+      stems: ['lion', 'tiger', 'panther', 'leopard'],
+      grahas: ['Sun', 'Mars'], dosha: 'Raja / Kshatriya Power',
+      simplePeaceful: 'A calm lion or tiger symbolizes quiet courage, personal authority, and stepping into leadership.',
+      simpleAnxious: 'Facing a roaring big cat mirrors intimidation by a strong authority figure or intense competitive pressure.',
+      pandit: 'Swapna Shastra associates a serene lion with royal favor and victory; overcoming a fierce tiger marks triumph over rivals.',
+      upay: 'Stand tall in integrity without unnecessary aggression.'
+    },
+    {
+      id: 'horse', title: 'White Horse / Chariot (Ashwa / Ratha)',
+      stems: ['horse', 'stallion', 'mare', 'chariot'],
+      grahas: ['Sun', 'Mars'], dosha: 'Ashwini Momentum',
+      simplePeaceful: 'A galloping or white horse signifies swift progress, energy returning, and successful travel.',
+      simpleAnxious: 'A runaway horse points to momentum moving faster than your current plan—regain steady reins.',
+      pandit: 'Riding a white horse in Swapna Shastra foretells fast positive news, fame, and career advancement.',
+      upay: 'Channel high energy into focused morning exercise.'
+    },
+    {
+      id: 'peacock', title: 'Peacock / Swan / Dove (Mayura / Hamsa)',
+      stems: ['peacock', 'swan', 'dove', 'pigeon', 'parrot', 'eagle', 'hawk'],
+      grahas: ['Mercury', 'Venus', 'Jupiter'], dosha: 'Saraswati / Shubha Pakshi',
+      simplePeaceful: 'Graceful birds symbolize good news, creative inspiration, and uplifting conversations.',
+      simpleAnxious: 'Startled flocks mirror scattered thoughts seeking calm focus.',
+      pandit: 'Swans (Hamsa) and peacocks signify Saraswati grace, wisdom, and joyful household news.',
+      upay: 'Feed grains or clean water to neighborhood birds.'
+    },
+    {
+      id: 'crow', title: 'Crow / Owl (Kaka / Uluka)',
+      stems: ['crow', 'raven', 'owl', 'vulture'],
+      grahas: ['Saturn', 'Rahu'], dosha: 'Shani / Ancestral Signal',
+      simplePeaceful: 'A quiet crow or owl invites sharper discernment, noticing details others miss.',
+      simpleAnxious: 'Cawing crows or circling birds warn against gossip, hasty trust, or overlooking small fine print.',
+      pandit: 'Crows connect to Shani and Pitru remembrance; owls carry Lakshmi/discernment symbolism yet advise alert prudence.',
+      upay: 'Offer rice/crumbs to birds and double-check commitments today.'
+    },
+    {
+      id: 'silver', title: 'Silver / Pearl (Rajata / Mukta)',
+      stems: ['silver', 'pearl', 'pearls', 'crystal', 'gem', 'emerald', 'ruby'],
+      grahas: ['Moon', 'Venus'], dosha: 'Chandra-Shukra Grace',
+      simplePeaceful: 'Pearls or silver signify emotional healing, gentle abundance, and quiet dignity.',
+      simpleAnxious: 'Broken jewelry reflects minor disappointment—remember your true worth isn’t fragile.',
+      pandit: 'Receiving pearls or silver in dreams indicates Chandra-Shukra harmony and domestic peace.',
+      upay: 'Cultivate gentle speech and gratitude.'
+    },
+    {
+      id: 'cloth', title: 'White or Saffron Robes (Shweta / Kashaya Vastra)',
+      stems: ['white cloth', 'white dress', 'saffron', 'yellow', 'silk', 'robe', 'clothes', 'dress'],
+      grahas: ['Venus', 'Jupiter'], dosha: 'Shubha Vastra',
+      simplePeaceful: 'Clean white or bright clothing symbolizes a fresh start, clarity, and positive social impression.',
+      simpleAnxious: 'Torn or stained clothes reflect feeling self-conscious or unprepared—take time to refresh.',
+      pandit: 'Wearing clean white or yellow garments in Swapna Shastra foretells respect, health, and auspicious ceremonies.',
+      upay: 'Wear clean, comfortable attire and declutter your wardrobe.'
+    },
+    {
+      id: 'shoes', title: 'Shoes / Walking Barefoot (Paduka)',
+      stems: ['shoe', 'shoes', 'sandal', 'boot', 'barefoot', 'slipper'],
+      grahas: ['Saturn'], dosha: '12th-Bhava Journey Check',
+      simplePeaceful: 'New or comfortable shoes signal readiness for a new path or upcoming journey.',
+      simpleAnxious: 'Losing shoes mirrors feeling ungrounded or delayed in a plan—pause to re-center.',
+      pandit: 'Missing footwear in traditional lore reflects Shani-linked travel delays; gifting footwear eases obstacles.',
+      upay: 'Keep footwear tidy at the door and step deliberately today.'
+    },
+    {
+      id: 'bridge', title: 'Bridge / Crossing Over (Setu)',
+      stems: ['bridge', 'cross', 'crossing', 'ferry', 'harbor'],
+      grahas: ['Jupiter', 'Saturn'], dosha: 'Transition Passage',
+      simplePeaceful: 'Crossing a bridge cleanly marks moving safely from an old chapter into a stronger phase.',
+      simpleAnxious: 'An unfinished or swaying bridge shows hesitation before a big life decision.',
+      pandit: 'Crossing water via bridge or boat heralds overcoming major hurdles through wise timing.',
+      upay: 'Focus on the next solid step rather than the whole distance.'
+    },
+    {
+      id: 'salt', title: 'Salt / Oil / Bitter Taste (Lavana / Taila)',
+      stems: ['salt', 'oil', 'grease', 'bitter', 'sour', 'ash'],
+      grahas: ['Saturn', 'Rahu'], dosha: 'Shani-Rahu Cleansing',
+      simplePeaceful: 'Handling salt or oil calmly reflects practical realism and purifying old clutter.',
+      simpleAnxious: 'Spilling oil or tasting bitterness warns against lingering resentment or careless words.',
+      pandit: 'Classical texts note spilling oil advises caution with health/labor; simple charity of sesame oil calms Shani.',
+      upay: 'Keep kitchen spaces clean and avoid sharp words.'
+    },
+    {
+      id: 'police', title: 'Court / Judge / Authority (Rajadanda / Nyaya)',
+      stems: ['police', 'court', 'judge', 'arrest', 'prison', 'jail', 'boss', 'king', 'queen'],
+      grahas: ['Sun', 'Saturn'], dosha: 'Surya-Shani Accountability',
+      simplePeaceful: 'Fair authority figures reflect gaining recognition, clearance, or structured support.',
+      simpleAnxious: 'Being judged or pursued by authority points to guilt, deadline anxiety, or fear of criticism.',
+      pandit: 'Tests Dharma and accountability under Sun and Saturn; honesty and transparent records bring relief.',
+      upay: 'Settle one overdue administrative or work obligation cleanly.'
+    },
+    {
+      id: 'well', title: 'Well / Spring / Fountain (Kupa / Udaka)',
+      stems: ['well', 'fountain', 'spring', 'bucket', 'bath', 'shower'],
+      grahas: ['Moon', 'Jupiter'], dosha: 'Inner Reservoir',
+      simplePeaceful: 'Drawing clear water or taking a refreshing bath marks emotional renewal and relief from stress.',
+      simpleAnxious: 'A dry well signals burnout—schedule genuine rest before giving more to others.',
+      pandit: 'Bathing in clean water or drawing from a clear well washes away Swapna-dosha and restores vitality.',
+      upay: 'Hydrate well and take a peaceful bath/shower.'
+    },
+    {
+      id: 'weapon', title: 'Sword / Bow / Shield (Astra / Dhanush)',
+      stems: ['sword', 'knife', 'bow', 'arrow', 'shield', 'armor', 'battle', 'fight'],
+      grahas: ['Mars'], dosha: 'Mangala Parakrama',
+      simplePeaceful: 'Holding a shield or cutting cleanly through brush shows decisive boundaries and confidence.',
+      simpleAnxious: 'Dreaming of fights reflects bottled-up frustration seeking healthy physical or verbal expression.',
+      pandit: 'Classical texts treat wielding weapons cleanly as victory over opposition; reckless fighting advises calming Mars.',
+      upay: 'Channel restlessness into exercise rather than arguments.'
+    },
+    {
+      id: 'bell', title: 'Music / Conch / Temple Bell (Shankha / Nada)',
+      stems: ['music', 'song', 'sing', 'flute', 'drum', 'conch', 'chant', 'mantra'],
+      grahas: ['Mercury', 'Jupiter', 'Venus'], dosha: 'Nada Brahma (Auspicious)',
+      simplePeaceful: 'Hearing music, chanting, or a conch brings upliftment, emotional resonance, and creative flow.',
+      simpleAnxious: 'Discordant noise points to overstimulation—give your senses quiet time.',
+      pandit: 'Hearing conch (Shankha), flute, or temple bells in Swapna Shastra is deeply auspicious for peace and good news.',
+      upay: 'Listen to calming devotional or instrumental music.'
+    },
+    {
+      id: 'honey', title: 'Bees / Honey / Ant Colony (Madhu)',
+      stems: ['bee', 'bees', 'honey', 'hive', 'ant', 'ants', 'butterfly'],
+      grahas: ['Venus', 'Saturn'], dosha: 'Collective Effort & Sweetness',
+      simplePeaceful: 'Butterflies or honey signify sweet rewards from patient teamwork and personal growth.',
+      simpleAnxious: 'Swarming insects mirror tiny daily annoyances piling up—tackle small clutter one piece at a time.',
+      pandit: 'Tasting honey or seeing busy hives signals steady earned sweetness; swarms advise patience with petty friction.',
+      upay: 'Clear small nagging chores today for instant mental relief.'
+    }
+  ];
+
+  function analyzeDream(input, kundali, activeChain) {
+    const dreamText = String(input.dreamText || '').trim();
+    const textLower = dreamText.toLowerCase();
+    const selectedChips = Array.isArray(input.selectedSymbols) ? input.selectedSymbols : [];
+    const prahar = input.prahar || 'Not Sure';
+    const tone = input.tone || 'Confusing / Neutral';
+
+    const matchedEntries = [];
+    const matchedKeywords = new Set();
+
+    SYMBOL_DICT.forEach((entry) => {
+      const chipHit = entry.chip && selectedChips.includes(entry.chip);
+      const stemHits = entry.stems.filter((st) => textLower.includes(st));
+      if (chipHit || stemHits.length > 0) {
+        matchedEntries.push(entry);
+        stemHits.forEach((s) => matchedKeywords.add(s));
+        if (chipHit && !stemHits.length) matchedKeywords.add(entry.chip.split(' /')[0].toLowerCase());
+      }
+    });
+
+    // Fallback entry if user wrote free text without hitting specific stems
+    if (matchedEntries.length === 0) {
+      matchedEntries.push({
+        id: 'manas-reflection',
+        title: 'Subconscious Reflection (Manas Taranga)',
+        grahas: ['Moon', 'Mercury'],
+        dosha: 'Everyday Mental Processing',
+        simplePeaceful: 'Even without stark symbols, a calm dream shows your mind peacefully sorting memories, feelings, and creative thoughts.',
+        simpleAnxious: 'An unsettled dream without clear imagery usually reflects mental fatigue, sensory overload, or subtle stress needing rest.',
+        pandit: 'Swapna Shastra classifies unstructured dreams as Manas-taranga (waves of the Moon-mind and Mercury nerves) reflecting daily impressions.',
+        upay: 'Unplug from screens 30 minutes before sleep, drink warm water or milk, and write down lingering worries.'
+      });
+    }
+
+    // Collect ruling Grahas cleanly
+    const grahaCounts = {};
+    matchedEntries.forEach((e) => {
+      e.grahas.forEach((g) => { grahaCounts[g] = (grahaCounts[g] || 0) + 1; });
+    });
+    const rulingGrahas = Object.keys(grahaCounts).sort((a, b) => grahaCounts[b] - grahaCounts[a]);
+
+    const praharObj = PRAHAR_OPTIONS.find((p) => p.value === prahar) || PRAHAR_OPTIONS[4];
+    const isAnxious = tone === 'Anxious / Scary';
+
+    // Chart Context Link (if Kundali is computed)
+    let chartContextNote = '';
+    if (kundali) {
+      const moonP = kundali.planets.Moon;
+      const md = activeChain && activeChain[0] ? activeChain[0].planet : null;
+      const ad = activeChain && activeChain[1] ? activeChain[1].planet : null;
+      const activeOverlap = rulingGrahas.filter((g) => g === md || g === ad);
+
+      const parts = [];
+      if (activeOverlap.length) {
+        parts.push(`Direct Dasha Link: Your dream activates ${activeOverlap.join(' & ')}, which matches your currently active ${md}–${ad} Dasha chapter.`);
+      }
+      if (rulingGrahas.includes('Moon') || moonP.d1House === 4 || moonP.d1House === 8 || moonP.d1House === 12) {
+        parts.push(`Lunar Resonance: With your natal Moon in ${moonP.rashi.id} (${moonP.nakshatra.id}, House ${moonP.d1House}), emotional intuition is strongly mirrored in your dream life.`);
+      }
+      if (!parts.length) {
+        const primaryG = rulingGrahas[0];
+        const gp = kundali.planets[primaryG];
+        parts.push(`Chart Link: The dream's primary planet ${primaryG} sits in House ${gp.d1House} (${gp.rashi.id}, ${gp.dignity}) in your Kundali, coloring themes of ${kundali.houses[gp.d1House - 1].plainDomain.split(',')[0]}.`);
+      }
+      chartContextNote = parts.join(' ');
+    }
+
+    const leadTitles = matchedEntries.slice(0, 3).map((e) => e.title.split(' (')[0]).join(', ');
+    const verdictSummary = isAnxious
+      ? `Your dream highlights ${leadTitles} with an anxious tone—signaling inner tension asking for calm grounding, guided by ${rulingGrahas.slice(0, 2).join(' & ')}.`
+      : `Your dream weaves ${leadTitles} under ${rulingGrahas.slice(0, 2).join(' & ')} energy—pointing toward inner clarity, transition, and mindful growth.`;
+
+    const simpleReadings = matchedEntries.map((e) => ({
+      title: e.title,
+      text: isAnxious ? e.simpleAnxious : e.simplePeaceful,
+      grahas: e.grahas
+    }));
+
+    const panditReadings = matchedEntries.map((e) => ({
+      title: e.title,
+      dosha: e.dosha,
+      grahas: e.grahas,
+      text: e.pandit,
+      upay: e.upay
+    }));
+
+    const uniqueRemedies = [...new Set(matchedEntries.map((e) => e.upay))];
+    if (isAnxious) {
+      uniqueRemedies.unshift('Upon waking from an unsettling dream, wash your face with cool water, take 5 slow breaths, and remind yourself a dream is a mirror, not a fixed sentence.');
+    }
+
+    return {
+      matchedEntries,
+      matchedKeywords: Array.from(matchedKeywords),
+      rulingGrahas,
+      prahar,
+      praharTiming: praharObj.timing,
+      praharClassical: praharObj.classical,
+      tone,
+      verdictSummary,
+      simpleReadings,
+      panditReadings,
+      chartContextNote,
+      remedies: uniqueRemedies.slice(0, 5)
+    };
+  }
+
+  global.JyotishSwapnaShastra = {
+    QUICK_CHIPS,
+    PRAHAR_OPTIONS,
+    TONE_OPTIONS,
+    SYMBOL_DICT,
+    analyzeDream
+  };
+})(window);
+
+
+/**
  * Jyotish Vidya Peeth — Live Cosmic & Astrology News Feed + Optional Free API Connector
  * - Auto-refreshes every 60 seconds
  * - Built-in real-time 30-day Ephemeris Transit & Panchang Alert generator (instant fallback + core alerts)
@@ -6218,7 +6819,7 @@ body[data-mode="study"] .simple-only {
         },
         body: JSON.stringify({
           ...payload,
-          submittedAt: new Date().toISOString()
+          submittedAt: payload.submittedAt || new Date().toISOString()
         })
       }).catch(() => { /* silent */ });
     } catch (_) {
@@ -8223,6 +8824,151 @@ body[data-mode="study"] .simple-only {
     `;
   }
 
+  /**
+   * 3E. DREAM ANALYSIS (SWAPNA SHASTRA)
+   */
+  function renderDreamPanel(state) {
+    const container = document.getElementById('dream-container');
+    if (!container) return;
+    const Swapna = global.JyotishSwapnaShastra;
+    const df = state.dreamForm;
+    const res = state.dreamResult;
+
+    const chipsHtml = Swapna.QUICK_CHIPS.map((chip) => {
+      const isSelected = df.selectedSymbols.includes(chip);
+      return `<button type="button" class="pill-btn ${isSelected ? 'active' : ''}" data-dream-chip="${esc(chip)}" aria-pressed="${isSelected ? 'true' : 'false'}">${esc(chip)}</button>`;
+    }).join('');
+
+    const praharOptionsHtml = Swapna.PRAHAR_OPTIONS.map((p) =>
+      `<option value="${esc(p.value)}" ${df.prahar === p.value ? 'selected' : ''}>${esc(p.value)}</option>`
+    ).join('');
+
+    const tonePillsHtml = Swapna.TONE_OPTIONS.map((t) => {
+      const active = df.tone === t;
+      return `<button type="button" class="pill-btn ${active ? 'active' : ''}" data-dream-tone="${esc(t)}" aria-pressed="${active ? 'true' : 'false'}">${esc(t)}</button>`;
+    }).join('');
+
+    const resultsHtml = res ? `
+      <div id="dream-results" class="card-elevated" style="margin-top:18px;">
+        <div class="card-title">
+          <span>🌙 Swapna Shastra Interpretation — ${esc(df.name || state.birthInput.name || 'Dreamer')}</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge badge-saffron">${esc(res.tone)}</span>
+            ${res.rulingGrahas.slice(0, 3).map((g) => `<span class="badge badge-gold">${entityLink('planet', g, g)}</span>`).join('')}
+          </div>
+        </div>
+
+        <p style="margin:6px 0 12px; font-size:0.96rem;"><strong>Overview:</strong> ${esc(res.verdictSummary)}</p>
+
+        ${res.chartContextNote ? `
+          <div class="cancellation-box partial" style="margin-bottom:14px;">
+            <strong>☸ Kundali &amp; Active Dasha Link:</strong> ${esc(res.chartContextNote)}
+          </div>
+        ` : ''}
+
+        <!-- Simple Mode View (Warm, Grounded, Non-Alarmist) -->
+        <div class="simple-only">
+          <div class="step-box-label">✨ Plain-English Reflection (${res.simpleReadings.length} Symbol${res.simpleReadings.length === 1 ? '' : 's'} Matched)</div>
+          ${res.simpleReadings.map((sr) => `
+            <div class="drishti-item" style="border-left-color:var(--saffron);">
+              <strong>${esc(sr.title)}</strong>
+              <div style="margin-top:4px;">${esc(sr.text)}</div>
+            </div>
+          `).join('')}
+          <div class="step-box" style="margin-top:12px;">
+            <div class="step-box-label">🌿 Gentle Grounding Takeaway</div>
+            <div>${esc(res.remedies[0])}</div>
+          </div>
+          ${studyCtaButton('Switch to Pandit / Study Mode: See Swapna Shastra, Prahar Timing & Upay →')}
+        </div>
+
+        <!-- Pandit / Shastra Mode View -->
+        <div class="study-only">
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="step-box">
+              <div class="step-box-label">🕰️ Prahar Fruition Timing</div>
+              <strong>${esc(res.prahar)}</strong>
+              <div style="margin-top:4px; color:var(--marigold-bright); font-weight:600;">${esc(res.praharTiming)}</div>
+              <div class="muted" style="font-size:0.8rem; margin-top:4px;">${esc(res.praharClassical)}</div>
+            </div>
+            <div class="step-box">
+              <div class="step-box-label">🪐 Ruling Grahas &amp; Matched Stems</div>
+              <div><strong>Grahas:</strong> ${res.rulingGrahas.map((g) => entityLink('planet', g, g)).join(', ')}</div>
+              <div class="muted font-mono" style="font-size:0.78rem; margin-top:6px;">
+                Matched Keywords: ${res.matchedKeywords.length ? esc(res.matchedKeywords.join(', ')) : 'general dream reflection'}
+              </div>
+            </div>
+          </div>
+
+          <div class="step-box-label">📜 Classical Swapna Shastra Readings</div>
+          ${res.panditReadings.map((pr) => `
+            <div class="drishti-item" style="border-left-color:var(--marigold-bright);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong>${esc(pr.title)}</strong>
+                <span class="badge badge-neutral">${esc(pr.dosha)} · ${pr.grahas.map((g) => entityLink('planet', g, g)).join(', ')}</span>
+              </div>
+              <div style="margin-top:5px;">${esc(pr.text)}</div>
+              <div class="muted" style="margin-top:5px; font-size:0.8rem;"><strong>Upay:</strong> ${esc(pr.upay)}</div>
+            </div>
+          `).join('')}
+
+          <div class="step-box" style="margin-top:14px;">
+            <div class="step-box-label">🪷 Swapna Shanti Upay (Calming Traditional Actions)</div>
+            <ul style="margin:4px 0 0; padding-left:18px;">
+              ${res.remedies.map((rem) => `<li style="margin-bottom:4px;">${esc(rem)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>🌙 Dream Analysis — Swapna Shastra (स्वप्न शास्त्र)</span>
+          <span class="badge badge-saffron">40+ Traditional Motifs &amp; Prahar Timing</span>
+        </div>
+        <p class="muted" style="margin:4px 0 14px;">Describe your dream or tap quick Vedic symbol chips below for an interpretation adapted to your selected mode and active Kundali.</p>
+
+        <form id="dream-form">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="inp-dream-name">Name (Optional)</label>
+              <input id="inp-dream-name" type="text" value="${esc(df.name)}" placeholder="Your Name" />
+            </div>
+            <div class="field">
+              <label for="inp-dream-prahar">Time of Dream (Prahar)</label>
+              <select id="inp-dream-prahar">${praharOptionsHtml}</select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label for="inp-dream-text">Dream Description</label>
+            <textarea id="inp-dream-text" placeholder="Describe what you saw, felt, or experienced in your dream (e.g., walking near a calm river at sunrise, seeing a white temple, or running late to an exam)...">${esc(df.dreamText)}</textarea>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div class="step-box-label" style="margin-bottom:6px;">Quick Vedic Symbol Chips (Tap all that apply)</div>
+            <div class="pill-row">${chipsHtml}</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div class="step-box-label" style="margin-bottom:6px;">Emotional Tone Upon Waking</div>
+            <div class="pill-row">${tonePillsHtml}</div>
+          </div>
+
+          <div id="dream-form-error" class="muted" style="color:var(--malefic); margin-bottom:10px; display:none;"></div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="submit" class="btn-primary" id="btn-analyze-dream">🌙 Analyze Dream</button>
+            <button type="button" class="btn-secondary" id="btn-clear-dream">Clear</button>
+          </div>
+        </form>
+      </div>
+      ${resultsHtml}
+    `;
+  }
+
   global.JyotishUI = {
     renderDailyPanel,
     renderKundaliPanel,
@@ -8230,6 +8976,7 @@ body[data-mode="study"] .simple-only {
     renderNumerologyLoShuPanel,
     updateNameNumerologyResults,
     renderLalKitabPanel,
+    renderDreamPanel,
     renderMilanPanel,
     renderPrintPatrika,
     renderVargaGocharPanel,
@@ -8255,6 +9002,7 @@ body[data-mode="study"] .simple-only {
   const Lore = global.JyotishLore;
   const Engine = global.JyotishEngine;
   const NumLK = global.JyotishNumerologyLalKitab;
+  const Swapna = global.JyotishSwapnaShastra;
   const ApiNews = global.JyotishApiNews;
   const UI = global.JyotishUI;
 
@@ -8356,6 +9104,15 @@ body[data-mode="study"] .simple-only {
     nameNumVariant: '',
     numerology: null,
     lalKitab: null,
+    dreamForm: {
+      name: DEFAULT_BIRTH_INPUT.name,
+      nameEdited: false,
+      dreamText: '',
+      selectedSymbols: [],
+      prahar: 'Brahma Muhurta (3 AM – Sunrise)',
+      tone: 'Peaceful / Auspicious'
+    },
+    dreamResult: null,
     kundali: null,
     panchang: null,
     gocharData: null,
@@ -8477,11 +9234,38 @@ body[data-mode="study"] .simple-only {
     UI.renderDashaPanel(state);
     UI.renderNumerologyLoShuPanel(state);
     UI.renderLalKitabPanel(state);
+    UI.renderDreamPanel(state);
     UI.renderMilanPanel(state);
     UI.renderVargaGocharPanel(state);
     UI.renderYogasSavJaiminiPanel(state);
     UI.renderEncyclopediaPanel(state);
     UI.renderNewsAndApiPanel(state);
+  }
+
+  function buildKundaliSummaryPayload() {
+    if (!state.kundali) return {};
+    const nowJD = getNowJD();
+    const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
+    const { birthNum, loShu, nameNum } = state.numerology || {};
+    return {
+      bsDate: state.kundali.bsDate.formatted,
+      lagna: state.kundali.lagna.rashi.id,
+      lagnaDMS: state.kundali.lagna.dms,
+      moonRashi: state.kundali.planets.Moon.rashi.id,
+      nakshatra: state.kundali.planets.Moon.nakshatra.id,
+      pada: state.kundali.planets.Moon.pada,
+      namakshar: state.kundali.avakahada.namakshar.label,
+      sunRashi: state.kundali.planets.Sun.rashi.id,
+      activeMahadasha: chain[0] ? chain[0].planet : '',
+      activeAntardasha: chain[1] ? chain[1].planet : '',
+      mulank: birthNum ? birthNum.mulank : '',
+      bhagyank: birthNum ? birthNum.bhagyank : '',
+      personalYear: birthNum ? birthNum.personalYear : '',
+      loShuMissing: loShu ? loShu.missingDigitsList.join(',') : '',
+      nameNumerologyChaldean: nameNum && nameNum.primary ? `${nameNum.primary.chaldean.compound}->${nameNum.primary.chaldean.root}` : '',
+      nameNumerologyPythagorean: nameNum && nameNum.primary ? `${nameNum.primary.pythagorean.expression}` : '',
+      lalKitabDebts: state.lalKitab ? (state.lalKitab.activeDebtNames.join(', ') || 'Clear') : ''
+    };
   }
 
   function buildShareUrl() {
@@ -8687,6 +9471,7 @@ body[data-mode="study"] .simple-only {
       e.preventDefault();
       readFormIntoState();
       state.nameNumInput = state.birthInput.name;
+      if (!state.dreamForm.nameEdited) state.dreamForm.name = state.birthInput.name;
       saveProfileToStorage();
       state.dashaPath = [];
       state.inspectedDashaKey = null;
@@ -8695,31 +9480,10 @@ body[data-mode="study"] .simple-only {
       refreshCosmicNews();
       setBirthEditorOpen(false);
 
-      const nowJD = getNowJD();
-      const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
-      const { birthNum, loShu, nameNum } = state.numerology;
       ApiNews.submitToGoogleWebhook({
         action: 'compute_kundali',
         birthInput: state.birthInput,
-        summary: {
-          bsDate: state.kundali.bsDate.formatted,
-          lagna: state.kundali.lagna.rashi.id,
-          lagnaDMS: state.kundali.lagna.dms,
-          moonRashi: state.kundali.planets.Moon.rashi.id,
-          nakshatra: state.kundali.planets.Moon.nakshatra.id,
-          pada: state.kundali.planets.Moon.pada,
-          namakshar: state.kundali.avakahada.namakshar.label,
-          sunRashi: state.kundali.planets.Sun.rashi.id,
-          activeMahadasha: chain[0] ? chain[0].planet : '',
-          activeAntardasha: chain[1] ? chain[1].planet : '',
-          mulank: birthNum.mulank,
-          bhagyank: birthNum.bhagyank,
-          personalYear: birthNum.personalYear,
-          loShuMissing: loShu.missingDigitsList.join(','),
-          nameNumerologyChaldean: nameNum.primary ? `${nameNum.primary.chaldean.compound}->${nameNum.primary.chaldean.root}` : '',
-          nameNumerologyPythagorean: nameNum.primary ? `${nameNum.primary.pythagorean.expression}` : '',
-          lalKitabDebts: state.lalKitab.activeDebtNames.join(', ') || 'Clear'
-        }
+        summary: buildKundaliSummaryPayload()
       });
     });
 
@@ -8936,14 +9700,46 @@ body[data-mode="study"] .simple-only {
         return;
       }
 
-      // 13. Kundali Milan Sync Partner A
+      // 13. Dream Analysis Symbol Chips, Tone Pills & Clear
+      const dreamChip = ev.target.closest('[data-dream-chip]');
+      if (dreamChip) {
+        const chip = dreamChip.getAttribute('data-dream-chip');
+        const list = state.dreamForm.selectedSymbols;
+        const idx = list.indexOf(chip);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(chip);
+        dreamChip.classList.toggle('active', idx < 0);
+        dreamChip.setAttribute('aria-pressed', idx < 0 ? 'true' : 'false');
+        return;
+      }
+
+      const dreamTone = ev.target.closest('[data-dream-tone]');
+      if (dreamTone) {
+        state.dreamForm.tone = dreamTone.getAttribute('data-dream-tone');
+        document.querySelectorAll('[data-dream-tone]').forEach((btn) => {
+          const on = btn.getAttribute('data-dream-tone') === state.dreamForm.tone;
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        return;
+      }
+
+      if (ev.target.id === 'btn-clear-dream') {
+        state.dreamForm.dreamText = '';
+        state.dreamForm.selectedSymbols = [];
+        state.dreamResult = null;
+        UI.renderDreamPanel(state);
+        return;
+      }
+
+      // 14. Kundali Milan Sync Partner A
       if (ev.target.id === 'btn-milan-sync-p1') {
         state.milanPerson1 = { ...state.birthInput };
         UI.renderMilanPanel(state);
         return;
       }
 
-      // 14. FreeAstrologyAPI Cross-Check
+      // 15. FreeAstrologyAPI Cross-Check
       if (ev.target.id === 'btn-run-crosscheck') {
         state.apiSettings.customEndpoint = document.getElementById('api-endpoint').value.trim();
         state.apiSettings.apiKey = document.getElementById('api-key').value.trim();
@@ -8954,17 +9750,30 @@ body[data-mode="study"] .simple-only {
       }
     });
 
-    // Live Name Numerology Tester + Lo Shu Drivers Toggle + Milan City Auto-Fill
+    // Live Name Numerology Tester + Dream Form Field Sync + Lo Shu Drivers Toggle + Milan City Auto-Fill
     document.addEventListener('input', (ev) => {
       if (ev.target && (ev.target.id === 'inp-num-name' || ev.target.id === 'inp-num-variant')) {
         if (ev.target.id === 'inp-num-name') state.nameNumInput = ev.target.value;
         else state.nameNumVariant = ev.target.value;
         computeNumerologyAndLalKitab();
         UI.updateNameNumerologyResults(state);
+        return;
+      }
+      if (ev.target && ev.target.id === 'inp-dream-name') {
+        state.dreamForm.name = ev.target.value;
+        state.dreamForm.nameEdited = true;
+      } else if (ev.target && ev.target.id === 'inp-dream-text') {
+        state.dreamForm.dreamText = ev.target.value;
+        const errEl = document.getElementById('dream-form-error');
+        if (errEl) errEl.style.display = 'none';
       }
     });
 
     document.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.id === 'inp-dream-prahar') {
+        state.dreamForm.prahar = ev.target.value;
+        return;
+      }
       if (ev.target && ev.target.id === 'chk-loshu-drivers') {
         state.loShuIncludeDrivers = ev.target.checked;
         computeNumerologyAndLalKitab();
@@ -8982,8 +9791,51 @@ body[data-mode="study"] .simple-only {
       }
     });
 
-    // Save API Settings Form & Kundali Milan Form
+    // Save API Settings Form, Kundali Milan Form & Dream Analysis Form
     document.addEventListener('submit', (ev) => {
+      if (ev.target && ev.target.id === 'dream-form') {
+        ev.preventDefault();
+        state.dreamForm.name = (document.getElementById('inp-dream-name').value || '').trim();
+        state.dreamForm.dreamText = (document.getElementById('inp-dream-text').value || '').trim();
+        state.dreamForm.prahar = document.getElementById('inp-dream-prahar').value;
+
+        if (!state.dreamForm.dreamText && state.dreamForm.selectedSymbols.length === 0) {
+          const errEl = document.getElementById('dream-form-error');
+          if (errEl) {
+            errEl.textContent = 'Please describe your dream or tap at least one symbol chip above.';
+            errEl.style.display = 'block';
+          }
+          return;
+        }
+
+        const nowJD = getNowJD();
+        const chain = state.kundali ? Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD) : [];
+        state.dreamResult = Swapna.analyzeDream(state.dreamForm, state.kundali, chain);
+        UI.renderDreamPanel(state);
+
+        const enteredName = state.dreamForm.name || (state.birthInput && state.birthInput.name) || 'Guest';
+        ApiNews.submitToGoogleWebhook({
+          action: 'dream_analysis',
+          mode: 'dream',
+          submittedAt: new Date().toISOString(),
+          birthInput: state.birthInput ? { ...state.birthInput, name: enteredName } : { name: enteredName },
+          summary: state.kundali ? buildKundaliSummaryPayload() : {},
+          dreamInput: {
+            name: enteredName,
+            dreamText: state.dreamForm.dreamText,
+            selectedSymbols: [...state.dreamForm.selectedSymbols],
+            matchedKeywords: state.dreamResult.matchedKeywords,
+            prahar: state.dreamForm.prahar,
+            tone: state.dreamForm.tone
+          },
+          dreamAnalysis: {
+            rulingGrahas: state.dreamResult.rulingGrahas,
+            praharTiming: state.dreamResult.praharTiming,
+            verdictSummary: state.dreamResult.verdictSummary
+          }
+        });
+        return;
+      }
       if (ev.target && ev.target.id === 'milan-form') {
         ev.preventDefault();
         const readMilanPerson = (prefix) => {
@@ -9051,6 +9903,7 @@ body[data-mode="study"] .simple-only {
         if (saved.theme === 'night' || saved.theme === 'parchment') setTheme(saved.theme);
       }
     }
+    state.dreamForm.name = state.birthInput.name || '';
     state.milanPerson1 = { ...state.birthInput };
     state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
     writeStateIntoForm();

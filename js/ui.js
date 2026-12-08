@@ -1769,6 +1769,151 @@
     `;
   }
 
+  /**
+   * 3E. DREAM ANALYSIS (SWAPNA SHASTRA)
+   */
+  function renderDreamPanel(state) {
+    const container = document.getElementById('dream-container');
+    if (!container) return;
+    const Swapna = global.JyotishSwapnaShastra;
+    const df = state.dreamForm;
+    const res = state.dreamResult;
+
+    const chipsHtml = Swapna.QUICK_CHIPS.map((chip) => {
+      const isSelected = df.selectedSymbols.includes(chip);
+      return `<button type="button" class="pill-btn ${isSelected ? 'active' : ''}" data-dream-chip="${esc(chip)}" aria-pressed="${isSelected ? 'true' : 'false'}">${esc(chip)}</button>`;
+    }).join('');
+
+    const praharOptionsHtml = Swapna.PRAHAR_OPTIONS.map((p) =>
+      `<option value="${esc(p.value)}" ${df.prahar === p.value ? 'selected' : ''}>${esc(p.value)}</option>`
+    ).join('');
+
+    const tonePillsHtml = Swapna.TONE_OPTIONS.map((t) => {
+      const active = df.tone === t;
+      return `<button type="button" class="pill-btn ${active ? 'active' : ''}" data-dream-tone="${esc(t)}" aria-pressed="${active ? 'true' : 'false'}">${esc(t)}</button>`;
+    }).join('');
+
+    const resultsHtml = res ? `
+      <div id="dream-results" class="card-elevated" style="margin-top:18px;">
+        <div class="card-title">
+          <span>🌙 Swapna Shastra Interpretation — ${esc(df.name || state.birthInput.name || 'Dreamer')}</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge badge-saffron">${esc(res.tone)}</span>
+            ${res.rulingGrahas.slice(0, 3).map((g) => `<span class="badge badge-gold">${entityLink('planet', g, g)}</span>`).join('')}
+          </div>
+        </div>
+
+        <p style="margin:6px 0 12px; font-size:0.96rem;"><strong>Overview:</strong> ${esc(res.verdictSummary)}</p>
+
+        ${res.chartContextNote ? `
+          <div class="cancellation-box partial" style="margin-bottom:14px;">
+            <strong>☸ Kundali &amp; Active Dasha Link:</strong> ${esc(res.chartContextNote)}
+          </div>
+        ` : ''}
+
+        <!-- Simple Mode View (Warm, Grounded, Non-Alarmist) -->
+        <div class="simple-only">
+          <div class="step-box-label">✨ Plain-English Reflection (${res.simpleReadings.length} Symbol${res.simpleReadings.length === 1 ? '' : 's'} Matched)</div>
+          ${res.simpleReadings.map((sr) => `
+            <div class="drishti-item" style="border-left-color:var(--saffron);">
+              <strong>${esc(sr.title)}</strong>
+              <div style="margin-top:4px;">${esc(sr.text)}</div>
+            </div>
+          `).join('')}
+          <div class="step-box" style="margin-top:12px;">
+            <div class="step-box-label">🌿 Gentle Grounding Takeaway</div>
+            <div>${esc(res.remedies[0])}</div>
+          </div>
+          ${studyCtaButton('Switch to Pandit / Study Mode: See Swapna Shastra, Prahar Timing & Upay →')}
+        </div>
+
+        <!-- Pandit / Shastra Mode View -->
+        <div class="study-only">
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="step-box">
+              <div class="step-box-label">🕰️ Prahar Fruition Timing</div>
+              <strong>${esc(res.prahar)}</strong>
+              <div style="margin-top:4px; color:var(--marigold-bright); font-weight:600;">${esc(res.praharTiming)}</div>
+              <div class="muted" style="font-size:0.8rem; margin-top:4px;">${esc(res.praharClassical)}</div>
+            </div>
+            <div class="step-box">
+              <div class="step-box-label">🪐 Ruling Grahas &amp; Matched Stems</div>
+              <div><strong>Grahas:</strong> ${res.rulingGrahas.map((g) => entityLink('planet', g, g)).join(', ')}</div>
+              <div class="muted font-mono" style="font-size:0.78rem; margin-top:6px;">
+                Matched Keywords: ${res.matchedKeywords.length ? esc(res.matchedKeywords.join(', ')) : 'general dream reflection'}
+              </div>
+            </div>
+          </div>
+
+          <div class="step-box-label">📜 Classical Swapna Shastra Readings</div>
+          ${res.panditReadings.map((pr) => `
+            <div class="drishti-item" style="border-left-color:var(--marigold-bright);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong>${esc(pr.title)}</strong>
+                <span class="badge badge-neutral">${esc(pr.dosha)} · ${pr.grahas.map((g) => entityLink('planet', g, g)).join(', ')}</span>
+              </div>
+              <div style="margin-top:5px;">${esc(pr.text)}</div>
+              <div class="muted" style="margin-top:5px; font-size:0.8rem;"><strong>Upay:</strong> ${esc(pr.upay)}</div>
+            </div>
+          `).join('')}
+
+          <div class="step-box" style="margin-top:14px;">
+            <div class="step-box-label">🪷 Swapna Shanti Upay (Calming Traditional Actions)</div>
+            <ul style="margin:4px 0 0; padding-left:18px;">
+              ${res.remedies.map((rem) => `<li style="margin-bottom:4px;">${esc(rem)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>🌙 Dream Analysis — Swapna Shastra (स्वप्न शास्त्र)</span>
+          <span class="badge badge-saffron">40+ Traditional Motifs &amp; Prahar Timing</span>
+        </div>
+        <p class="muted" style="margin:4px 0 14px;">Describe your dream or tap quick Vedic symbol chips below for an interpretation adapted to your selected mode and active Kundali.</p>
+
+        <form id="dream-form">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="inp-dream-name">Name (Optional)</label>
+              <input id="inp-dream-name" type="text" value="${esc(df.name)}" placeholder="Your Name" />
+            </div>
+            <div class="field">
+              <label for="inp-dream-prahar">Time of Dream (Prahar)</label>
+              <select id="inp-dream-prahar">${praharOptionsHtml}</select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label for="inp-dream-text">Dream Description</label>
+            <textarea id="inp-dream-text" placeholder="Describe what you saw, felt, or experienced in your dream (e.g., walking near a calm river at sunrise, seeing a white temple, or running late to an exam)...">${esc(df.dreamText)}</textarea>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div class="step-box-label" style="margin-bottom:6px;">Quick Vedic Symbol Chips (Tap all that apply)</div>
+            <div class="pill-row">${chipsHtml}</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div class="step-box-label" style="margin-bottom:6px;">Emotional Tone Upon Waking</div>
+            <div class="pill-row">${tonePillsHtml}</div>
+          </div>
+
+          <div id="dream-form-error" class="muted" style="color:var(--malefic); margin-bottom:10px; display:none;"></div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="submit" class="btn-primary" id="btn-analyze-dream">🌙 Analyze Dream</button>
+            <button type="button" class="btn-secondary" id="btn-clear-dream">Clear</button>
+          </div>
+        </form>
+      </div>
+      ${resultsHtml}
+    `;
+  }
+
   global.JyotishUI = {
     renderDailyPanel,
     renderKundaliPanel,
@@ -1776,6 +1921,7 @@
     renderNumerologyLoShuPanel,
     updateNameNumerologyResults,
     renderLalKitabPanel,
+    renderDreamPanel,
     renderMilanPanel,
     renderPrintPatrika,
     renderVargaGocharPanel,

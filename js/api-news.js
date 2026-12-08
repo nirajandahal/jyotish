@@ -267,7 +267,7 @@
         },
         body: JSON.stringify({
           ...payload,
-          submittedAt: new Date().toISOString()
+          submittedAt: payload.submittedAt || new Date().toISOString()
         })
       }).catch(() => { /* silent */ });
     } catch (_) {

@@ -10,6 +10,7 @@
   const Lore = global.JyotishLore;
   const Engine = global.JyotishEngine;
   const NumLK = global.JyotishNumerologyLalKitab;
+  const Swapna = global.JyotishSwapnaShastra;
   const ApiNews = global.JyotishApiNews;
   const UI = global.JyotishUI;
 
@@ -111,6 +112,15 @@
     nameNumVariant: '',
     numerology: null,
     lalKitab: null,
+    dreamForm: {
+      name: DEFAULT_BIRTH_INPUT.name,
+      nameEdited: false,
+      dreamText: '',
+      selectedSymbols: [],
+      prahar: 'Brahma Muhurta (3 AM – Sunrise)',
+      tone: 'Peaceful / Auspicious'
+    },
+    dreamResult: null,
     kundali: null,
     panchang: null,
     gocharData: null,
@@ -232,11 +242,38 @@
     UI.renderDashaPanel(state);
     UI.renderNumerologyLoShuPanel(state);
     UI.renderLalKitabPanel(state);
+    UI.renderDreamPanel(state);
     UI.renderMilanPanel(state);
     UI.renderVargaGocharPanel(state);
     UI.renderYogasSavJaiminiPanel(state);
     UI.renderEncyclopediaPanel(state);
     UI.renderNewsAndApiPanel(state);
+  }
+
+  function buildKundaliSummaryPayload() {
+    if (!state.kundali) return {};
+    const nowJD = getNowJD();
+    const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
+    const { birthNum, loShu, nameNum } = state.numerology || {};
+    return {
+      bsDate: state.kundali.bsDate.formatted,
+      lagna: state.kundali.lagna.rashi.id,
+      lagnaDMS: state.kundali.lagna.dms,
+      moonRashi: state.kundali.planets.Moon.rashi.id,
+      nakshatra: state.kundali.planets.Moon.nakshatra.id,
+      pada: state.kundali.planets.Moon.pada,
+      namakshar: state.kundali.avakahada.namakshar.label,
+      sunRashi: state.kundali.planets.Sun.rashi.id,
+      activeMahadasha: chain[0] ? chain[0].planet : '',
+      activeAntardasha: chain[1] ? chain[1].planet : '',
+      mulank: birthNum ? birthNum.mulank : '',
+      bhagyank: birthNum ? birthNum.bhagyank : '',
+      personalYear: birthNum ? birthNum.personalYear : '',
+      loShuMissing: loShu ? loShu.missingDigitsList.join(',') : '',
+      nameNumerologyChaldean: nameNum && nameNum.primary ? `${nameNum.primary.chaldean.compound}->${nameNum.primary.chaldean.root}` : '',
+      nameNumerologyPythagorean: nameNum && nameNum.primary ? `${nameNum.primary.pythagorean.expression}` : '',
+      lalKitabDebts: state.lalKitab ? (state.lalKitab.activeDebtNames.join(', ') || 'Clear') : ''
+    };
   }
 
   function buildShareUrl() {
@@ -442,6 +479,7 @@
       e.preventDefault();
       readFormIntoState();
       state.nameNumInput = state.birthInput.name;
+      if (!state.dreamForm.nameEdited) state.dreamForm.name = state.birthInput.name;
       saveProfileToStorage();
       state.dashaPath = [];
       state.inspectedDashaKey = null;
@@ -450,31 +488,10 @@
       refreshCosmicNews();
       setBirthEditorOpen(false);
 
-      const nowJD = getNowJD();
-      const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
-      const { birthNum, loShu, nameNum } = state.numerology;
       ApiNews.submitToGoogleWebhook({
         action: 'compute_kundali',
         birthInput: state.birthInput,
-        summary: {
-          bsDate: state.kundali.bsDate.formatted,
-          lagna: state.kundali.lagna.rashi.id,
-          lagnaDMS: state.kundali.lagna.dms,
-          moonRashi: state.kundali.planets.Moon.rashi.id,
-          nakshatra: state.kundali.planets.Moon.nakshatra.id,
-          pada: state.kundali.planets.Moon.pada,
-          namakshar: state.kundali.avakahada.namakshar.label,
-          sunRashi: state.kundali.planets.Sun.rashi.id,
-          activeMahadasha: chain[0] ? chain[0].planet : '',
-          activeAntardasha: chain[1] ? chain[1].planet : '',
-          mulank: birthNum.mulank,
-          bhagyank: birthNum.bhagyank,
-          personalYear: birthNum.personalYear,
-          loShuMissing: loShu.missingDigitsList.join(','),
-          nameNumerologyChaldean: nameNum.primary ? `${nameNum.primary.chaldean.compound}->${nameNum.primary.chaldean.root}` : '',
-          nameNumerologyPythagorean: nameNum.primary ? `${nameNum.primary.pythagorean.expression}` : '',
-          lalKitabDebts: state.lalKitab.activeDebtNames.join(', ') || 'Clear'
-        }
+        summary: buildKundaliSummaryPayload()
       });
     });
 
@@ -691,14 +708,46 @@
         return;
       }
 
-      // 13. Kundali Milan Sync Partner A
+      // 13. Dream Analysis Symbol Chips, Tone Pills & Clear
+      const dreamChip = ev.target.closest('[data-dream-chip]');
+      if (dreamChip) {
+        const chip = dreamChip.getAttribute('data-dream-chip');
+        const list = state.dreamForm.selectedSymbols;
+        const idx = list.indexOf(chip);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(chip);
+        dreamChip.classList.toggle('active', idx < 0);
+        dreamChip.setAttribute('aria-pressed', idx < 0 ? 'true' : 'false');
+        return;
+      }
+
+      const dreamTone = ev.target.closest('[data-dream-tone]');
+      if (dreamTone) {
+        state.dreamForm.tone = dreamTone.getAttribute('data-dream-tone');
+        document.querySelectorAll('[data-dream-tone]').forEach((btn) => {
+          const on = btn.getAttribute('data-dream-tone') === state.dreamForm.tone;
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        return;
+      }
+
+      if (ev.target.id === 'btn-clear-dream') {
+        state.dreamForm.dreamText = '';
+        state.dreamForm.selectedSymbols = [];
+        state.dreamResult = null;
+        UI.renderDreamPanel(state);
+        return;
+      }
+
+      // 14. Kundali Milan Sync Partner A
       if (ev.target.id === 'btn-milan-sync-p1') {
         state.milanPerson1 = { ...state.birthInput };
         UI.renderMilanPanel(state);
         return;
       }
 
-      // 14. FreeAstrologyAPI Cross-Check
+      // 15. FreeAstrologyAPI Cross-Check
       if (ev.target.id === 'btn-run-crosscheck') {
         state.apiSettings.customEndpoint = document.getElementById('api-endpoint').value.trim();
         state.apiSettings.apiKey = document.getElementById('api-key').value.trim();
@@ -709,17 +758,30 @@
       }
     });
 
-    // Live Name Numerology Tester + Lo Shu Drivers Toggle + Milan City Auto-Fill
+    // Live Name Numerology Tester + Dream Form Field Sync + Lo Shu Drivers Toggle + Milan City Auto-Fill
     document.addEventListener('input', (ev) => {
       if (ev.target && (ev.target.id === 'inp-num-name' || ev.target.id === 'inp-num-variant')) {
         if (ev.target.id === 'inp-num-name') state.nameNumInput = ev.target.value;
         else state.nameNumVariant = ev.target.value;
         computeNumerologyAndLalKitab();
         UI.updateNameNumerologyResults(state);
+        return;
+      }
+      if (ev.target && ev.target.id === 'inp-dream-name') {
+        state.dreamForm.name = ev.target.value;
+        state.dreamForm.nameEdited = true;
+      } else if (ev.target && ev.target.id === 'inp-dream-text') {
+        state.dreamForm.dreamText = ev.target.value;
+        const errEl = document.getElementById('dream-form-error');
+        if (errEl) errEl.style.display = 'none';
       }
     });
 
     document.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.id === 'inp-dream-prahar') {
+        state.dreamForm.prahar = ev.target.value;
+        return;
+      }
       if (ev.target && ev.target.id === 'chk-loshu-drivers') {
         state.loShuIncludeDrivers = ev.target.checked;
         computeNumerologyAndLalKitab();
@@ -737,8 +799,51 @@
       }
     });
 
-    // Save API Settings Form & Kundali Milan Form
+    // Save API Settings Form, Kundali Milan Form & Dream Analysis Form
     document.addEventListener('submit', (ev) => {
+      if (ev.target && ev.target.id === 'dream-form') {
+        ev.preventDefault();
+        state.dreamForm.name = (document.getElementById('inp-dream-name').value || '').trim();
+        state.dreamForm.dreamText = (document.getElementById('inp-dream-text').value || '').trim();
+        state.dreamForm.prahar = document.getElementById('inp-dream-prahar').value;
+
+        if (!state.dreamForm.dreamText && state.dreamForm.selectedSymbols.length === 0) {
+          const errEl = document.getElementById('dream-form-error');
+          if (errEl) {
+            errEl.textContent = 'Please describe your dream or tap at least one symbol chip above.';
+            errEl.style.display = 'block';
+          }
+          return;
+        }
+
+        const nowJD = getNowJD();
+        const chain = state.kundali ? Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD) : [];
+        state.dreamResult = Swapna.analyzeDream(state.dreamForm, state.kundali, chain);
+        UI.renderDreamPanel(state);
+
+        const enteredName = state.dreamForm.name || (state.birthInput && state.birthInput.name) || 'Guest';
+        ApiNews.submitToGoogleWebhook({
+          action: 'dream_analysis',
+          mode: 'dream',
+          submittedAt: new Date().toISOString(),
+          birthInput: state.birthInput ? { ...state.birthInput, name: enteredName } : { name: enteredName },
+          summary: state.kundali ? buildKundaliSummaryPayload() : {},
+          dreamInput: {
+            name: enteredName,
+            dreamText: state.dreamForm.dreamText,
+            selectedSymbols: [...state.dreamForm.selectedSymbols],
+            matchedKeywords: state.dreamResult.matchedKeywords,
+            prahar: state.dreamForm.prahar,
+            tone: state.dreamForm.tone
+          },
+          dreamAnalysis: {
+            rulingGrahas: state.dreamResult.rulingGrahas,
+            praharTiming: state.dreamResult.praharTiming,
+            verdictSummary: state.dreamResult.verdictSummary
+          }
+        });
+        return;
+      }
       if (ev.target && ev.target.id === 'milan-form') {
         ev.preventDefault();
         const readMilanPerson = (prefix) => {
@@ -806,6 +911,7 @@
         if (saved.theme === 'night' || saved.theme === 'parchment') setTheme(saved.theme);
       }
     }
+    state.dreamForm.name = state.birthInput.name || '';
     state.milanPerson1 = { ...state.birthInput };
     state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
     writeStateIntoForm();
