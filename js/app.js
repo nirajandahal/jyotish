@@ -48,11 +48,11 @@
     encyclopediaTab: 'nakshatras',
     birthInput: {
       name: 'Aarav Sharma',
-      year: 1995,
-      month: 8,
-      day: 14,
-      hour: 6,
-      minute: 42,
+      year: 1990,
+      month: 12,
+      day: 15,
+      hour: 14,
+      minute: 7,
       second: 0,
       lat: 27.7172,
       lon: 85.3240,
@@ -91,15 +91,15 @@
   }
 
   function readFormIntoState() {
-    const dateVal = document.getElementById('inp-date').value || '1995-08-14';
-    const timeVal = document.getElementById('inp-time').value || '06:42:00';
+    const dateVal = document.getElementById('inp-date').value || '1990-12-15';
+    const timeVal = document.getElementById('inp-time').value || '14:07:00';
     const [y, m, d] = dateVal.split('-').map(Number);
     const tParts = timeVal.split(':').map(Number);
     state.birthInput = {
       name: document.getElementById('inp-name').value.trim() || 'Native',
-      year: y || 1995,
-      month: m || 8,
-      day: d || 14,
+      year: y || 1990,
+      month: m || 12,
+      day: d || 15,
       hour: tParts[0] || 0,
       minute: tParts[1] || 0,
       second: tParts[2] || 0,
