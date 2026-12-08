@@ -604,6 +604,15 @@
     const rahuStart = sunrise + (rahuSlot - 1) * eighth;
     const rahuEnd = rahuStart + eighth;
 
+    // Yamaganda & Gulika Kaal slots by weekday 0=Sun..6=Sat
+    const yamaSlot = [5, 4, 3, 2, 1, 7, 6][parts.weekday];
+    const yamaStart = sunrise + (yamaSlot - 1) * eighth;
+    const yamaEnd = yamaStart + eighth;
+
+    const gulikaSlot = [7, 6, 5, 4, 3, 2, 1][parts.weekday];
+    const gulikaStart = sunrise + (gulikaSlot - 1) * eighth;
+    const gulikaEnd = gulikaStart + eighth;
+
     // Abhijit Muhurat: centered on solar noon (±24 min)
     const abhijitStart = solarNoonLocal - 0.4;
     const abhijitEnd = solarNoonLocal + 0.4;
@@ -614,6 +623,7 @@
 
     return {
       dateStr: formatDateParts(parts),
+      bsDate: adToBs(parts.year, parts.month, parts.day),
       parts,
       vara,
       tithi: { number: tithiNum, name: tithiName, paksha: pakshaShort },
@@ -626,7 +636,65 @@
       abhijitWindow: `${fmtHr(abhijitStart)} – ${fmtHr(abhijitEnd)}`,
       brahmaWindow: `${fmtHr(brahmaStart)} – ${fmtHr(brahmaEnd)}`,
       rahuKaalWindow: `${fmtHr(rahuStart)} – ${fmtHr(rahuEnd)}`,
+      yamagandaWindow: `${fmtHr(yamaStart)} – ${fmtHr(yamaEnd)}`,
+      gulikaWindow: `${fmtHr(gulikaStart)} – ${fmtHr(gulikaEnd)}`,
       positions: pos
+    };
+  }
+
+  /**
+   * Astronomical A.D. -> Bikram Sambat (B.S.) Converter calibrated to Nepal Sidereal Sankranti
+   */
+  const BS_MONTHS = [
+    { name: 'Baishakh', devanagari: 'बैशाख' },
+    { name: 'Jestha', devanagari: 'जेठ' },
+    { name: 'Ashadh', devanagari: 'असार' },
+    { name: 'Shrawan', devanagari: 'साउन' },
+    { name: 'Bhadra', devanagari: 'भदौ' },
+    { name: 'Ashwin', devanagari: 'असोज' },
+    { name: 'Kartik', devanagari: 'कार्तिक' },
+    { name: 'Mangsir', devanagari: 'मंसिर' },
+    { name: 'Poush', devanagari: 'पुष' },
+    { name: 'Magh', devanagari: 'माघ' },
+    { name: 'Falgun', devanagari: 'फागुन' },
+    { name: 'Chaitra', devanagari: 'चैत' }
+  ];
+
+  function getSolarSignForBS(year, month, day) {
+    const jd = toJulianDayUTC(year, month, day, 12, 0, 0, 5.75);
+    const T = (jd - 2451545.0) / 36525.0;
+    const sunTrop = getSunTropical(T).lon;
+    const ayan = getAyanamsa(jd, 'lahiri');
+    return Math.floor(norm360(sunTrop - ayan) / 30);
+  }
+
+  function adToBs(year, month, day) {
+    const targetJD = toJulianDayUTC(year, month, day, 12, 0, 0, 5.75);
+    const sunSign = getSolarSignForBS(year, month, day);
+    let bsDay = 1;
+    for (let i = 1; i <= 33; i++) {
+      const p = jdToDateParts(targetJD - i, 5.75);
+      if (getSolarSignForBS(p.year, p.month, p.day) === sunSign) {
+        bsDay += 1;
+      } else {
+        break;
+      }
+    }
+    const bsYear = (month < 4 || (month === 4 && sunSign === 11)) ? (year + 56) : (year + 57);
+    const mObj = BS_MONTHS[sunSign];
+    const parts = jdToDateParts(targetJD, 5.75);
+    const varaNep = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'][parts.weekday];
+    const varaEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][parts.weekday];
+    return {
+      year: bsYear,
+      month: sunSign + 1,
+      monthName: mObj.name,
+      monthDevanagari: mObj.devanagari,
+      day: bsDay,
+      weekdayEn: varaEn,
+      weekdayNep: varaNep,
+      formatted: `${bsYear} ${mObj.name} ${bsDay} B.S. (${varaEn})`,
+      formattedDevanagari: `${bsYear} ${mObj.devanagari} ${bsDay} (${varaNep})`
     };
   }
 
@@ -666,6 +734,8 @@
     getAscendant,
     calculatePositions,
     calculatePanchang,
+    adToBs,
+    BS_MONTHS,
     CITY_PRESETS,
     COMBUSTION_ORBS
   };

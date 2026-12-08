@@ -456,6 +456,71 @@
     { tara: 9, name: 'Ati-Mitra Tara', quality: 'Supremely Auspicious', favorable: true, meaning: 'Peak grace, auspicious alignment, and joyful success.' }
   ];
 
+  // 108 Classical Avakahada Chakra Namakshar Syllables (27 Nakshatras x 4 Padas)
+  const NAMAKSHAR_TABLE = [
+    [['Chu', 'चु'], ['Che', 'चे'], ['Cho', 'चो'], ['La', 'ला']],          // 1 Ashwini
+    [['Li', 'ली'], ['Lu', 'लू'], ['Le', 'ले'], ['Lo', 'लो']],             // 2 Bharani
+    [['A', 'अ'], ['I', 'इ'], ['U', 'उ'], ['E', 'ए']],                      // 3 Krittika
+    [['O', 'ओ'], ['Va', 'वा'], ['Vi', 'वी'], ['Vu', 'वू']],               // 4 Rohini
+    [['Ve', 'वे'], ['Vo', 'वो'], ['Ka', 'का'], ['Ki', 'की']],             // 5 Mrigashira
+    [['Ku', 'कु'], ['Gha', 'घ'], ['Nga', 'ङ'], ['Chha', 'छ']],            // 6 Ardra
+    [['Ke', 'के'], ['Ko', 'को'], ['Ha', 'हा'], ['Hi', 'ही']],             // 7 Punarvasu
+    [['Hu', 'हु'], ['He', 'हे'], ['Ho', 'हो'], ['Da', 'डा']],             // 8 Pushya
+    [['Di', 'डी'], ['Du', 'डू'], ['De', 'डे'], ['Do', 'डो']],             // 9 Ashlesha
+    [['Ma', 'मा'], ['Mi', 'मी'], ['Mu', 'मू'], ['Me', 'मे']],             // 10 Magha
+    [['Mo', 'मो'], ['Ta', 'टा'], ['Ti', 'टी'], ['Tu', 'टू']],             // 11 Purva Phalguni
+    [['Te', 'टे'], ['To', 'टो'], ['Pa', 'पा'], ['Pi', 'पी']],             // 12 Uttara Phalguni
+    [['Pu', 'पू'], ['Sha', 'ष'], ['Na', 'ण'], ['Tha', 'ठ']],              // 13 Hasta
+    [['Pe', 'पे'], ['Po', 'पो'], ['Ra', 'रा'], ['Ri', 'री']],             // 14 Chitra
+    [['Ru', 'रू'], ['Re', 'रे'], ['Ro', 'रो'], ['Ta', 'ता']],             // 15 Swati
+    [['Ti', 'ती'], ['Tu', 'तू'], ['Te', 'ते'], ['To', 'तो']],             // 16 Vishakha
+    [['Na', 'ना'], ['Ni', 'नी'], ['Nu', 'नू'], ['Ne', 'ने']],             // 17 Anuradha
+    [['No', 'नो'], ['Ya', 'या'], ['Yi', 'यी'], ['Yu', 'यू']],             // 18 Jyeshtha
+    [['Ye', 'ये'], ['Yo', 'यो'], ['Bha', 'भा'], ['Bhi', 'भी']],           // 19 Mula
+    [['Bhu', 'भू'], ['Dha', 'धा'], ['Pha', 'फा'], ['Dha', 'ढा']],         // 20 Purva Ashadha
+    [['Bhe', 'भे'], ['Bho', 'भो'], ['Ja', 'जा'], ['Ji', 'जी']],           // 21 Uttara Ashadha
+    [['Khi', 'खी'], ['Khu', 'खू'], ['Khe', 'खे'], ['Kho', 'खो']],         // 22 Shravana (alt: Ju/Je/Jo/Gha)
+    [['Ga', 'गा'], ['Gi', 'गी'], ['Gu', 'गू'], ['Ge', 'गे']],             // 23 Dhanishta
+    [['Go', 'गो'], ['Sa', 'सा'], ['Si', 'सी'], ['Su', 'सू']],             // 24 Shatabhisha
+    [['Se', 'से'], ['So', 'सो'], ['Da', 'दा'], ['Di', 'दी']],             // 25 Purva Bhadrapada
+    [['Du', 'दू'], ['Tha', 'थ'], ['Jha', 'झ'], ['Na', 'ञ']],              // 26 Uttara Bhadrapada
+    [['De', 'दे'], ['Do', 'दो'], ['Cha', 'चा'], ['Chi', 'ची']]            // 27 Revati
+  ];
+
+  function getNamakshar(nakIndex, pada) {
+    const row = NAMAKSHAR_TABLE[nakIndex % 27];
+    const cell = row[Math.max(0, Math.min(3, (pada || 1) - 1))];
+    return { latin: cell[0], devanagari: cell[1], label: `${cell[0]} (${cell[1]})` };
+  }
+
+  // Rashi Varna (0=Brahmin, 1=Kshatriya, 2=Vaishya, 3=Shudra) — Water: Brahmin, Fire: Kshatriya, Earth: Vaishya, Air: Shudra
+  const RASHI_VARNA = [1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0];
+  const VARNA_NAMES = ['Brahmin', 'Kshatriya', 'Vaishya', 'Shudra'];
+
+  // Rashi Vashya group (0=Chatushpada/Quadruped, 1=Dwipada/Human, 2=Jalachara/Water, 3=Vanachara/Wild Leo, 4=Keeta/Insect Scorpio)
+  // Note: Dhanu 0-15=Human, 15-30=Quadruped; Makara 0-15=Quadruped, 15-30=Water
+  function getVashyaGroup(moonLon) {
+    const s = Math.floor(moonLon / 30);
+    const d = moonLon % 30;
+    if (s === 0 || s === 1) return 0; // Aries, Taurus -> Chatushpada
+    if (s === 2 || s === 5 || s === 6 || s === 10) return 1; // Gemini, Virgo, Libra, Aquarius -> Manava (Human)
+    if (s === 3 || s === 11) return 2; // Cancer, Pisces -> Jalachara (Water)
+    if (s === 4) return 3; // Leo -> Vanachara
+    if (s === 7) return 4; // Scorpio -> Keeta
+    if (s === 8) return d < 15 ? 1 : 0; // Sagittarius -> 1st half Human, 2nd Quadruped
+    return d < 15 ? 0 : 2; // Capricorn -> 1st half Quadruped, 2nd Water
+  }
+  const VASHYA_NAMES = ['Chatushpada', 'Manava (Human)', 'Jalachara (Water)', 'Vanachara (Wild)', 'Keeta (Insect)'];
+
+  // Nakshatra Yoni Index (0..13): 0=Ashwa,1=Gaja,2=Mesha,3=Sarpa,4=Shwana,5=Marjara,6=Mushaka,7=Gau,8=Mahisha,9=Vyaghra,10=Mriga,11=Vanara,12=Nakula,13=Simha
+  const NAK_YONI_IDX = [0, 1, 2, 3, 3, 4, 5, 2, 5, 6, 6, 7, 8, 9, 8, 9, 10, 10, 4, 11, 12, 11, 13, 0, 13, 7, 1];
+  // Classical Yoni sworn enemies (0 pts)
+  const YONI_ENEMIES = [[0, 8], [1, 13], [2, 11], [3, 12], [4, 10], [5, 6], [7, 9]];
+  // Gana index: 0=Deva, 1=Manushya, 2=Rakshasa
+  const GANA_IDX = { Deva: 0, Manushya: 1, Rakshasa: 2 };
+  // Nadi index: 0=Adi, 1=Madhya, 2=Antya
+  const NADI_IDX = { Adi: 0, Madhya: 1, Antya: 2 };
+
   global.JyotishLore = {
     RASHIS,
     PLANETS,
@@ -463,6 +528,16 @@
     NAKSHATRAS,
     DASHA_SEQUENCE,
     TARABALA_TABLE,
+    NAMAKSHAR_TABLE,
+    getNamakshar,
+    RASHI_VARNA,
+    VARNA_NAMES,
+    getVashyaGroup,
+    VASHYA_NAMES,
+    NAK_YONI_IDX,
+    YONI_ENEMIES,
+    GANA_IDX,
+    NADI_IDX,
     PLANET_ORDER: ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']
   };
 })(window);

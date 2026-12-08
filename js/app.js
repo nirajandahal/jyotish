@@ -79,6 +79,7 @@
     mode: 'simple',
     theme: 'night',
     activeTab: 'daily',
+    simpleTopicTab: 'overview',
     selectedDailyRashi: 0,
     activeChartVarga: 'D1',
     lockedHouse: null,
@@ -87,6 +88,23 @@
     inspectedDashaKey: null,
     encyclopediaTab: 'nakshatras',
     birthInput: { ...DEFAULT_BIRTH_INPUT },
+    milanPerson1: { ...DEFAULT_BIRTH_INPUT },
+    milanPerson2: {
+      name: 'Partner B',
+      year: 1992,
+      month: 5,
+      day: 20,
+      hour: 10,
+      minute: 30,
+      second: 0,
+      lat: 27.7172,
+      lon: 85.3240,
+      tz: 5.75,
+      ayanamsaMode: 'lahiri',
+      trueNode: false,
+      cityId: 'kathmandu'
+    },
+    milanResult: null,
     kundali: null,
     panchang: null,
     gocharData: null,
@@ -195,10 +213,80 @@
     UI.renderDailyPanel(state);
     UI.renderKundaliPanel(state);
     UI.renderDashaPanel(state);
+    UI.renderMilanPanel(state);
     UI.renderVargaGocharPanel(state);
     UI.renderYogasSavJaiminiPanel(state);
     UI.renderEncyclopediaPanel(state);
     UI.renderNewsAndApiPanel(state);
+  }
+
+  function buildShareUrl() {
+    const b = state.birthInput;
+    const pad = (n) => String(n).padStart(2, '0');
+    const params = new URLSearchParams();
+    params.set('name', b.name);
+    params.set('date', `${b.year}-${pad(b.month)}-${pad(b.day)}`);
+    params.set('time', `${pad(b.hour)}:${pad(b.minute)}:${pad(b.second || 0)}`);
+    params.set('lat', String(b.lat));
+    params.set('lon', String(b.lon));
+    params.set('tz', String(b.tz));
+    params.set('aya', b.ayanamsaMode || 'lahiri');
+    params.set('mode', state.mode);
+    params.set('tab', state.activeTab);
+    return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+  }
+
+  function applyUrlParamsIfPresent() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('date')) return false;
+      const [y, m, d] = (params.get('date') || '').split('-').map(Number);
+      const tParts = (params.get('time') || '12:00:00').split(':').map(Number);
+      const lat = parseFloat(params.get('lat'));
+      const lon = parseFloat(params.get('lon'));
+      const tz = parseTzOffset(params.get('tz'));
+      state.birthInput = {
+        ...DEFAULT_BIRTH_INPUT,
+        name: params.get('name') || 'Shared Kundali',
+        year: y || DEFAULT_BIRTH_INPUT.year,
+        month: m || DEFAULT_BIRTH_INPUT.month,
+        day: d || DEFAULT_BIRTH_INPUT.day,
+        hour: Number.isFinite(tParts[0]) ? tParts[0] : 12,
+        minute: Number.isFinite(tParts[1]) ? tParts[1] : 0,
+        second: Number.isFinite(tParts[2]) ? tParts[2] : 0,
+        lat: Number.isFinite(lat) ? lat : DEFAULT_BIRTH_INPUT.lat,
+        lon: Number.isFinite(lon) ? lon : DEFAULT_BIRTH_INPUT.lon,
+        tz: Number.isFinite(tz) ? tz : DEFAULT_BIRTH_INPUT.tz,
+        ayanamsaMode: params.get('aya') || 'lahiri',
+        cityId: 'custom'
+      };
+      if (params.get('mode') === 'study' || params.get('mode') === 'simple') {
+        setMode(params.get('mode'));
+      }
+      if (params.get('tab')) {
+        setActiveTab(params.get('tab'));
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function copyShareUrl(triggerBtn) {
+    const url = buildShareUrl();
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', url);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch (_) { /* ignore clipboard permission */ }
+    if (triggerBtn) {
+      const orig = triggerBtn.textContent;
+      triggerBtn.textContent = '✓ Link Copied!';
+      setTimeout(() => { triggerBtn.textContent = orig; }, 2000);
+    }
   }
 
   function setMode(newMode) {
@@ -210,7 +298,7 @@
     if (advDetails && newMode === 'study') {
       advDetails.open = true;
     }
-    if (newMode === 'simple' && ['varga', 'yogas', 'encyclopedia'].includes(state.activeTab)) {
+    if (newMode === 'simple' && ['milan', 'varga', 'yogas', 'encyclopedia'].includes(state.activeTab)) {
       setActiveTab('kundali');
     }
     saveProfileToStorage();
@@ -330,7 +418,7 @@
       }
     });
 
-    // Birth Form Submit
+    // Birth Form Submit (+ silent Google Apps Script auto-POST)
     birthForm.addEventListener('submit', (e) => {
       e.preventDefault();
       readFormIntoState();
@@ -341,6 +429,32 @@
       recomputeAll(true);
       refreshCosmicNews();
       setBirthEditorOpen(false);
+
+      const nowJD = getNowJD();
+      const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
+      ApiNews.submitToGoogleWebhook({
+        action: 'compute_kundali',
+        birthInput: state.birthInput,
+        summary: {
+          bsDate: state.kundali.bsDate.formatted,
+          lagna: state.kundali.lagna.rashi.id,
+          lagnaDMS: state.kundali.lagna.dms,
+          moonRashi: state.kundali.planets.Moon.rashi.id,
+          nakshatra: state.kundali.planets.Moon.nakshatra.id,
+          pada: state.kundali.planets.Moon.pada,
+          namakshar: state.kundali.avakahada.namakshar.label,
+          sunRashi: state.kundali.planets.Sun.rashi.id,
+          activeMahadasha: chain[0] ? chain[0].planet : '',
+          activeAntardasha: chain[1] ? chain[1].planet : ''
+        }
+      });
+    });
+
+    // Share URL & Print A4 Patrika Buttons
+    document.getElementById('btn-share-url').addEventListener('click', (e) => copyShareUrl(e.currentTarget));
+    document.getElementById('btn-print-patrika').addEventListener('click', () => {
+      UI.renderPrintPatrika(state);
+      window.print();
     });
 
     // Use Current Moment (Prashna)
@@ -515,7 +629,45 @@
         return;
       }
 
-      // 11. FreeAstrologyAPI Cross-Check
+      // 11. Simple Mode Topic Tabs
+      const topicBtn = ev.target.closest('[data-topic-tab]');
+      if (topicBtn) {
+        state.simpleTopicTab = topicBtn.getAttribute('data-topic-tab');
+        UI.renderKundaliPanel(state);
+        return;
+      }
+
+      // 12. Shareable Vibe Card Actions & URL Share Trigger
+      if (ev.target.id === 'btn-copy-vibe') {
+        const nowJD = getNowJD();
+        const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
+        const v = Engine.buildSimpleProfileContent(state.kundali, chain[0], chain[1] || chain[0]).vibe;
+        const text = `${v.name} — ${v.tagline}\nLagna: ${v.rising} | Rashi: ${v.moon} | Star: ${v.star} (${v.namakshar})\nChapter: ${v.chapter}\n${buildShareUrl()}`;
+        try { if (navigator.clipboard) await navigator.clipboard.writeText(text); } catch (_) {}
+        ev.target.textContent = '✓ Vibe Copied!';
+        setTimeout(() => { ev.target.textContent = '📋 Copy Vibe Text'; }, 2000);
+        return;
+      }
+
+      if (ev.target.id === 'btn-download-vibe') {
+        UI.downloadVibeCardPNG(state.kundali);
+        return;
+      }
+
+      const shareTrigger = ev.target.closest('[data-action="share-url-trigger"]');
+      if (shareTrigger) {
+        copyShareUrl(shareTrigger);
+        return;
+      }
+
+      // 13. Kundali Milan Sync Partner A
+      if (ev.target.id === 'btn-milan-sync-p1') {
+        state.milanPerson1 = { ...state.birthInput };
+        UI.renderMilanPanel(state);
+        return;
+      }
+
+      // 14. FreeAstrologyAPI Cross-Check
       if (ev.target.id === 'btn-run-crosscheck') {
         state.apiSettings.customEndpoint = document.getElementById('api-endpoint').value.trim();
         state.apiSettings.apiKey = document.getElementById('api-key').value.trim();
@@ -526,8 +678,63 @@
       }
     });
 
-    // Save API Settings Form
+    // Milan city dropdown auto-fill & Milan form submit (+ silent webhook)
+    document.addEventListener('change', (ev) => {
+      if (ev.target && (ev.target.id === 'milan-p1-city' || ev.target.id === 'milan-p2-city')) {
+        const prefix = ev.target.id === 'milan-p1-city' ? 'milan-p1' : 'milan-p2';
+        const city = Eph.CITY_PRESETS.find((c) => c.id === ev.target.value);
+        if (city) {
+          document.getElementById(`${prefix}-lat`).value = city.lat;
+          document.getElementById(`${prefix}-lon`).value = city.lon;
+          document.getElementById(`${prefix}-tz`).value = city.tzLabel;
+        }
+      }
+    });
+
+    // Save API Settings Form & Kundali Milan Form
     document.addEventListener('submit', (ev) => {
+      if (ev.target && ev.target.id === 'milan-form') {
+        ev.preventDefault();
+        const readMilanPerson = (prefix) => {
+          const dStr = document.getElementById(`${prefix}-date`).value || '1990-12-15';
+          const tStr = document.getElementById(`${prefix}-time`).value || '12:00:00';
+          const [y, m, d] = dStr.split('-').map(Number);
+          const tp = tStr.split(':').map(Number);
+          return {
+            name: document.getElementById(`${prefix}-name`).value.trim() || prefix,
+            year: y || 1990,
+            month: m || 1,
+            day: d || 1,
+            hour: Number.isFinite(tp[0]) ? tp[0] : 12,
+            minute: Number.isFinite(tp[1]) ? tp[1] : 0,
+            second: Number.isFinite(tp[2]) ? tp[2] : 0,
+            lat: parseFloat(document.getElementById(`${prefix}-lat`).value) || 27.7172,
+            lon: parseFloat(document.getElementById(`${prefix}-lon`).value) || 85.3240,
+            tz: parseTzOffset(document.getElementById(`${prefix}-tz`).value),
+            ayanamsaMode: state.birthInput.ayanamsaMode || 'lahiri',
+            trueNode: state.birthInput.trueNode || false,
+            cityId: document.getElementById(`${prefix}-city`).value || 'custom'
+          };
+        };
+        state.milanPerson1 = readMilanPerson('milan-p1');
+        state.milanPerson2 = readMilanPerson('milan-p2');
+        state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
+        UI.renderMilanPanel(state);
+
+        ApiNews.submitToGoogleWebhook({
+          action: 'kundali_milan',
+          person1: state.milanPerson1,
+          person2: state.milanPerson2,
+          milanSummary: {
+            totalPoints: state.milanResult.totalPoints,
+            maxPoints: 36,
+            verdict: state.milanResult.verdict,
+            manglikBalance: state.milanResult.manglikBalance,
+            kootas: state.milanResult.kootas.map((k) => ({ name: k.name, score: k.score, max: k.max }))
+          }
+        });
+        return;
+      }
       if (ev.target && ev.target.id === 'api-settings-form') {
         ev.preventDefault();
         state.apiSettings = {
@@ -544,12 +751,17 @@
 
   function init() {
     populateCities();
-    const saved = loadProfileFromStorage();
-    if (saved) {
-      state.birthInput = { ...DEFAULT_BIRTH_INPUT, ...saved.birthInput };
-      if (saved.mode === 'simple' || saved.mode === 'study') setMode(saved.mode);
-      if (saved.theme === 'night' || saved.theme === 'parchment') setTheme(saved.theme);
+    const fromUrl = applyUrlParamsIfPresent();
+    if (!fromUrl) {
+      const saved = loadProfileFromStorage();
+      if (saved) {
+        state.birthInput = { ...DEFAULT_BIRTH_INPUT, ...saved.birthInput };
+        if (saved.mode === 'simple' || saved.mode === 'study') setMode(saved.mode);
+        if (saved.theme === 'night' || saved.theme === 'parchment') setTheme(saved.theme);
+      }
     }
+    state.milanPerson1 = { ...state.birthInput };
+    state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
     writeStateIntoForm();
     bindEvents();
     recomputeAll(true);

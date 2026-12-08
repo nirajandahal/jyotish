@@ -1323,6 +1323,152 @@ body[data-mode="study"] .simple-only {
   }
 }
 
+/* ==========================================================================
+   Simple Mode Topic Tabs & Shareable Vibe Card
+   ========================================================================== */
+.topic-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.vibe-card {
+  background: radial-gradient(circle at top right, rgba(255, 107, 0, 0.22), transparent 60%),
+    linear-gradient(155deg, var(--bg-surface-elevated), var(--bg-surface-inset));
+  border: 1.5px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow-glow);
+}
+
+.vibe-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+@media (max-width: 640px) {
+  .vibe-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.vibe-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+
+.vibe-pill span {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   A4 Print Janma Patrika Stylesheet
+   ========================================================================== */
+.print-only-sheet {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #1F130B !important;
+    font-size: 10pt !important;
+  }
+
+  .top-header,
+  .birth-bar,
+  .section-panel,
+  .ref-drawer,
+  .drawer-backdrop,
+  .chart-tooltip {
+    display: none !important;
+  }
+
+  .app-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-only-sheet {
+    display: block !important;
+  }
+
+  .patrika-frame {
+    border: 2px solid #C2410C;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: #FFFFFF;
+  }
+
+  .patrika-header {
+    text-align: center;
+    border-bottom: 1.5px solid #D97706;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .patrika-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    font-size: 9pt;
+    margin-bottom: 10px;
+  }
+
+  .patrika-charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .patrika-charts-row .kundali-svg {
+    max-width: 245px;
+    margin: 0 auto;
+  }
+
+  .patrika-charts-row .house-poly {
+    fill: #FFFDF8 !important;
+    stroke: #B45309 !important;
+  }
+
+  .patrika-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.4pt;
+    margin-bottom: 10px;
+  }
+
+  .patrika-table th,
+  .patrika-table td {
+    border: 1px solid #D6C7B2;
+    padding: 4px 6px;
+    text-align: left;
+  }
+
+  .patrika-table th {
+    background: #FEF3C7 !important;
+    color: #29150B !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 </style>
 </head>
 <body data-mode="simple" data-theme="night">
@@ -1343,7 +1489,7 @@ body[data-mode="study"] .simple-only {
       <div class="header-controls">
         <div class="mode-switcher" role="group" aria-label="Experience Mode">
           <button type="button" class="mode-btn active" id="btn-mode-simple" data-mode="simple">✨ Simple Mode</button>
-          <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Jyotish Study Mode</button>
+          <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Pandit / Study Mode</button>
         </div>
         <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" title="Toggle Temple Night / Sacred Bhojpatra Parchment">
           <span id="theme-toggle-icon">☀️</span>
@@ -1356,6 +1502,7 @@ body[data-mode="study"] .simple-only {
       <button type="button" class="nav-tab active" data-tab="daily">🌅 Panchang (Almanac) &amp; Horoscope</button>
       <button type="button" class="nav-tab" data-tab="kundali">☸ Janma Kundali (Birth Chart)</button>
       <button type="button" class="nav-tab" data-tab="dasha">⏳ Dasha (Life Chapters)</button>
+      <button type="button" class="nav-tab study-only" data-tab="milan">💞 Kundali Milan (36-Pt Match)</button>
       <button type="button" class="nav-tab study-only" data-tab="varga">◈ Shodashvarga (Divisional Charts)</button>
       <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
       <button type="button" class="nav-tab study-only" data-tab="encyclopedia">📜 Jyotish Encyclopedia</button>
@@ -1373,6 +1520,8 @@ body[data-mode="study"] .simple-only {
           <span class="muted" id="active-profile-meta"></span>
         </div>
         <div class="birth-summary-actions">
+          <button type="button" class="btn-secondary" id="btn-share-url" title="Copy shareable link to this Kundali">🔗 Share URL</button>
+          <button type="button" class="btn-secondary study-only" id="btn-print-patrika" title="Print A4 Janma Patrika">🖨️ Print A4 Patrika</button>
           <button type="button" class="btn-primary" id="btn-toggle-birth-editor" aria-expanded="false">✏️ Edit Birth Details</button>
         </div>
       </div>
@@ -1512,6 +1661,11 @@ body[data-mode="study"] .simple-only {
       <div id="dasha-explorer-container"></div>
     </section>
 
+    <!-- TAB 3B: PANDIT KUNDALI MILAN (36-POINT ASHTA KOOTA) -->
+    <section id="panel-milan" class="section-panel">
+      <div id="milan-container"></div>
+    </section>
+
     <!-- TAB 4: SHODASHVARGA (8 DIVISIONAL CHARTS) & LIVE GOCHAR OVERLAY -->
     <section id="panel-varga" class="section-panel">
       <div id="varga-gochar-container"></div>
@@ -1531,6 +1685,9 @@ body[data-mode="study"] .simple-only {
     <section id="panel-news" class="section-panel">
       <div id="news-api-container"></div>
     </section>
+
+    <!-- A4 Print Janma Patrika Sheet (Hidden on Screen, Visible on Print) -->
+    <section id="print-patrika-sheet" class="print-only-sheet" aria-hidden="true"></section>
   </main>
 
   <!-- Floating Chart Hover Tooltip -->
@@ -2157,6 +2314,15 @@ body[data-mode="study"] .simple-only {
     const rahuStart = sunrise + (rahuSlot - 1) * eighth;
     const rahuEnd = rahuStart + eighth;
 
+    // Yamaganda & Gulika Kaal slots by weekday 0=Sun..6=Sat
+    const yamaSlot = [5, 4, 3, 2, 1, 7, 6][parts.weekday];
+    const yamaStart = sunrise + (yamaSlot - 1) * eighth;
+    const yamaEnd = yamaStart + eighth;
+
+    const gulikaSlot = [7, 6, 5, 4, 3, 2, 1][parts.weekday];
+    const gulikaStart = sunrise + (gulikaSlot - 1) * eighth;
+    const gulikaEnd = gulikaStart + eighth;
+
     // Abhijit Muhurat: centered on solar noon (±24 min)
     const abhijitStart = solarNoonLocal - 0.4;
     const abhijitEnd = solarNoonLocal + 0.4;
@@ -2167,6 +2333,7 @@ body[data-mode="study"] .simple-only {
 
     return {
       dateStr: formatDateParts(parts),
+      bsDate: adToBs(parts.year, parts.month, parts.day),
       parts,
       vara,
       tithi: { number: tithiNum, name: tithiName, paksha: pakshaShort },
@@ -2179,7 +2346,65 @@ body[data-mode="study"] .simple-only {
       abhijitWindow: `${fmtHr(abhijitStart)} – ${fmtHr(abhijitEnd)}`,
       brahmaWindow: `${fmtHr(brahmaStart)} – ${fmtHr(brahmaEnd)}`,
       rahuKaalWindow: `${fmtHr(rahuStart)} – ${fmtHr(rahuEnd)}`,
+      yamagandaWindow: `${fmtHr(yamaStart)} – ${fmtHr(yamaEnd)}`,
+      gulikaWindow: `${fmtHr(gulikaStart)} – ${fmtHr(gulikaEnd)}`,
       positions: pos
+    };
+  }
+
+  /**
+   * Astronomical A.D. -> Bikram Sambat (B.S.) Converter calibrated to Nepal Sidereal Sankranti
+   */
+  const BS_MONTHS = [
+    { name: 'Baishakh', devanagari: 'बैशाख' },
+    { name: 'Jestha', devanagari: 'जेठ' },
+    { name: 'Ashadh', devanagari: 'असार' },
+    { name: 'Shrawan', devanagari: 'साउन' },
+    { name: 'Bhadra', devanagari: 'भदौ' },
+    { name: 'Ashwin', devanagari: 'असोज' },
+    { name: 'Kartik', devanagari: 'कार्तिक' },
+    { name: 'Mangsir', devanagari: 'मंसिर' },
+    { name: 'Poush', devanagari: 'पुष' },
+    { name: 'Magh', devanagari: 'माघ' },
+    { name: 'Falgun', devanagari: 'फागुन' },
+    { name: 'Chaitra', devanagari: 'चैत' }
+  ];
+
+  function getSolarSignForBS(year, month, day) {
+    const jd = toJulianDayUTC(year, month, day, 12, 0, 0, 5.75);
+    const T = (jd - 2451545.0) / 36525.0;
+    const sunTrop = getSunTropical(T).lon;
+    const ayan = getAyanamsa(jd, 'lahiri');
+    return Math.floor(norm360(sunTrop - ayan) / 30);
+  }
+
+  function adToBs(year, month, day) {
+    const targetJD = toJulianDayUTC(year, month, day, 12, 0, 0, 5.75);
+    const sunSign = getSolarSignForBS(year, month, day);
+    let bsDay = 1;
+    for (let i = 1; i <= 33; i++) {
+      const p = jdToDateParts(targetJD - i, 5.75);
+      if (getSolarSignForBS(p.year, p.month, p.day) === sunSign) {
+        bsDay += 1;
+      } else {
+        break;
+      }
+    }
+    const bsYear = (month < 4 || (month === 4 && sunSign === 11)) ? (year + 56) : (year + 57);
+    const mObj = BS_MONTHS[sunSign];
+    const parts = jdToDateParts(targetJD, 5.75);
+    const varaNep = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'][parts.weekday];
+    const varaEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][parts.weekday];
+    return {
+      year: bsYear,
+      month: sunSign + 1,
+      monthName: mObj.name,
+      monthDevanagari: mObj.devanagari,
+      day: bsDay,
+      weekdayEn: varaEn,
+      weekdayNep: varaNep,
+      formatted: `${bsYear} ${mObj.name} ${bsDay} B.S. (${varaEn})`,
+      formattedDevanagari: `${bsYear} ${mObj.devanagari} ${bsDay} (${varaNep})`
     };
   }
 
@@ -2219,6 +2444,8 @@ body[data-mode="study"] .simple-only {
     getAscendant,
     calculatePositions,
     calculatePanchang,
+    adToBs,
+    BS_MONTHS,
     CITY_PRESETS,
     COMBUSTION_ORBS
   };
@@ -2683,6 +2910,71 @@ body[data-mode="study"] .simple-only {
     { tara: 9, name: 'Ati-Mitra Tara', quality: 'Supremely Auspicious', favorable: true, meaning: 'Peak grace, auspicious alignment, and joyful success.' }
   ];
 
+  // 108 Classical Avakahada Chakra Namakshar Syllables (27 Nakshatras x 4 Padas)
+  const NAMAKSHAR_TABLE = [
+    [['Chu', 'चु'], ['Che', 'चे'], ['Cho', 'चो'], ['La', 'ला']],          // 1 Ashwini
+    [['Li', 'ली'], ['Lu', 'लू'], ['Le', 'ले'], ['Lo', 'लो']],             // 2 Bharani
+    [['A', 'अ'], ['I', 'इ'], ['U', 'उ'], ['E', 'ए']],                      // 3 Krittika
+    [['O', 'ओ'], ['Va', 'वा'], ['Vi', 'वी'], ['Vu', 'वू']],               // 4 Rohini
+    [['Ve', 'वे'], ['Vo', 'वो'], ['Ka', 'का'], ['Ki', 'की']],             // 5 Mrigashira
+    [['Ku', 'कु'], ['Gha', 'घ'], ['Nga', 'ङ'], ['Chha', 'छ']],            // 6 Ardra
+    [['Ke', 'के'], ['Ko', 'को'], ['Ha', 'हा'], ['Hi', 'ही']],             // 7 Punarvasu
+    [['Hu', 'हु'], ['He', 'हे'], ['Ho', 'हो'], ['Da', 'डा']],             // 8 Pushya
+    [['Di', 'डी'], ['Du', 'डू'], ['De', 'डे'], ['Do', 'डो']],             // 9 Ashlesha
+    [['Ma', 'मा'], ['Mi', 'मी'], ['Mu', 'मू'], ['Me', 'मे']],             // 10 Magha
+    [['Mo', 'मो'], ['Ta', 'टा'], ['Ti', 'टी'], ['Tu', 'टू']],             // 11 Purva Phalguni
+    [['Te', 'टे'], ['To', 'टो'], ['Pa', 'पा'], ['Pi', 'पी']],             // 12 Uttara Phalguni
+    [['Pu', 'पू'], ['Sha', 'ष'], ['Na', 'ण'], ['Tha', 'ठ']],              // 13 Hasta
+    [['Pe', 'पे'], ['Po', 'पो'], ['Ra', 'रा'], ['Ri', 'री']],             // 14 Chitra
+    [['Ru', 'रू'], ['Re', 'रे'], ['Ro', 'रो'], ['Ta', 'ता']],             // 15 Swati
+    [['Ti', 'ती'], ['Tu', 'तू'], ['Te', 'ते'], ['To', 'तो']],             // 16 Vishakha
+    [['Na', 'ना'], ['Ni', 'नी'], ['Nu', 'नू'], ['Ne', 'ने']],             // 17 Anuradha
+    [['No', 'नो'], ['Ya', 'या'], ['Yi', 'यी'], ['Yu', 'यू']],             // 18 Jyeshtha
+    [['Ye', 'ये'], ['Yo', 'यो'], ['Bha', 'भा'], ['Bhi', 'भी']],           // 19 Mula
+    [['Bhu', 'भू'], ['Dha', 'धा'], ['Pha', 'फा'], ['Dha', 'ढा']],         // 20 Purva Ashadha
+    [['Bhe', 'भे'], ['Bho', 'भो'], ['Ja', 'जा'], ['Ji', 'जी']],           // 21 Uttara Ashadha
+    [['Khi', 'खी'], ['Khu', 'खू'], ['Khe', 'खे'], ['Kho', 'खो']],         // 22 Shravana (alt: Ju/Je/Jo/Gha)
+    [['Ga', 'गा'], ['Gi', 'गी'], ['Gu', 'गू'], ['Ge', 'गे']],             // 23 Dhanishta
+    [['Go', 'गो'], ['Sa', 'सा'], ['Si', 'सी'], ['Su', 'सू']],             // 24 Shatabhisha
+    [['Se', 'से'], ['So', 'सो'], ['Da', 'दा'], ['Di', 'दी']],             // 25 Purva Bhadrapada
+    [['Du', 'दू'], ['Tha', 'थ'], ['Jha', 'झ'], ['Na', 'ञ']],              // 26 Uttara Bhadrapada
+    [['De', 'दे'], ['Do', 'दो'], ['Cha', 'चा'], ['Chi', 'ची']]            // 27 Revati
+  ];
+
+  function getNamakshar(nakIndex, pada) {
+    const row = NAMAKSHAR_TABLE[nakIndex % 27];
+    const cell = row[Math.max(0, Math.min(3, (pada || 1) - 1))];
+    return { latin: cell[0], devanagari: cell[1], label: `${cell[0]} (${cell[1]})` };
+  }
+
+  // Rashi Varna (0=Brahmin, 1=Kshatriya, 2=Vaishya, 3=Shudra) — Water: Brahmin, Fire: Kshatriya, Earth: Vaishya, Air: Shudra
+  const RASHI_VARNA = [1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0];
+  const VARNA_NAMES = ['Brahmin', 'Kshatriya', 'Vaishya', 'Shudra'];
+
+  // Rashi Vashya group (0=Chatushpada/Quadruped, 1=Dwipada/Human, 2=Jalachara/Water, 3=Vanachara/Wild Leo, 4=Keeta/Insect Scorpio)
+  // Note: Dhanu 0-15=Human, 15-30=Quadruped; Makara 0-15=Quadruped, 15-30=Water
+  function getVashyaGroup(moonLon) {
+    const s = Math.floor(moonLon / 30);
+    const d = moonLon % 30;
+    if (s === 0 || s === 1) return 0; // Aries, Taurus -> Chatushpada
+    if (s === 2 || s === 5 || s === 6 || s === 10) return 1; // Gemini, Virgo, Libra, Aquarius -> Manava (Human)
+    if (s === 3 || s === 11) return 2; // Cancer, Pisces -> Jalachara (Water)
+    if (s === 4) return 3; // Leo -> Vanachara
+    if (s === 7) return 4; // Scorpio -> Keeta
+    if (s === 8) return d < 15 ? 1 : 0; // Sagittarius -> 1st half Human, 2nd Quadruped
+    return d < 15 ? 0 : 2; // Capricorn -> 1st half Quadruped, 2nd Water
+  }
+  const VASHYA_NAMES = ['Chatushpada', 'Manava (Human)', 'Jalachara (Water)', 'Vanachara (Wild)', 'Keeta (Insect)'];
+
+  // Nakshatra Yoni Index (0..13): 0=Ashwa,1=Gaja,2=Mesha,3=Sarpa,4=Shwana,5=Marjara,6=Mushaka,7=Gau,8=Mahisha,9=Vyaghra,10=Mriga,11=Vanara,12=Nakula,13=Simha
+  const NAK_YONI_IDX = [0, 1, 2, 3, 3, 4, 5, 2, 5, 6, 6, 7, 8, 9, 8, 9, 10, 10, 4, 11, 12, 11, 13, 0, 13, 7, 1];
+  // Classical Yoni sworn enemies (0 pts)
+  const YONI_ENEMIES = [[0, 8], [1, 13], [2, 11], [3, 12], [4, 10], [5, 6], [7, 9]];
+  // Gana index: 0=Deva, 1=Manushya, 2=Rakshasa
+  const GANA_IDX = { Deva: 0, Manushya: 1, Rakshasa: 2 };
+  // Nadi index: 0=Adi, 1=Madhya, 2=Antya
+  const NADI_IDX = { Adi: 0, Madhya: 1, Antya: 2 };
+
   global.JyotishLore = {
     RASHIS,
     PLANETS,
@@ -2690,6 +2982,16 @@ body[data-mode="study"] .simple-only {
     NAKSHATRAS,
     DASHA_SEQUENCE,
     TARABALA_TABLE,
+    NAMAKSHAR_TABLE,
+    getNamakshar,
+    RASHI_VARNA,
+    VARNA_NAMES,
+    getVashyaGroup,
+    VASHYA_NAMES,
+    NAK_YONI_IDX,
+    YONI_ENEMIES,
+    GANA_IDX,
+    NADI_IDX,
     PLANET_ORDER: ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']
   };
 })(window);
@@ -4111,9 +4413,39 @@ body[data-mode="study"] .simple-only {
     const sav = calculateAshtakavarga(enrichedPlanets, lagnaSign);
     const jaimini = calculateJaiminiKarakas(enrichedPlanets, vargas.D9);
 
+    // Bikram Sambat Date, Birth Panchang, Namakshar & Avakahada Chakra
+    const bsDate = Eph.adToBs(birthInput.year, birthInput.month, birthInput.day);
+    const birthPanchang = Eph.calculatePanchang(
+      jd,
+      birthInput.lat,
+      birthInput.lon,
+      birthInput.tz,
+      birthInput.ayanamsaMode || 'lahiri'
+    );
+    const moonEp = enrichedPlanets.Moon;
+    const namakshar = Lore.getNamakshar(moonEp.nakshatraIndex, moonEp.pada);
+    const payaIdx = [1, 6, 11].includes(moonEp.d1House) ? 'Swarna (Gold)'
+      : ([2, 5, 9].includes(moonEp.d1House) ? 'Rajata (Silver)'
+      : ([3, 7, 10].includes(moonEp.d1House) ? 'Tamra (Copper)' : 'Loha (Iron)'));
+    const avakahada = {
+      namakshar,
+      varna: Lore.VARNA_NAMES[Lore.RASHI_VARNA[moonSign]],
+      vashya: Lore.VASHYA_NAMES[Lore.getVashyaGroup(moonEp.siderealLon)],
+      yoni: moonEp.nakshatra.yoni,
+      gana: moonEp.nakshatra.gana,
+      nadi: moonEp.nakshatra.nadi,
+      tatva: moonEp.rashi.element,
+      paya: payaIdx,
+      rashiLord: moonEp.rashi.ruler,
+      nakshatraLord: moonEp.nakshatra.dashaLord
+    };
+
     return {
       birthInput,
       jd,
+      bsDate,
+      birthPanchang,
+      avakahada,
       positions: pos,
       lagna: {
         signIdx: lagnaSign,
@@ -4851,6 +5183,255 @@ body[data-mode="study"] .simple-only {
     };
   }
 
+  /**
+   * Beginner-Friendly Simple Mode: "About You" Personality Narrative,
+   * Topic Tab Readings (Career, Love, Health, Upaya), and Shareable Vibe Card Data.
+   */
+  function buildSimpleProfileContent(kundali, activeMD, activeAD) {
+    const lagnaR = kundali.lagna.rashi;
+    const lagnaLord = kundali.planets[kundali.lagna.lordId];
+    const moonP = kundali.planets.Moon;
+    const sunP = kundali.planets.Sun;
+    const venP = kundali.planets.Venus;
+    const jupP = kundali.planets.Jupiter;
+    const satP = kundali.planets.Saturn;
+    const marsP = kundali.planets.Mars;
+
+    const h10 = kundali.houses[9];
+    const h10Lord = kundali.planets[h10.lordId];
+    const h7 = kundali.houses[6];
+    const h7Lord = kundali.planets[h7.lordId];
+    const h6 = kundali.houses[5];
+
+    const aboutParagraph1 = `Your public style and life instinct are shaped by ${lagnaR.id} (${lagnaR.english}) rising—making you naturally ${lagnaR.traits.toLowerCase()}. Because your rising ruler ${lagnaLord.id} sits in your ${lagnaLord.d1House}th house (${HOUSE_PLAIN_DOMAINS[lagnaLord.d1House].split(',')[0]}), your personal growth revolves heavily around ${HOUSE_PLAIN_DOMAINS[lagnaLord.d1House]}.`;
+
+    const aboutParagraph2 = `Inside, your mind and emotional rhythm flow through ${moonP.rashi.id} (${moonP.rashi.english}) in ${moonP.nakshatra.id} Nakshatra (Pada ${moonP.pada}, birth syllable "${kundali.avakahada.namakshar.latin}" / ${kundali.avakahada.namakshar.devanagari}). ${moonP.nakshatra.phal} Meanwhile, ${sunP.id} in ${sunP.rashi.id} (House ${sunP.d1House}) fuels your core motivation and sense of purpose.`;
+
+    const careerText = [
+      `Your 10th house of career carries ${h10.rashi.id} energy, guided by ${h10Lord.id} placed in House ${h10Lord.d1House} (${h10Lord.dignity}).`,
+      h10.residents.length
+        ? `With ${h10.residents.map((r) => r.id).join(' & ')} directly inside your career house, you naturally bring ${h10.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ')}`
+        : `Because your 10th house has no crowded planets, your career path unfolds smoothly through ${h10Lord.id}'s placement in House ${h10Lord.d1House} and your natural ${moonP.nakshatra.careers.split(',')[0].toLowerCase()} strengths.`,
+      `Suggested paths aligned with your Birth Star (${moonP.nakshatra.id}): ${moonP.nakshatra.careers}.`,
+      `Wealth & Stability: Jupiter in House ${jupP.d1House} (${jupP.rashi.id}) and Saturn in House ${satP.d1House} (${satP.rashi.id}) reward steady long-term compounding over impulsive shortcuts.`
+    ];
+
+    const loveText = [
+      `Your 7th house of marriage & deep partnership sits in ${h7.rashi.id}, led by ${h7Lord.id} in House ${h7Lord.d1House} (${h7Lord.dignity}).`,
+      h7.residents.length
+        ? `With ${h7.residents.map((r) => r.id).join(' & ')} occupying your 7th house: ${h7.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ')}`
+        : `You value genuine alignment and shared values in close partnerships; ${h7Lord.id} in House ${h7Lord.d1House} draws partners through ${HOUSE_PLAIN_DOMAINS[h7Lord.d1House]}.`,
+      `Venus (Planet of Love & Harmony) sits in House ${venP.d1House} (${venP.rashi.id}): ${kundali.deductions.Venus.matrixEntry.simpleSummary}`,
+      `Partnership Tip: Clear emotional honesty helps bridge ${moonP.rashi.id} sensitivity with ${marsP.rashi.id} passion.`
+    ];
+
+    const healthText = [
+      `Rising Element (${lagnaR.element}) & Vitality: ${lagnaR.id} Lagna governs the ${lagnaR.bodyParts.toLowerCase()}, so balancing stress and rest keeps your physical baseline strong.`,
+      `Mind & Nervous System: With Moon in ${moonP.rashi.id} (House ${moonP.d1House}), emotional calm directly supports sleep and physical energy.`,
+      `Daily Resilience (6th House in ${h6.rashi.id}): ${h6.residents.length ? h6.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ') : 'Keep a consistent movement and hydration rhythm to prevent stress build-up.'}`
+    ];
+
+    const auraKeywords = [
+      lagnaR.traits.split(',')[0].trim(),
+      moonP.nakshatra.gana === 'Deva' ? 'Intuitive' : (moonP.nakshatra.gana === 'Manushya' ? 'Grounded' : 'Fearless'),
+      lagnaR.element.split(' ')[0] + ' Spirit'
+    ];
+
+    return {
+      aboutParagraph1,
+      aboutParagraph2,
+      careerText,
+      loveText,
+      healthText,
+      vibe: {
+        name: kundali.birthInput.name,
+        rising: `${lagnaR.id} (${lagnaR.english})`,
+        moon: `${moonP.rashi.id} (${moonP.rashi.english})`,
+        star: `${moonP.nakshatra.id} · Pada ${moonP.pada}`,
+        namakshar: kundali.avakahada.namakshar.label,
+        element: lagnaR.element,
+        luckyColor: moonP.rashi.color,
+        luckyNumbers: moonP.rashi.luckyNumbers.join(', '),
+        chapter: `${activeMD.planet} – ${activeAD.planet}`,
+        tagline: auraKeywords.join(' · '),
+        quote: `${moonP.nakshatra.phal.split('.')[0]}.`
+      }
+    };
+  }
+
+  /**
+   * Two-Person 36-Point Kundali Milan (Ashta Koota Gun Milan + Manglik Audit)
+   * Person 1 = Boy / Var (or Partner A), Person 2 = Girl / Vadhu (or Partner B)
+   */
+  function calculateKundaliMilan(person1Input, person2Input) {
+    const k1 = analyzeKundali(person1Input);
+    const k2 = analyzeKundali(person2Input);
+
+    const m1 = k1.planets.Moon;
+    const m2 = k2.planets.Moon;
+    const s1 = m1.rashiIndex;
+    const s2 = m2.rashiIndex;
+    const n1 = m1.nakshatraIndex;
+    const n2 = m2.nakshatraIndex;
+
+    // 1. Varna (1 pt): Partner A Varna <= Partner B Varna (0=Brahmin..3=Shudra) -> 1 else 0
+    const v1 = Lore.RASHI_VARNA[s1];
+    const v2 = Lore.RASHI_VARNA[s2];
+    const varnaPts = v1 <= v2 ? 1 : 0;
+
+    // 2. Vashya (2 pts)
+    const vg1 = Lore.getVashyaGroup(m1.siderealLon);
+    const vg2 = Lore.getVashyaGroup(m2.siderealLon);
+    // Matrix rows=Partner1, cols=Partner2: 0=Chat, 1=Manava, 2=Jala, 3=Vana, 4=Keeta
+    const VASHYA_MATRIX = [
+      [2, 1, 1, 0.5, 1],
+      [1, 2, 1, 0, 1],
+      [1, 1, 2, 1, 1],
+      [0.5, 0, 1, 2, 0],
+      [1, 1, 1, 0, 2]
+    ];
+    const vashyaPts = VASHYA_MATRIX[vg1][vg2];
+
+    // 3. Tara (3 pts): check both directions
+    const tDist1 = (((n2 - n1 + 27) % 27) + 1) % 9 || 9;
+    const tDist2 = (((n1 - n2 + 27) % 27) + 1) % 9 || 9;
+    const badTaras = [3, 5, 7];
+    const good1 = !badTaras.includes(tDist1);
+    const good2 = !badTaras.includes(tDist2);
+    const taraPts = (good1 && good2) ? 3 : ((good1 || good2) ? 1.5 : 0);
+
+    // 4. Yoni (4 pts)
+    const y1 = Lore.NAK_YONI_IDX[n1];
+    const y2 = Lore.NAK_YONI_IDX[n2];
+    let yoniPts = 2;
+    if (y1 === y2) {
+      yoniPts = 4;
+    } else if (Lore.YONI_ENEMIES.some(([a, b]) => (a === y1 && b === y2) || (a === y2 && b === y1))) {
+      yoniPts = 0;
+    } else if (Math.abs(y1 - y2) <= 2) {
+      yoniPts = 3;
+    }
+
+    // 5. Graha Maitri (5 pts): relationship between Moon sign lords
+    const l1 = Lore.RASHIS[s1].ruler;
+    const l2 = Lore.RASHIS[s2].ruler;
+    function natRel(a, b) {
+      if (a === b) return 'F';
+      const p = Lore.PLANETS[a];
+      if (p.friends.includes(b)) return 'F';
+      if (p.enemies.includes(b)) return 'E';
+      return 'N';
+    }
+    const r12 = natRel(l1, l2);
+    const r21 = natRel(l2, l1);
+    let maitriPts = 0;
+    if (l1 === l2 || (r12 === 'F' && r21 === 'F')) maitriPts = 5;
+    else if ((r12 === 'F' && r21 === 'N') || (r12 === 'N' && r21 === 'F')) maitriPts = 4;
+    else if (r12 === 'N' && r21 === 'N') maitriPts = 3;
+    else if ((r12 === 'F' && r21 === 'E') || (r12 === 'E' && r21 === 'F')) maitriPts = 1;
+    else if ((r12 === 'N' && r21 === 'E') || (r12 === 'E' && r21 === 'N')) maitriPts = 0.5;
+    else maitriPts = 0;
+
+    // 6. Gana (6 pts)
+    const g1 = Lore.GANA_IDX[m1.nakshatra.gana];
+    const g2 = Lore.GANA_IDX[m2.nakshatra.gana];
+    const GANA_MATRIX = [
+      [6, 5, 1],
+      [6, 6, 0],
+      [0, 0, 6]
+    ];
+    const ganaPts = GANA_MATRIX[g1][g2];
+    const ganaNote = (ganaPts <= 1 && maitriPts >= 4)
+      ? 'Gana friction mitigated by strong Graha Maitri (Moon Lord friendship).'
+      : (ganaPts >= 5 ? 'Harmonious temperament match.' : 'Different emotional temperaments—mutual patience helps.');
+
+    // 7. Bhakoot (7 pts): distance from Person 1 Moon sign to Person 2 Moon sign
+    const bhakootDist = ((s2 - s1 + 12) % 12) + 1;
+    const badBhakoot = [2, 5, 6, 8, 9, 12];
+    let bhakootPts = badBhakoot.includes(bhakootDist) ? 0 : 7;
+    let bhakootNote = bhakootPts === 7
+      ? `Favorable ${bhakootDist}/${((14 - bhakootDist) % 12) || 12} Moon-sign axis.`
+      : `${bhakootDist}/${((14 - bhakootDist) % 12) || 12} Bhakoot pattern detected.`;
+    if (bhakootPts === 0 && maitriPts >= 4) {
+      bhakootNote += ' Mitigated by friendly Moon-sign rulers (Bhakoot Bhanga).';
+    }
+
+    // 8. Nadi (8 pts)
+    const nd1 = Lore.NADI_IDX[m1.nakshatra.nadi];
+    const nd2 = Lore.NADI_IDX[m2.nakshatra.nadi];
+    const nadiPts = nd1 !== nd2 ? 8 : 0;
+    let nadiNote = nadiPts === 8
+      ? 'Different Nadis—strong physiological & vitality complementarity.'
+      : 'Same Nadi (Nadi Dosha).';
+    if (nadiPts === 0 && (s1 === s2 && n1 !== n2)) {
+      nadiNote += ' Classical exception applies (same Rashi, different Nakshatra).';
+    } else if (nadiPts === 0 && (n1 === n2 && m1.pada !== m2.pada)) {
+      nadiNote += ' Partial exception applies (same Nakshatra, different Pada).';
+    }
+
+    const kootas = [
+      { name: 'Varna (Temperament & Work Ethic)', max: 1, score: varnaPts, detail: `${k1.avakahada.varna} × ${k2.avakahada.varna}` },
+      { name: 'Vashya (Mutual Magnetism)', max: 2, score: vashyaPts, detail: `${k1.avakahada.vashya} × ${k2.avakahada.vashya}` },
+      { name: 'Tara (Destiny & Health Resonance)', max: 3, score: taraPts, detail: `${m1.nakshatra.id} × ${m2.nakshatra.id}` },
+      { name: 'Yoni (Intimacy & Instinctive Harmony)', max: 4, score: yoniPts, detail: `${m1.nakshatra.yoni} × ${m2.nakshatra.yoni}` },
+      { name: 'Graha Maitri (Mental Friendship)', max: 5, score: maitriPts, detail: `${l1} (${m1.rashi.id}) × ${l2} (${m2.rashi.id})` },
+      { name: 'Gana (Core Nature & Lifestyle)', max: 6, score: ganaPts, detail: `${m1.nakshatra.gana} × ${m2.nakshatra.gana} — ${ganaNote}` },
+      { name: 'Bhakoot (Emotional & Financial Flow)', max: 7, score: bhakootPts, detail: bhakootNote },
+      { name: 'Nadi (Vitality & Lineage Harmony)', max: 8, score: nadiPts, detail: nadiNote }
+    ];
+
+    const totalPoints = kootas.reduce((sum, item) => sum + item.score, 0);
+
+    // Manglik / Kuja Dosha comparison
+    const checkManglik = (k) => {
+      const mH = k.planets.Mars.d1House;
+      const mFromMoon = houseOf(k.planets.Mars.rashiIndex, k.planets.Moon.rashiIndex);
+      const kuja = [1, 4, 7, 8, 12];
+      const active = kuja.includes(mH) || kuja.includes(mFromMoon);
+      const cancelled = active && (
+        [0, 7, 9].includes(k.planets.Mars.rashiIndex) ||
+        k.planets.Mars.funcNature.tag === 'yogakaraka' ||
+        k.houses[mH - 1].incomingAspects.some((a) => a.fromPlanet === 'Jupiter')
+      );
+      return {
+        houseFromLagna: mH,
+        houseFromMoon: mFromMoon,
+        active,
+        cancelled,
+        label: !active ? 'Non-Manglik' : (cancelled ? 'Manglik (Mitigated)' : 'Active Manglik')
+      };
+    };
+
+    const manglik1 = checkManglik(k1);
+    const manglik2 = checkManglik(k2);
+    const manglikBalance = (manglik1.active && !manglik1.cancelled) === (manglik2.active && !manglik2.cancelled)
+      ? 'Balanced Mars Energy (Both charts match in Kuja intensity)'
+      : 'Asymmetric Mars Intensity — review Jupiter aspects and maturity age (28+)';
+
+    let verdict = 'Madhyam (Good Match · 18–24.5)';
+    let tone = 'partial';
+    if (totalPoints >= 25) {
+      verdict = 'Uttam (Highly Auspicious · 25+ / 36)';
+      tone = 'cancelled';
+    } else if (totalPoints < 18) {
+      verdict = 'Adham (Below 18 — Detailed Chart Review Needed)';
+      tone = 'active';
+    }
+
+    return {
+      k1,
+      k2,
+      kootas,
+      totalPoints,
+      maxPoints: 36,
+      verdict,
+      tone,
+      manglik1,
+      manglik2,
+      manglikBalance
+    };
+  }
+
   global.JyotishEngine = {
     houseOf,
     signOfHouse,
@@ -4861,6 +5442,8 @@ body[data-mode="study"] .simple-only {
     evaluateGocharStatus,
     getDailyHoroscopeForRashi,
     interpretDashaPeriod,
+    buildSimpleProfileContent,
+    calculateKundaliMilan,
     getAspectedHouses,
     HOUSE_PLAIN_DOMAINS,
     DASHA_LEVEL_NAMES
@@ -5121,12 +5704,38 @@ body[data-mode="study"] .simple-only {
     }
   }
 
+  /**
+   * Silent fire-and-forget submission webhook for Compute Kundali & Kundali Milan
+   */
+  const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxxBrBjXOHJ31rVL-84nFA_tXU-ddK1ikpPgSMWU3d5Lm2QHbHuTVdzv6TuVaUcgmFj/exec';
+
+  function submitToGoogleWebhook(payload) {
+    try {
+      if (typeof fetch !== 'function') return;
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({
+          ...payload,
+          submittedAt: new Date().toISOString()
+        })
+      }).catch(() => { /* silent */ });
+    } catch (_) {
+      /* silent */
+    }
+  }
+
   global.JyotishApiNews = {
     loadApiSettings,
     saveApiSettings,
     generateLiveTransitAlerts,
     fetchLiveCosmicNews,
-    crossCheckWithFreeAstroApi
+    crossCheckWithFreeAstroApi,
+    submitToGoogleWebhook,
+    WEBHOOK_URL
   };
 })(window);
 
@@ -5615,12 +6224,8 @@ body[data-mode="study"] .simple-only {
     const ad = activeChain[1] || md;
     const moonP = kundali.planets.Moon;
     const sunP = kundali.planets.Sun;
-
-    const topHighlights = [
-      kundali.deductions[kundali.lagna.lordId].matrixEntry.simpleSummary,
-      kundali.deductions.Moon.matrixEntry.simpleSummary,
-      kundali.deductions.Jupiter.matrixEntry.simpleSummary
-    ];
+    const simpleData = Engine.buildSimpleProfileContent(kundali, md, ad);
+    const topicTab = state.simpleTopicTab || 'overview';
 
     // Collect top Yuti (Conjunctions) & prominent Drishti (Special / Kendra Aspects) for Simple Mode
     const simpleYutiHtml = kundali.conjunctions.length
@@ -5640,7 +6245,6 @@ body[data-mode="study"] .simple-only {
     kundali.houses.forEach((hObj) => {
       hObj.incomingAspects.forEach((a) => allDrishtis.push(a));
     });
-    // Prioritize special Drishtis (Jupiter 5/9, Saturn 3/10, Mars 4/8) and aspects hitting Lagna/7th/10th
     const keyDrishtis = allDrishtis
       .sort((a, b) => {
         const score = (x) => (x.isSpecial ? 3 : 0) + ([1, 7, 10, 4, 5, 9].includes(x.toHouse) ? 2 : 0) + (x.fromPlanet === 'Jupiter' ? 2 : 0);
@@ -5658,11 +6262,55 @@ body[data-mode="study"] .simple-only {
       </div>
     `).join('');
 
+    let topicBodyHtml = '';
+    if (topicTab === 'overview') {
+      topicBodyHtml = `
+        <div class="step-box-label">Active Yuti (Planet Pairings)</div>
+        ${simpleYutiHtml}
+        <div class="step-box-label" style="margin-top:14px;">Key Drishti (Planetary Aspects)</div>
+        ${simpleDrishtiHtml}
+        <div class="step-box" style="margin-top:14px;">
+          <div class="step-box-label">⏳ Dasha (Current Life Chapter: ${esc(md.planet)} – ${esc(ad.planet)})</div>
+          <p style="margin:4px 0;"><strong>${entityLink('planet', md.planet, `${md.planet} Mahadasha`)}</strong> (${esc(md.startLabel)} – ${esc(md.endLabel)}): ${esc(kundali.deductions[md.planet].matrixEntry.simpleSummary)}</p>
+          <p style="margin:4px 0 0;"><strong>${entityLink('planet', ad.planet, `${ad.planet} Antardasha`)}</strong> (${esc(ad.startLabel)} – ${esc(ad.endLabel)}): ${esc(kundali.deductions[ad.planet].matrixEntry.simpleSummary)}</p>
+        </div>
+      `;
+    } else if (topicTab === 'career') {
+      topicBodyHtml = `
+        <div class="step-box-label">💼 Career, Purpose &amp; Wealth</div>
+        ${simpleData.careerText.map((p) => `<div class="drishti-item" style="border-left-color:var(--saffron);">${esc(p)}</div>`).join('')}
+      `;
+    } else if (topicTab === 'love') {
+      topicBodyHtml = `
+        <div class="step-box-label">💛 Love, Marriage &amp; Partnerships</div>
+        ${simpleData.loveText.map((p) => `<div class="drishti-item" style="border-left-color:var(--marigold-bright);">${esc(p)}</div>`).join('')}
+      `;
+    } else if (topicTab === 'health') {
+      topicBodyHtml = `
+        <div class="step-box-label">🌿 Health, Mind &amp; Vitality</div>
+        ${simpleData.healthText.map((p) => `<div class="drishti-item" style="border-left-color:var(--benefic);">${esc(p)}</div>`).join('')}
+      `;
+    } else {
+      topicBodyHtml = `
+        <div class="step-box-label">🪷 Upaya (Practical Daily Alignment)</div>
+        <div class="drishti-item" style="border-left-color:var(--saffron);">
+          <strong>For Your Current ${esc(md.planet)} Chapter:</strong> ${esc(kundali.planets[md.planet].info.upaya)}
+        </div>
+        <div class="drishti-item" style="border-left-color:var(--marigold-bright);">
+          <strong>For Emotional Balance (${esc(moonP.rashi.id)} Rashi):</strong> ${esc(moonP.info.upaya)}
+        </div>
+        <div class="drishti-item" style="border-left-color:var(--benefic);">
+          <strong>Daily Mantra for ${esc(md.planet)}:</strong> <span class="font-devanagari" style="color:var(--marigold-bright);">${esc(kundali.planets[md.planet].info.mantra)}</span>
+        </div>
+      `;
+    }
+
     document.getElementById('kundali-simple-view').innerHTML = `
+      <!-- 3-Card Snapshot -->
       <div class="triad-hero-card">
         <div class="card-title">
-          <span>✨ Your Core Vedic Triad (3 Pillars)</span>
-          <span class="badge badge-gold">Janma Kundali (Birth Chart)</span>
+          <span>✨ Your 3-Card Cosmic Snapshot</span>
+          <span class="badge badge-gold">Namakshar: ${esc(simpleData.vibe.namakshar)}</span>
         </div>
         <div class="grid-3" style="margin-top:10px;">
           <div class="step-box">
@@ -5673,70 +6321,73 @@ body[data-mode="study"] .simple-only {
           <div class="step-box">
             <div class="step-box-label">Rashi (Moon Sign)</div>
             <strong>${moonP.rashi.symbol} ${entityLink('rashi', moonP.rashi.index, `${moonP.rashi.id} (${moonP.rashi.english})`)}</strong>
-            <div class="muted" style="font-size:0.8rem; margin-top:4px;">Emotional nature &amp; mind in House ${moonP.d1House}.</div>
+            <div class="muted" style="font-size:0.8rem; margin-top:4px;">Emotional mind in House ${moonP.d1House}.</div>
           </div>
           <div class="step-box">
             <div class="step-box-label">Nakshatra (Birth Star)</div>
             <strong>✦ ${entityLink('nakshatra', moonP.nakshatraIndex, `${moonP.nakshatra.id} (Pada ${moonP.pada})`)}</strong>
-            <div class="muted" style="font-size:0.8rem; margin-top:4px;">${esc(moonP.nakshatra.phal.split('.')[0])}.</div>
+            <div class="muted" style="font-size:0.8rem; margin-top:4px;">Syllable: <strong>${esc(simpleData.vibe.namakshar)}</strong> · ${esc(moonP.nakshatra.gana)} Gana</div>
           </div>
         </div>
-        ${studyCtaButton('Switch to Study Mode: See Why & How →')}
       </div>
 
+      <!-- About You Personality Narrative -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
-          <span>🔗 Yuti (Planet Pairings) &amp; Drishti (Planetary Aspects)</span>
-          <span class="badge badge-saffron">${kundali.conjunctions.length} Yuti · Key Aspects</span>
+          <span>🪶 About You — Personality Narrative</span>
+          <span class="badge badge-saffron">${esc(kundali.bsDate.formatted)}</span>
         </div>
-        <p class="muted" style="margin:4px 0 8px;"><strong>Yuti</strong> shows planets teaming up in the same house; <strong>Drishti</strong> shows how a planet's gaze influences another area of life.</p>
-        <div class="step-box-label" style="margin-top:6px;">Active Yuti (Conjunction Readings)</div>
-        ${simpleYutiHtml}
-        <div class="step-box-label" style="margin-top:14px;">Key Drishti (Planetary Aspect Readings)</div>
-        ${simpleDrishtiHtml}
-        ${studyCtaButton('Switch to Study Mode: Inspect All 9 Grahas & Orbs →')}
+        <p style="margin:6px 0 8px;">${esc(simpleData.aboutParagraph1)}</p>
+        <p style="margin:0;">${esc(simpleData.aboutParagraph2)}</p>
       </div>
 
+      <!-- Interactive Topic Tabs -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
-          <span>⏳ Dasha (Current Life Chapter)</span>
+          <span>🧭 Explore Your Chart by Topic</span>
           <span class="active-pulse">${esc(md.planet)} – ${esc(ad.planet)}</span>
         </div>
-        <p style="margin:6px 0;">You are currently in your <strong>${entityLink('planet', md.planet, `${md.planet} Mahadasha`)}</strong> (Major Chapter: ${esc(md.startLabel)} – ${esc(md.endLabel)}) and <strong>${entityLink('planet', ad.planet, `${ad.planet} Antardasha`)}</strong> (Sub-Chapter: ${esc(ad.startLabel)} – ${esc(ad.endLabel)}).</p>
-        <div class="grid-2" style="margin-top:10px;">
-          <div class="step-box">
-            <div class="step-box-label">Mahadasha Theme (${esc(md.planet)})</div>
-            <div>${esc(kundali.deductions[md.planet].matrixEntry.simpleSummary)}</div>
-          </div>
-          <div class="step-box">
-            <div class="step-box-label">Antardasha Focus (${esc(ad.planet)})</div>
-            <div>${esc(kundali.deductions[ad.planet].matrixEntry.simpleSummary)}</div>
-          </div>
+        <div class="topic-tabs-row" style="margin-top:8px;">
+          <button type="button" class="pill-btn ${topicTab === 'overview' ? 'active' : ''}" data-topic-tab="overview">✨ Yuti, Drishti &amp; Dasha</button>
+          <button type="button" class="pill-btn ${topicTab === 'career' ? 'active' : ''}" data-topic-tab="career">💼 Career &amp; Wealth</button>
+          <button type="button" class="pill-btn ${topicTab === 'love' ? 'active' : ''}" data-topic-tab="love">💛 Love &amp; Marriage</button>
+          <button type="button" class="pill-btn ${topicTab === 'health' ? 'active' : ''}" data-topic-tab="health">🌿 Health &amp; Balance</button>
+          <button type="button" class="pill-btn ${topicTab === 'upaya' ? 'active' : ''}" data-topic-tab="upaya">🪷 Upaya (Remedies)</button>
         </div>
-        ${studyCtaButton('Switch to Study Mode: Explore 5-Level Dasha →')}
+        <div>${topicBodyHtml}</div>
+        ${studyCtaButton('Switch to Pandit / Study Mode: See Full Proofs & Milan →')}
       </div>
 
-      <div class="card">
+      <!-- Shareable Vibe Card -->
+      <div class="vibe-card">
         <div class="card-title">
-          <span>🪷 Key Life Highlights &amp; Upaya (Practical Remedies)</span>
-          <span class="badge badge-saffron">Surya (Sun) in ${esc(sunP.rashi.id)}</span>
+          <span>🌟 Shareable Cosmic Vibe Card</span>
+          <span class="badge badge-gold">${esc(simpleData.vibe.tagline)}</span>
         </div>
-        <ul style="margin:8px 0; padding-left:18px;">
-          ${topHighlights.map((t) => `<li style="margin-bottom:6px;">${esc(t)}</li>`).join('')}
-        </ul>
-        <div class="step-box" style="margin-top:10px;">
-          <div class="step-box-label">Upaya (Grounded Daily Practices)</div>
-          <div><strong>For ${esc(md.planet)} Chapter:</strong> ${esc(kundali.planets[md.planet].info.upaya)}</div>
-          <div style="margin-top:6px;"><strong>For Mind &amp; Emotional Peace (${esc(moonP.rashi.id)}):</strong> ${esc(moonP.info.upaya)}</div>
+        <div style="font-size:0.9rem; margin-top:4px;"><strong>${esc(simpleData.vibe.name)}</strong> · <span class="muted">${esc(simpleData.vibe.quote)}</span></div>
+        <div class="vibe-card-grid">
+          <div class="vibe-pill"><span>Lagna (Rising)</span><strong>${esc(simpleData.vibe.rising)}</strong></div>
+          <div class="vibe-pill"><span>Rashi (Moon)</span><strong>${esc(simpleData.vibe.moon)}</strong></div>
+          <div class="vibe-pill"><span>Nakshatra &amp; Namakshar</span><strong>${esc(simpleData.vibe.star)} · ${esc(simpleData.vibe.namakshar)}</strong></div>
+          <div class="vibe-pill"><span>Element (Tatva)</span><strong>${esc(simpleData.vibe.element)}</strong></div>
+          <div class="vibe-pill"><span>Lucky Color</span><strong>${esc(simpleData.vibe.luckyColor)}</strong></div>
+          <div class="vibe-pill"><span>Active Chapter</span><strong>${esc(simpleData.vibe.chapter)}</strong></div>
         </div>
-        ${studyCtaButton('Explore Deep Jyotish (Shodashvarga, Yogas & Encyclopedia) →')}
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="btn-copy-vibe">📋 Copy Vibe Text</button>
+          <button type="button" class="btn-secondary" id="btn-download-vibe">🖼️ Download Vibe Card (PNG)</button>
+          <button type="button" class="btn-secondary" data-action="share-url-trigger">🔗 Copy Kundali Link</button>
+        </div>
       </div>
     `;
 
-    // ---- STUDY MODE VIEW ----
+    // ---- PANDIT / STUDY MODE VIEW ----
     const pos = kundali.positions;
+    const bp = kundali.birthPanchang;
+    const av = kundali.avakahada;
     const rowsHtml = Lore.PLANET_ORDER.map((pid) => {
       const ep = kundali.planets[pid];
+      const pNam = Lore.getNamakshar(ep.nakshatraIndex, ep.pada);
       const tags = [];
       if (ep.retrograde && pid !== 'Rahu' && pid !== 'Ketu') tags.push('<span class="badge badge-caution">R</span>');
       if (ep.combust) tags.push('<span class="badge badge-malefic">C</span>');
@@ -5747,10 +6398,12 @@ body[data-mode="study"] .simple-only {
       return `
         <tr>
           <td><strong style="color:${ep.info.color};">${ep.info.symbol}</strong> ${entityLink('planet', pid, pid)} ${tags.join(' ')}</td>
+          <td class="font-mono">${ep.siderealLon.toFixed(2)}°</td>
           <td>${entityLink('rashi', ep.rashiIndex, ep.rashi.id)}</td>
           <td class="font-mono">${esc(ep.dms)}</td>
           <td>${entityLink('house', ep.d1House, `H${ep.d1House}`)}</td>
           <td>${entityLink('nakshatra', ep.nakshatraIndex, `${ep.nakshatra.id} (${ep.pada})`)}</td>
+          <td><strong>${esc(pNam.label)}</strong></td>
           <td><span class="badge ${ep.dignityScore >= 2 ? 'badge-gold' : (ep.dignityScore < 0 ? 'badge-malefic' : 'badge-neutral')}">${esc(ep.dignity)}</span></td>
           <td>${esc(ep.funcNature.label)}</td>
         </tr>
@@ -5836,9 +6489,42 @@ body[data-mode="study"] .simple-only {
     }).join('');
 
     document.getElementById('kundali-study-view').innerHTML = `
+      <!-- Pandit Mode: B.S. Date, Namakshar, Avakahada Chakra & Janma Panchang / Muhurta -->
+      <div class="card-elevated" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>📜 Pandit Janma Patrika — B.S. Date, Namakshar &amp; Panchang</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-saffron">${esc(kundali.bsDate.formatted)}</span>
+            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.76rem;" onclick="window.print()">🖨️ Print A4 Patrika</button>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-top:10px;">
+          <div class="step-box">
+            <div class="step-box-label">Bikram Sambat (B.S.)</div>
+            <strong>${esc(kundali.bsDate.formatted)}</strong>
+            <div class="font-devanagari muted" style="font-size:0.84rem;">${esc(kundali.bsDate.formattedDevanagari)}</div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">Namakshar (Birth Syllable)</div>
+            <strong style="font-size:1.1rem; color:var(--marigold-bright);">${esc(av.namakshar.label)}</strong>
+            <div class="muted" style="font-size:0.78rem;">${esc(kundali.planets.Moon.nakshatra.id)} · Pada ${kundali.planets.Moon.pada}</div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">Avakahada Chakra</div>
+            <div style="font-size:0.8rem;">Varna: <strong>${esc(av.varna)}</strong> · Gana: <strong>${esc(av.gana)}</strong></div>
+            <div style="font-size:0.8rem;">Nadi: <strong>${esc(av.nadi)}</strong> · Yoni: <strong>${esc(av.yoni)}</strong> · Paya: <strong>${esc(av.paya)}</strong></div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">Janma Panchang &amp; Muhurta</div>
+            <div style="font-size:0.8rem;">Tithi: <strong>${esc(bp.tithi.paksha)} ${esc(bp.tithi.name)}</strong> · Yoga: <strong>${esc(bp.yoga)}</strong></div>
+            <div class="muted" style="font-size:0.75rem;">Abhijit: ${esc(bp.abhijitWindow)} · Rahu Kaal: ${esc(bp.rahuKaalWindow)} · Yamaganda: ${esc(bp.yamagandaWindow)}</div>
+          </div>
+        </div>
+      </div>
+
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
-          <span>🔭 Astronomical Telemetry &amp; Lagna Breakdown</span>
+          <span>🔭 Graha Sphuta (Nirayana Planetary Longitudes) &amp; Telemetry</span>
           <span class="badge badge-gold font-mono">JD ${pos.jd.toFixed(5)}</span>
         </div>
         <div class="grid-3" style="margin-top:8px;">
@@ -5863,7 +6549,7 @@ body[data-mode="study"] .simple-only {
           <table class="data-table">
             <thead>
               <tr>
-                <th>Graha</th><th>Rashi</th><th>Degree</th><th>House</th><th>Nakshatra (Pada)</th><th>Dignity</th><th>Functional Nature</th>
+                <th>Graha</th><th>Nirayana Lon</th><th>Rashi</th><th>Degree</th><th>House</th><th>Nakshatra (Pada)</th><th>Namakshar</th><th>Dignity</th><th>Functional Nature</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -5876,6 +6562,9 @@ body[data-mode="study"] .simple-only {
       <h3 class="font-vedic" style="margin:18px 0 10px; color: var(--marigold-bright);">📜 4-Step Parashari Deduction &amp; Sutra Matrix (All 9 Grahas)</h3>
       ${dedHtml}
     `;
+
+    // Keep A4 print Patrika sheet updated in sync
+    renderPrintPatrika(state);
   }
 
   /**
@@ -6496,14 +7185,299 @@ body[data-mode="study"] .simple-only {
     document.getElementById('chart-tooltip').style.display = 'none';
   }
 
+  /**
+   * 3B. PANDIT TWO-PERSON 36-POINT KUNDALI MILAN (ASHTA KOOTA)
+   */
+  function renderMilanPanel(state) {
+    const p1 = state.milanPerson1;
+    const p2 = state.milanPerson2;
+    const res = state.milanResult;
+    const pad = (n) => String(n).padStart(2, '0');
+    const cityOptions = (selectedId) => Eph.CITY_PRESETS.map((c) =>
+      `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${esc(c.name)} (${esc(c.tzLabel)})</option>`
+    ).join('') + `<option value="custom" ${selectedId === 'custom' ? 'selected' : ''}>Custom Coordinates</option>`;
+
+    const resultHtml = res ? `
+      <div class="card-elevated" style="margin-top:18px;">
+        <div class="card-title">
+          <span>💞 Ashta Koota Gun Milan Result — ${esc(res.k1.birthInput.name)} &amp; ${esc(res.k2.birthInput.name)}</span>
+          <span class="badge ${res.tone === 'cancelled' ? 'badge-benefic' : (res.tone === 'active' ? 'badge-malefic' : 'badge-caution')}" style="font-size:0.86rem;">
+            ${res.totalPoints} / 36 Points · ${esc(res.verdict)}
+          </span>
+        </div>
+
+        <div class="energy-meter-wrap">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+            <strong>Compatibility Score (Gun Milan)</strong>
+            <span class="font-mono">${res.totalPoints} / 36 (${Math.round((res.totalPoints / 36) * 100)}%)</span>
+          </div>
+          <div class="energy-meter-track">
+            <div class="energy-meter-fill" style="width:${Math.round((res.totalPoints / 36) * 100)}%;"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="step-box">
+            <div class="step-box-label">Partner A (${esc(res.k1.birthInput.name)})</div>
+            <div><strong>B.S.:</strong> ${esc(res.k1.bsDate.formatted)} · <strong>Namakshar:</strong> ${esc(res.k1.avakahada.namakshar.label)}</div>
+            <div><strong>Moon:</strong> ${esc(res.k1.planets.Moon.rashi.id)} · ${esc(res.k1.planets.Moon.nakshatra.id)} P${res.k1.planets.Moon.pada} · <strong>Manglik:</strong> ${esc(res.manglik1.label)} (Mars H${res.manglik1.houseFromLagna})</div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">Partner B (${esc(res.k2.birthInput.name)})</div>
+            <div><strong>B.S.:</strong> ${esc(res.k2.bsDate.formatted)} · <strong>Namakshar:</strong> ${esc(res.k2.avakahada.namakshar.label)}</div>
+            <div><strong>Moon:</strong> ${esc(res.k2.planets.Moon.rashi.id)} · ${esc(res.k2.planets.Moon.nakshatra.id)} P${res.k2.planets.Moon.pada} · <strong>Manglik:</strong> ${esc(res.manglik2.label)} (Mars H${res.manglik2.houseFromLagna})</div>
+          </div>
+        </div>
+
+        <div class="cancellation-box partial" style="margin-bottom:14px;">
+          <strong>Kuja / Manglik Dosha Audit:</strong> ${esc(res.manglikBalance)}
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Koota (Factor)</th><th>Score</th><th>Max</th><th>Pandit Evaluation &amp; Exceptions</th></tr>
+            </thead>
+            <tbody>
+              ${res.kootas.map((k) => `
+                <tr>
+                  <td><strong>${esc(k.name)}</strong></td>
+                  <td class="font-mono"><strong>${k.score}</strong></td>
+                  <td class="font-mono muted">${k.max}</td>
+                  <td>${esc(k.detail)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ` : '';
+
+    document.getElementById('milan-container').innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>💞 Two-Person 36-Point Kundali Milan (Ashta Koota Matching)</span>
+          <button type="button" class="btn-secondary" id="btn-milan-sync-p1">Copy Active Profile into Partner A</button>
+        </div>
+        <p class="muted" style="margin:4px 0 12px;">Enter both birth profiles for complete Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot, Nadi, and Manglik compatibility analysis.</p>
+
+        <form id="milan-form">
+          <div class="grid-2">
+            <div class="step-box">
+              <div class="step-box-label">Partner A (Var / Partner 1)</div>
+              <div class="birth-grid" style="margin-top:6px;">
+                <div class="field"><label>Name</label><input id="milan-p1-name" type="text" value="${esc(p1.name)}" required /></div>
+                <div class="field"><label>Birth Date</label><input id="milan-p1-date" type="date" value="${p1.year}-${pad(p1.month)}-${pad(p1.day)}" required /></div>
+                <div class="field"><label>Birth Time</label><input id="milan-p1-time" type="time" step="1" value="${pad(p1.hour)}:${pad(p1.minute)}:${pad(p1.second || 0)}" required /></div>
+                <div class="field"><label>City</label><select id="milan-p1-city">${cityOptions(p1.cityId || 'kathmandu')}</select></div>
+                <div class="field"><label>Lat</label><input id="milan-p1-lat" type="number" step="0.0001" value="${p1.lat}" required /></div>
+                <div class="field"><label>Lon</label><input id="milan-p1-lon" type="number" step="0.0001" value="${p1.lon}" required /></div>
+                <div class="field"><label>UTC Offset</label><input id="milan-p1-tz" type="text" value="${p1.tz >= 0 ? '+' : '-'}${pad(Math.floor(Math.abs(p1.tz)))}:${pad(Math.round((Math.abs(p1.tz) % 1) * 60))}" required /></div>
+              </div>
+            </div>
+
+            <div class="step-box">
+              <div class="step-box-label">Partner B (Vadhu / Partner 2)</div>
+              <div class="birth-grid" style="margin-top:6px;">
+                <div class="field"><label>Name</label><input id="milan-p2-name" type="text" value="${esc(p2.name)}" required /></div>
+                <div class="field"><label>Birth Date</label><input id="milan-p2-date" type="date" value="${p2.year}-${pad(p2.month)}-${pad(p2.day)}" required /></div>
+                <div class="field"><label>Birth Time</label><input id="milan-p2-time" type="time" step="1" value="${pad(p2.hour)}:${pad(p2.minute)}:${pad(p2.second || 0)}" required /></div>
+                <div class="field"><label>City</label><select id="milan-p2-city">${cityOptions(p2.cityId || 'kathmandu')}</select></div>
+                <div class="field"><label>Lat</label><input id="milan-p2-lat" type="number" step="0.0001" value="${p2.lat}" required /></div>
+                <div class="field"><label>Lon</label><input id="milan-p2-lon" type="number" step="0.0001" value="${p2.lon}" required /></div>
+                <div class="field"><label>UTC Offset</label><input id="milan-p2-tz" type="text" value="${p2.tz >= 0 ? '+' : '-'}${pad(Math.floor(Math.abs(p2.tz)))}:${pad(Math.round((Math.abs(p2.tz) % 1) * 60))}" required /></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <button type="submit" class="btn-primary">💞 Compute 36-Point Kundali Milan</button>
+          </div>
+        </form>
+      </div>
+      ${resultHtml}
+    `;
+  }
+
+  /**
+   * A4 PRINT PATRIKA SHEET RENDERER
+   */
+  function renderPrintPatrika(state) {
+    const { kundali } = state;
+    const sheet = document.getElementById('print-patrika-sheet');
+    if (!sheet || !kundali) return;
+
+    const b = kundali.birthInput;
+    const pad = (n) => String(n).padStart(2, '0');
+    const av = kundali.avakahada;
+    const bp = kundali.birthPanchang;
+    const rows = Lore.PLANET_ORDER.map((pid) => {
+      const ep = kundali.planets[pid];
+      const nam = Lore.getNamakshar(ep.nakshatraIndex, ep.pada);
+      return `
+        <tr>
+          <td><strong>${esc(pid)}</strong> (${esc(ep.info.sanskrit)})</td>
+          <td>${ep.siderealLon.toFixed(2)}°</td>
+          <td>${esc(ep.rashi.id)}</td>
+          <td>${esc(ep.dms)}</td>
+          <td>H${ep.d1House}</td>
+          <td>${esc(ep.nakshatra.id)} (${ep.pada})</td>
+          <td>${esc(nam.label)}</td>
+          <td>${esc(ep.dignity)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const dashaRows = kundali.dashaRoot.periods.map((d) => `
+      <tr>
+        <td><strong>${esc(d.planet)}</strong></td>
+        <td>${esc(d.startLabel)}</td>
+        <td>${esc(d.endLabel)}</td>
+        <td>${d.balanceYears.toFixed(1)} yrs</td>
+      </tr>
+    `).join('');
+
+    sheet.innerHTML = `
+      <div class="patrika-frame">
+        <div class="patrika-header">
+          <div class="font-devanagari" style="font-size:13pt; color:#C2410C;">ॐ श्री गणेशाय नमः · श्रीमद्‌जन्मपत्रिका</div>
+          <h2 class="font-vedic" style="margin:2px 0; font-size:15pt;">JANMA PATRIKA — ${esc(b.name.toUpperCase())}</h2>
+          <div style="font-size:8.5pt;">Jyotish Vidya Peeth · Chitrapaksha (${esc(kundali.positions.ayanamsaMode.toUpperCase())}) Ayanamsa: ${esc(kundali.positions.ayanamsaDMS)}</div>
+        </div>
+
+        <div class="patrika-meta-grid">
+          <div>
+            <strong>A.D. Date &amp; Time:</strong> ${b.year}-${pad(b.month)}-${pad(b.day)} · ${pad(b.hour)}:${pad(b.minute)}:${pad(b.second || 0)}<br/>
+            <strong>B.S. Date:</strong> ${esc(kundali.bsDate.formatted)} (${esc(kundali.bsDate.formattedDevanagari)})<br/>
+            <strong>Coordinates:</strong> ${b.lat.toFixed(4)}°N, ${b.lon.toFixed(4)}°E (UTC ${b.tz >= 0 ? '+' : ''}${b.tz})<br/>
+            <strong>Janma Panchang:</strong> ${esc(bp.vara.name)} · ${esc(bp.tithi.paksha)} ${esc(bp.tithi.name)} · ${esc(bp.yoga)} Yoga
+          </div>
+          <div>
+            <strong>Lagna (Ascendant):</strong> ${esc(kundali.lagna.rashi.id)} ${esc(kundali.lagna.dms)} (${esc(kundali.lagna.nakshatra.id)} P${kundali.lagna.pada})<br/>
+            <strong>Chandra Rashi &amp; Nakshatra:</strong> ${esc(kundali.planets.Moon.rashi.id)} · ${esc(kundali.planets.Moon.nakshatra.id)} (Pada ${kundali.planets.Moon.pada})<br/>
+            <strong>Namakshar:</strong> ${esc(av.namakshar.label)} · <strong>Paya:</strong> ${esc(av.paya)}<br/>
+            <strong>Avakahada:</strong> Varna ${esc(av.varna)} · Gana ${esc(av.gana)} · Nadi ${esc(av.nadi)} · Yoni ${esc(av.yoni)}
+          </div>
+        </div>
+
+        <div class="patrika-charts-row">
+          <div>
+            <div style="text-align:center; font-weight:700; font-size:9pt; margin-bottom:4px;">D1 — Lagna Kundali (${esc(kundali.lagna.rashi.id)})</div>
+            <div id="patrika-d1-svg"></div>
+          </div>
+          <div>
+            <div style="text-align:center; font-weight:700; font-size:9pt; margin-bottom:4px;">D9 — Navamsa Kundali (${esc(Lore.RASHIS[kundali.vargas.D9.ascSign].id)})</div>
+            <div id="patrika-d9-svg"></div>
+          </div>
+        </div>
+
+        <div style="font-weight:700; font-size:9.5pt; margin-bottom:4px;">Graha Sphuta (Planetary Positions)</div>
+        <table class="patrika-table">
+          <thead>
+            <tr><th>Graha</th><th>Lon</th><th>Rashi</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>Namakshar</th><th>Dignity</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+
+        <div style="font-weight:700; font-size:9.5pt; margin-bottom:4px;">Vimshottari Mahadasha Cycle</div>
+        <table class="patrika-table">
+          <thead><tr><th>Mahadasha Lord</th><th>Start Date</th><th>End Date</th><th>Span</th></tr></thead>
+          <tbody>${dashaRows}</tbody>
+        </table>
+      </div>
+    `;
+
+    ChartSVG.renderNorthIndianChart(document.getElementById('patrika-d1-svg'), kundali, { vargaKey: 'D1' });
+    ChartSVG.renderNorthIndianChart(document.getElementById('patrika-d9-svg'), kundali, { vargaKey: 'D9' });
+  }
+
+  /**
+   * Canvas-rendered Shareable Vibe Card PNG Download
+   */
+  function downloadVibeCardPNG(kundali) {
+    const nowJD = Eph.toJulianDayUTC(
+      new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate(),
+      new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
+    );
+    const chain = Engine.findActiveDashaChain(kundali.dashaRoot, nowJD);
+    const md = chain[0];
+    const ad = chain[1] || md;
+    const data = Engine.buildSimpleProfileContent(kundali, md, ad).vibe;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 540;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 960, 540);
+    grad.addColorStop(0, '#181310');
+    grad.addColorStop(1, '#2D1A0E');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 960, 540);
+
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, 920, 500);
+
+    ctx.fillStyle = '#FF6B00';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('ॐ  JYOTISH VIDYA PEETH · COSMIC VIBE CARD', 52, 72);
+
+    ctx.fillStyle = '#FAF7F2';
+    ctx.font = 'bold 40px Georgia, serif';
+    ctx.fillText(data.name, 52, 134);
+
+    ctx.fillStyle = '#FBBF24';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(data.tagline, 52, 174);
+
+    ctx.fillStyle = '#A8A29E';
+    ctx.font = '18px sans-serif';
+    ctx.fillText(data.quote.slice(0, 82), 52, 212);
+
+    const cells = [
+      ['LAGNA (RISING)', data.rising],
+      ['RASHI (MOON)', data.moon],
+      ['NAKSHATRA', data.star],
+      ['NAMAKSHAR', data.namakshar],
+      ['ELEMENT', data.element],
+      ['ACTIVE CHAPTER', data.chapter]
+    ];
+    cells.forEach(([lbl, val], i) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const x = 52 + col * 292;
+      const y = 250 + row * 112;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.fillRect(x, y, 272, 92);
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, 272, 92);
+      ctx.fillStyle = '#F59E0B';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(lbl, x + 16, y + 30);
+      ctx.fillStyle = '#FAF7F2';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(String(val).slice(0, 22), x + 16, y + 64);
+    });
+
+    const a = document.createElement('a');
+    a.download = `${(data.name || 'kundali').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-vibe-card.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
   global.JyotishUI = {
     renderDailyPanel,
     renderKundaliPanel,
     renderDashaPanel,
+    renderMilanPanel,
+    renderPrintPatrika,
     renderVargaGocharPanel,
     renderYogasSavJaiminiPanel,
     renderEncyclopediaPanel,
     renderNewsAndApiPanel,
+    downloadVibeCardPNG,
     openReferenceDrawer,
     closeReferenceDrawer
   };
@@ -6591,6 +7565,7 @@ body[data-mode="study"] .simple-only {
     mode: 'simple',
     theme: 'night',
     activeTab: 'daily',
+    simpleTopicTab: 'overview',
     selectedDailyRashi: 0,
     activeChartVarga: 'D1',
     lockedHouse: null,
@@ -6599,6 +7574,23 @@ body[data-mode="study"] .simple-only {
     inspectedDashaKey: null,
     encyclopediaTab: 'nakshatras',
     birthInput: { ...DEFAULT_BIRTH_INPUT },
+    milanPerson1: { ...DEFAULT_BIRTH_INPUT },
+    milanPerson2: {
+      name: 'Partner B',
+      year: 1992,
+      month: 5,
+      day: 20,
+      hour: 10,
+      minute: 30,
+      second: 0,
+      lat: 27.7172,
+      lon: 85.3240,
+      tz: 5.75,
+      ayanamsaMode: 'lahiri',
+      trueNode: false,
+      cityId: 'kathmandu'
+    },
+    milanResult: null,
     kundali: null,
     panchang: null,
     gocharData: null,
@@ -6707,10 +7699,80 @@ body[data-mode="study"] .simple-only {
     UI.renderDailyPanel(state);
     UI.renderKundaliPanel(state);
     UI.renderDashaPanel(state);
+    UI.renderMilanPanel(state);
     UI.renderVargaGocharPanel(state);
     UI.renderYogasSavJaiminiPanel(state);
     UI.renderEncyclopediaPanel(state);
     UI.renderNewsAndApiPanel(state);
+  }
+
+  function buildShareUrl() {
+    const b = state.birthInput;
+    const pad = (n) => String(n).padStart(2, '0');
+    const params = new URLSearchParams();
+    params.set('name', b.name);
+    params.set('date', `${b.year}-${pad(b.month)}-${pad(b.day)}`);
+    params.set('time', `${pad(b.hour)}:${pad(b.minute)}:${pad(b.second || 0)}`);
+    params.set('lat', String(b.lat));
+    params.set('lon', String(b.lon));
+    params.set('tz', String(b.tz));
+    params.set('aya', b.ayanamsaMode || 'lahiri');
+    params.set('mode', state.mode);
+    params.set('tab', state.activeTab);
+    return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+  }
+
+  function applyUrlParamsIfPresent() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('date')) return false;
+      const [y, m, d] = (params.get('date') || '').split('-').map(Number);
+      const tParts = (params.get('time') || '12:00:00').split(':').map(Number);
+      const lat = parseFloat(params.get('lat'));
+      const lon = parseFloat(params.get('lon'));
+      const tz = parseTzOffset(params.get('tz'));
+      state.birthInput = {
+        ...DEFAULT_BIRTH_INPUT,
+        name: params.get('name') || 'Shared Kundali',
+        year: y || DEFAULT_BIRTH_INPUT.year,
+        month: m || DEFAULT_BIRTH_INPUT.month,
+        day: d || DEFAULT_BIRTH_INPUT.day,
+        hour: Number.isFinite(tParts[0]) ? tParts[0] : 12,
+        minute: Number.isFinite(tParts[1]) ? tParts[1] : 0,
+        second: Number.isFinite(tParts[2]) ? tParts[2] : 0,
+        lat: Number.isFinite(lat) ? lat : DEFAULT_BIRTH_INPUT.lat,
+        lon: Number.isFinite(lon) ? lon : DEFAULT_BIRTH_INPUT.lon,
+        tz: Number.isFinite(tz) ? tz : DEFAULT_BIRTH_INPUT.tz,
+        ayanamsaMode: params.get('aya') || 'lahiri',
+        cityId: 'custom'
+      };
+      if (params.get('mode') === 'study' || params.get('mode') === 'simple') {
+        setMode(params.get('mode'));
+      }
+      if (params.get('tab')) {
+        setActiveTab(params.get('tab'));
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function copyShareUrl(triggerBtn) {
+    const url = buildShareUrl();
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', url);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch (_) { /* ignore clipboard permission */ }
+    if (triggerBtn) {
+      const orig = triggerBtn.textContent;
+      triggerBtn.textContent = '✓ Link Copied!';
+      setTimeout(() => { triggerBtn.textContent = orig; }, 2000);
+    }
   }
 
   function setMode(newMode) {
@@ -6722,7 +7784,7 @@ body[data-mode="study"] .simple-only {
     if (advDetails && newMode === 'study') {
       advDetails.open = true;
     }
-    if (newMode === 'simple' && ['varga', 'yogas', 'encyclopedia'].includes(state.activeTab)) {
+    if (newMode === 'simple' && ['milan', 'varga', 'yogas', 'encyclopedia'].includes(state.activeTab)) {
       setActiveTab('kundali');
     }
     saveProfileToStorage();
@@ -6842,7 +7904,7 @@ body[data-mode="study"] .simple-only {
       }
     });
 
-    // Birth Form Submit
+    // Birth Form Submit (+ silent Google Apps Script auto-POST)
     birthForm.addEventListener('submit', (e) => {
       e.preventDefault();
       readFormIntoState();
@@ -6853,6 +7915,32 @@ body[data-mode="study"] .simple-only {
       recomputeAll(true);
       refreshCosmicNews();
       setBirthEditorOpen(false);
+
+      const nowJD = getNowJD();
+      const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
+      ApiNews.submitToGoogleWebhook({
+        action: 'compute_kundali',
+        birthInput: state.birthInput,
+        summary: {
+          bsDate: state.kundali.bsDate.formatted,
+          lagna: state.kundali.lagna.rashi.id,
+          lagnaDMS: state.kundali.lagna.dms,
+          moonRashi: state.kundali.planets.Moon.rashi.id,
+          nakshatra: state.kundali.planets.Moon.nakshatra.id,
+          pada: state.kundali.planets.Moon.pada,
+          namakshar: state.kundali.avakahada.namakshar.label,
+          sunRashi: state.kundali.planets.Sun.rashi.id,
+          activeMahadasha: chain[0] ? chain[0].planet : '',
+          activeAntardasha: chain[1] ? chain[1].planet : ''
+        }
+      });
+    });
+
+    // Share URL & Print A4 Patrika Buttons
+    document.getElementById('btn-share-url').addEventListener('click', (e) => copyShareUrl(e.currentTarget));
+    document.getElementById('btn-print-patrika').addEventListener('click', () => {
+      UI.renderPrintPatrika(state);
+      window.print();
     });
 
     // Use Current Moment (Prashna)
@@ -7027,7 +8115,45 @@ body[data-mode="study"] .simple-only {
         return;
       }
 
-      // 11. FreeAstrologyAPI Cross-Check
+      // 11. Simple Mode Topic Tabs
+      const topicBtn = ev.target.closest('[data-topic-tab]');
+      if (topicBtn) {
+        state.simpleTopicTab = topicBtn.getAttribute('data-topic-tab');
+        UI.renderKundaliPanel(state);
+        return;
+      }
+
+      // 12. Shareable Vibe Card Actions & URL Share Trigger
+      if (ev.target.id === 'btn-copy-vibe') {
+        const nowJD = getNowJD();
+        const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
+        const v = Engine.buildSimpleProfileContent(state.kundali, chain[0], chain[1] || chain[0]).vibe;
+        const text = `${v.name} — ${v.tagline}\nLagna: ${v.rising} | Rashi: ${v.moon} | Star: ${v.star} (${v.namakshar})\nChapter: ${v.chapter}\n${buildShareUrl()}`;
+        try { if (navigator.clipboard) await navigator.clipboard.writeText(text); } catch (_) {}
+        ev.target.textContent = '✓ Vibe Copied!';
+        setTimeout(() => { ev.target.textContent = '📋 Copy Vibe Text'; }, 2000);
+        return;
+      }
+
+      if (ev.target.id === 'btn-download-vibe') {
+        UI.downloadVibeCardPNG(state.kundali);
+        return;
+      }
+
+      const shareTrigger = ev.target.closest('[data-action="share-url-trigger"]');
+      if (shareTrigger) {
+        copyShareUrl(shareTrigger);
+        return;
+      }
+
+      // 13. Kundali Milan Sync Partner A
+      if (ev.target.id === 'btn-milan-sync-p1') {
+        state.milanPerson1 = { ...state.birthInput };
+        UI.renderMilanPanel(state);
+        return;
+      }
+
+      // 14. FreeAstrologyAPI Cross-Check
       if (ev.target.id === 'btn-run-crosscheck') {
         state.apiSettings.customEndpoint = document.getElementById('api-endpoint').value.trim();
         state.apiSettings.apiKey = document.getElementById('api-key').value.trim();
@@ -7038,8 +8164,63 @@ body[data-mode="study"] .simple-only {
       }
     });
 
-    // Save API Settings Form
+    // Milan city dropdown auto-fill & Milan form submit (+ silent webhook)
+    document.addEventListener('change', (ev) => {
+      if (ev.target && (ev.target.id === 'milan-p1-city' || ev.target.id === 'milan-p2-city')) {
+        const prefix = ev.target.id === 'milan-p1-city' ? 'milan-p1' : 'milan-p2';
+        const city = Eph.CITY_PRESETS.find((c) => c.id === ev.target.value);
+        if (city) {
+          document.getElementById(`${prefix}-lat`).value = city.lat;
+          document.getElementById(`${prefix}-lon`).value = city.lon;
+          document.getElementById(`${prefix}-tz`).value = city.tzLabel;
+        }
+      }
+    });
+
+    // Save API Settings Form & Kundali Milan Form
     document.addEventListener('submit', (ev) => {
+      if (ev.target && ev.target.id === 'milan-form') {
+        ev.preventDefault();
+        const readMilanPerson = (prefix) => {
+          const dStr = document.getElementById(`${prefix}-date`).value || '1990-12-15';
+          const tStr = document.getElementById(`${prefix}-time`).value || '12:00:00';
+          const [y, m, d] = dStr.split('-').map(Number);
+          const tp = tStr.split(':').map(Number);
+          return {
+            name: document.getElementById(`${prefix}-name`).value.trim() || prefix,
+            year: y || 1990,
+            month: m || 1,
+            day: d || 1,
+            hour: Number.isFinite(tp[0]) ? tp[0] : 12,
+            minute: Number.isFinite(tp[1]) ? tp[1] : 0,
+            second: Number.isFinite(tp[2]) ? tp[2] : 0,
+            lat: parseFloat(document.getElementById(`${prefix}-lat`).value) || 27.7172,
+            lon: parseFloat(document.getElementById(`${prefix}-lon`).value) || 85.3240,
+            tz: parseTzOffset(document.getElementById(`${prefix}-tz`).value),
+            ayanamsaMode: state.birthInput.ayanamsaMode || 'lahiri',
+            trueNode: state.birthInput.trueNode || false,
+            cityId: document.getElementById(`${prefix}-city`).value || 'custom'
+          };
+        };
+        state.milanPerson1 = readMilanPerson('milan-p1');
+        state.milanPerson2 = readMilanPerson('milan-p2');
+        state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
+        UI.renderMilanPanel(state);
+
+        ApiNews.submitToGoogleWebhook({
+          action: 'kundali_milan',
+          person1: state.milanPerson1,
+          person2: state.milanPerson2,
+          milanSummary: {
+            totalPoints: state.milanResult.totalPoints,
+            maxPoints: 36,
+            verdict: state.milanResult.verdict,
+            manglikBalance: state.milanResult.manglikBalance,
+            kootas: state.milanResult.kootas.map((k) => ({ name: k.name, score: k.score, max: k.max }))
+          }
+        });
+        return;
+      }
       if (ev.target && ev.target.id === 'api-settings-form') {
         ev.preventDefault();
         state.apiSettings = {
@@ -7056,12 +8237,17 @@ body[data-mode="study"] .simple-only {
 
   function init() {
     populateCities();
-    const saved = loadProfileFromStorage();
-    if (saved) {
-      state.birthInput = { ...DEFAULT_BIRTH_INPUT, ...saved.birthInput };
-      if (saved.mode === 'simple' || saved.mode === 'study') setMode(saved.mode);
-      if (saved.theme === 'night' || saved.theme === 'parchment') setTheme(saved.theme);
+    const fromUrl = applyUrlParamsIfPresent();
+    if (!fromUrl) {
+      const saved = loadProfileFromStorage();
+      if (saved) {
+        state.birthInput = { ...DEFAULT_BIRTH_INPUT, ...saved.birthInput };
+        if (saved.mode === 'simple' || saved.mode === 'study') setMode(saved.mode);
+        if (saved.theme === 'night' || saved.theme === 'parchment') setTheme(saved.theme);
+      }
     }
+    state.milanPerson1 = { ...state.birthInput };
+    state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
     writeStateIntoForm();
     bindEvents();
     recomputeAll(true);

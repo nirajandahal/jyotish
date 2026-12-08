@@ -465,9 +465,39 @@
     const sav = calculateAshtakavarga(enrichedPlanets, lagnaSign);
     const jaimini = calculateJaiminiKarakas(enrichedPlanets, vargas.D9);
 
+    // Bikram Sambat Date, Birth Panchang, Namakshar & Avakahada Chakra
+    const bsDate = Eph.adToBs(birthInput.year, birthInput.month, birthInput.day);
+    const birthPanchang = Eph.calculatePanchang(
+      jd,
+      birthInput.lat,
+      birthInput.lon,
+      birthInput.tz,
+      birthInput.ayanamsaMode || 'lahiri'
+    );
+    const moonEp = enrichedPlanets.Moon;
+    const namakshar = Lore.getNamakshar(moonEp.nakshatraIndex, moonEp.pada);
+    const payaIdx = [1, 6, 11].includes(moonEp.d1House) ? 'Swarna (Gold)'
+      : ([2, 5, 9].includes(moonEp.d1House) ? 'Rajata (Silver)'
+      : ([3, 7, 10].includes(moonEp.d1House) ? 'Tamra (Copper)' : 'Loha (Iron)'));
+    const avakahada = {
+      namakshar,
+      varna: Lore.VARNA_NAMES[Lore.RASHI_VARNA[moonSign]],
+      vashya: Lore.VASHYA_NAMES[Lore.getVashyaGroup(moonEp.siderealLon)],
+      yoni: moonEp.nakshatra.yoni,
+      gana: moonEp.nakshatra.gana,
+      nadi: moonEp.nakshatra.nadi,
+      tatva: moonEp.rashi.element,
+      paya: payaIdx,
+      rashiLord: moonEp.rashi.ruler,
+      nakshatraLord: moonEp.nakshatra.dashaLord
+    };
+
     return {
       birthInput,
       jd,
+      bsDate,
+      birthPanchang,
+      avakahada,
       positions: pos,
       lagna: {
         signIdx: lagnaSign,
@@ -1205,6 +1235,255 @@
     };
   }
 
+  /**
+   * Beginner-Friendly Simple Mode: "About You" Personality Narrative,
+   * Topic Tab Readings (Career, Love, Health, Upaya), and Shareable Vibe Card Data.
+   */
+  function buildSimpleProfileContent(kundali, activeMD, activeAD) {
+    const lagnaR = kundali.lagna.rashi;
+    const lagnaLord = kundali.planets[kundali.lagna.lordId];
+    const moonP = kundali.planets.Moon;
+    const sunP = kundali.planets.Sun;
+    const venP = kundali.planets.Venus;
+    const jupP = kundali.planets.Jupiter;
+    const satP = kundali.planets.Saturn;
+    const marsP = kundali.planets.Mars;
+
+    const h10 = kundali.houses[9];
+    const h10Lord = kundali.planets[h10.lordId];
+    const h7 = kundali.houses[6];
+    const h7Lord = kundali.planets[h7.lordId];
+    const h6 = kundali.houses[5];
+
+    const aboutParagraph1 = `Your public style and life instinct are shaped by ${lagnaR.id} (${lagnaR.english}) rising—making you naturally ${lagnaR.traits.toLowerCase()}. Because your rising ruler ${lagnaLord.id} sits in your ${lagnaLord.d1House}th house (${HOUSE_PLAIN_DOMAINS[lagnaLord.d1House].split(',')[0]}), your personal growth revolves heavily around ${HOUSE_PLAIN_DOMAINS[lagnaLord.d1House]}.`;
+
+    const aboutParagraph2 = `Inside, your mind and emotional rhythm flow through ${moonP.rashi.id} (${moonP.rashi.english}) in ${moonP.nakshatra.id} Nakshatra (Pada ${moonP.pada}, birth syllable "${kundali.avakahada.namakshar.latin}" / ${kundali.avakahada.namakshar.devanagari}). ${moonP.nakshatra.phal} Meanwhile, ${sunP.id} in ${sunP.rashi.id} (House ${sunP.d1House}) fuels your core motivation and sense of purpose.`;
+
+    const careerText = [
+      `Your 10th house of career carries ${h10.rashi.id} energy, guided by ${h10Lord.id} placed in House ${h10Lord.d1House} (${h10Lord.dignity}).`,
+      h10.residents.length
+        ? `With ${h10.residents.map((r) => r.id).join(' & ')} directly inside your career house, you naturally bring ${h10.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ')}`
+        : `Because your 10th house has no crowded planets, your career path unfolds smoothly through ${h10Lord.id}'s placement in House ${h10Lord.d1House} and your natural ${moonP.nakshatra.careers.split(',')[0].toLowerCase()} strengths.`,
+      `Suggested paths aligned with your Birth Star (${moonP.nakshatra.id}): ${moonP.nakshatra.careers}.`,
+      `Wealth & Stability: Jupiter in House ${jupP.d1House} (${jupP.rashi.id}) and Saturn in House ${satP.d1House} (${satP.rashi.id}) reward steady long-term compounding over impulsive shortcuts.`
+    ];
+
+    const loveText = [
+      `Your 7th house of marriage & deep partnership sits in ${h7.rashi.id}, led by ${h7Lord.id} in House ${h7Lord.d1House} (${h7Lord.dignity}).`,
+      h7.residents.length
+        ? `With ${h7.residents.map((r) => r.id).join(' & ')} occupying your 7th house: ${h7.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ')}`
+        : `You value genuine alignment and shared values in close partnerships; ${h7Lord.id} in House ${h7Lord.d1House} draws partners through ${HOUSE_PLAIN_DOMAINS[h7Lord.d1House]}.`,
+      `Venus (Planet of Love & Harmony) sits in House ${venP.d1House} (${venP.rashi.id}): ${kundali.deductions.Venus.matrixEntry.simpleSummary}`,
+      `Partnership Tip: Clear emotional honesty helps bridge ${moonP.rashi.id} sensitivity with ${marsP.rashi.id} passion.`
+    ];
+
+    const healthText = [
+      `Rising Element (${lagnaR.element}) & Vitality: ${lagnaR.id} Lagna governs the ${lagnaR.bodyParts.toLowerCase()}, so balancing stress and rest keeps your physical baseline strong.`,
+      `Mind & Nervous System: With Moon in ${moonP.rashi.id} (House ${moonP.d1House}), emotional calm directly supports sleep and physical energy.`,
+      `Daily Resilience (6th House in ${h6.rashi.id}): ${h6.residents.length ? h6.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ') : 'Keep a consistent movement and hydration rhythm to prevent stress build-up.'}`
+    ];
+
+    const auraKeywords = [
+      lagnaR.traits.split(',')[0].trim(),
+      moonP.nakshatra.gana === 'Deva' ? 'Intuitive' : (moonP.nakshatra.gana === 'Manushya' ? 'Grounded' : 'Fearless'),
+      lagnaR.element.split(' ')[0] + ' Spirit'
+    ];
+
+    return {
+      aboutParagraph1,
+      aboutParagraph2,
+      careerText,
+      loveText,
+      healthText,
+      vibe: {
+        name: kundali.birthInput.name,
+        rising: `${lagnaR.id} (${lagnaR.english})`,
+        moon: `${moonP.rashi.id} (${moonP.rashi.english})`,
+        star: `${moonP.nakshatra.id} · Pada ${moonP.pada}`,
+        namakshar: kundali.avakahada.namakshar.label,
+        element: lagnaR.element,
+        luckyColor: moonP.rashi.color,
+        luckyNumbers: moonP.rashi.luckyNumbers.join(', '),
+        chapter: `${activeMD.planet} – ${activeAD.planet}`,
+        tagline: auraKeywords.join(' · '),
+        quote: `${moonP.nakshatra.phal.split('.')[0]}.`
+      }
+    };
+  }
+
+  /**
+   * Two-Person 36-Point Kundali Milan (Ashta Koota Gun Milan + Manglik Audit)
+   * Person 1 = Boy / Var (or Partner A), Person 2 = Girl / Vadhu (or Partner B)
+   */
+  function calculateKundaliMilan(person1Input, person2Input) {
+    const k1 = analyzeKundali(person1Input);
+    const k2 = analyzeKundali(person2Input);
+
+    const m1 = k1.planets.Moon;
+    const m2 = k2.planets.Moon;
+    const s1 = m1.rashiIndex;
+    const s2 = m2.rashiIndex;
+    const n1 = m1.nakshatraIndex;
+    const n2 = m2.nakshatraIndex;
+
+    // 1. Varna (1 pt): Partner A Varna <= Partner B Varna (0=Brahmin..3=Shudra) -> 1 else 0
+    const v1 = Lore.RASHI_VARNA[s1];
+    const v2 = Lore.RASHI_VARNA[s2];
+    const varnaPts = v1 <= v2 ? 1 : 0;
+
+    // 2. Vashya (2 pts)
+    const vg1 = Lore.getVashyaGroup(m1.siderealLon);
+    const vg2 = Lore.getVashyaGroup(m2.siderealLon);
+    // Matrix rows=Partner1, cols=Partner2: 0=Chat, 1=Manava, 2=Jala, 3=Vana, 4=Keeta
+    const VASHYA_MATRIX = [
+      [2, 1, 1, 0.5, 1],
+      [1, 2, 1, 0, 1],
+      [1, 1, 2, 1, 1],
+      [0.5, 0, 1, 2, 0],
+      [1, 1, 1, 0, 2]
+    ];
+    const vashyaPts = VASHYA_MATRIX[vg1][vg2];
+
+    // 3. Tara (3 pts): check both directions
+    const tDist1 = (((n2 - n1 + 27) % 27) + 1) % 9 || 9;
+    const tDist2 = (((n1 - n2 + 27) % 27) + 1) % 9 || 9;
+    const badTaras = [3, 5, 7];
+    const good1 = !badTaras.includes(tDist1);
+    const good2 = !badTaras.includes(tDist2);
+    const taraPts = (good1 && good2) ? 3 : ((good1 || good2) ? 1.5 : 0);
+
+    // 4. Yoni (4 pts)
+    const y1 = Lore.NAK_YONI_IDX[n1];
+    const y2 = Lore.NAK_YONI_IDX[n2];
+    let yoniPts = 2;
+    if (y1 === y2) {
+      yoniPts = 4;
+    } else if (Lore.YONI_ENEMIES.some(([a, b]) => (a === y1 && b === y2) || (a === y2 && b === y1))) {
+      yoniPts = 0;
+    } else if (Math.abs(y1 - y2) <= 2) {
+      yoniPts = 3;
+    }
+
+    // 5. Graha Maitri (5 pts): relationship between Moon sign lords
+    const l1 = Lore.RASHIS[s1].ruler;
+    const l2 = Lore.RASHIS[s2].ruler;
+    function natRel(a, b) {
+      if (a === b) return 'F';
+      const p = Lore.PLANETS[a];
+      if (p.friends.includes(b)) return 'F';
+      if (p.enemies.includes(b)) return 'E';
+      return 'N';
+    }
+    const r12 = natRel(l1, l2);
+    const r21 = natRel(l2, l1);
+    let maitriPts = 0;
+    if (l1 === l2 || (r12 === 'F' && r21 === 'F')) maitriPts = 5;
+    else if ((r12 === 'F' && r21 === 'N') || (r12 === 'N' && r21 === 'F')) maitriPts = 4;
+    else if (r12 === 'N' && r21 === 'N') maitriPts = 3;
+    else if ((r12 === 'F' && r21 === 'E') || (r12 === 'E' && r21 === 'F')) maitriPts = 1;
+    else if ((r12 === 'N' && r21 === 'E') || (r12 === 'E' && r21 === 'N')) maitriPts = 0.5;
+    else maitriPts = 0;
+
+    // 6. Gana (6 pts)
+    const g1 = Lore.GANA_IDX[m1.nakshatra.gana];
+    const g2 = Lore.GANA_IDX[m2.nakshatra.gana];
+    const GANA_MATRIX = [
+      [6, 5, 1],
+      [6, 6, 0],
+      [0, 0, 6]
+    ];
+    const ganaPts = GANA_MATRIX[g1][g2];
+    const ganaNote = (ganaPts <= 1 && maitriPts >= 4)
+      ? 'Gana friction mitigated by strong Graha Maitri (Moon Lord friendship).'
+      : (ganaPts >= 5 ? 'Harmonious temperament match.' : 'Different emotional temperaments—mutual patience helps.');
+
+    // 7. Bhakoot (7 pts): distance from Person 1 Moon sign to Person 2 Moon sign
+    const bhakootDist = ((s2 - s1 + 12) % 12) + 1;
+    const badBhakoot = [2, 5, 6, 8, 9, 12];
+    let bhakootPts = badBhakoot.includes(bhakootDist) ? 0 : 7;
+    let bhakootNote = bhakootPts === 7
+      ? `Favorable ${bhakootDist}/${((14 - bhakootDist) % 12) || 12} Moon-sign axis.`
+      : `${bhakootDist}/${((14 - bhakootDist) % 12) || 12} Bhakoot pattern detected.`;
+    if (bhakootPts === 0 && maitriPts >= 4) {
+      bhakootNote += ' Mitigated by friendly Moon-sign rulers (Bhakoot Bhanga).';
+    }
+
+    // 8. Nadi (8 pts)
+    const nd1 = Lore.NADI_IDX[m1.nakshatra.nadi];
+    const nd2 = Lore.NADI_IDX[m2.nakshatra.nadi];
+    const nadiPts = nd1 !== nd2 ? 8 : 0;
+    let nadiNote = nadiPts === 8
+      ? 'Different Nadis—strong physiological & vitality complementarity.'
+      : 'Same Nadi (Nadi Dosha).';
+    if (nadiPts === 0 && (s1 === s2 && n1 !== n2)) {
+      nadiNote += ' Classical exception applies (same Rashi, different Nakshatra).';
+    } else if (nadiPts === 0 && (n1 === n2 && m1.pada !== m2.pada)) {
+      nadiNote += ' Partial exception applies (same Nakshatra, different Pada).';
+    }
+
+    const kootas = [
+      { name: 'Varna (Temperament & Work Ethic)', max: 1, score: varnaPts, detail: `${k1.avakahada.varna} × ${k2.avakahada.varna}` },
+      { name: 'Vashya (Mutual Magnetism)', max: 2, score: vashyaPts, detail: `${k1.avakahada.vashya} × ${k2.avakahada.vashya}` },
+      { name: 'Tara (Destiny & Health Resonance)', max: 3, score: taraPts, detail: `${m1.nakshatra.id} × ${m2.nakshatra.id}` },
+      { name: 'Yoni (Intimacy & Instinctive Harmony)', max: 4, score: yoniPts, detail: `${m1.nakshatra.yoni} × ${m2.nakshatra.yoni}` },
+      { name: 'Graha Maitri (Mental Friendship)', max: 5, score: maitriPts, detail: `${l1} (${m1.rashi.id}) × ${l2} (${m2.rashi.id})` },
+      { name: 'Gana (Core Nature & Lifestyle)', max: 6, score: ganaPts, detail: `${m1.nakshatra.gana} × ${m2.nakshatra.gana} — ${ganaNote}` },
+      { name: 'Bhakoot (Emotional & Financial Flow)', max: 7, score: bhakootPts, detail: bhakootNote },
+      { name: 'Nadi (Vitality & Lineage Harmony)', max: 8, score: nadiPts, detail: nadiNote }
+    ];
+
+    const totalPoints = kootas.reduce((sum, item) => sum + item.score, 0);
+
+    // Manglik / Kuja Dosha comparison
+    const checkManglik = (k) => {
+      const mH = k.planets.Mars.d1House;
+      const mFromMoon = houseOf(k.planets.Mars.rashiIndex, k.planets.Moon.rashiIndex);
+      const kuja = [1, 4, 7, 8, 12];
+      const active = kuja.includes(mH) || kuja.includes(mFromMoon);
+      const cancelled = active && (
+        [0, 7, 9].includes(k.planets.Mars.rashiIndex) ||
+        k.planets.Mars.funcNature.tag === 'yogakaraka' ||
+        k.houses[mH - 1].incomingAspects.some((a) => a.fromPlanet === 'Jupiter')
+      );
+      return {
+        houseFromLagna: mH,
+        houseFromMoon: mFromMoon,
+        active,
+        cancelled,
+        label: !active ? 'Non-Manglik' : (cancelled ? 'Manglik (Mitigated)' : 'Active Manglik')
+      };
+    };
+
+    const manglik1 = checkManglik(k1);
+    const manglik2 = checkManglik(k2);
+    const manglikBalance = (manglik1.active && !manglik1.cancelled) === (manglik2.active && !manglik2.cancelled)
+      ? 'Balanced Mars Energy (Both charts match in Kuja intensity)'
+      : 'Asymmetric Mars Intensity — review Jupiter aspects and maturity age (28+)';
+
+    let verdict = 'Madhyam (Good Match · 18–24.5)';
+    let tone = 'partial';
+    if (totalPoints >= 25) {
+      verdict = 'Uttam (Highly Auspicious · 25+ / 36)';
+      tone = 'cancelled';
+    } else if (totalPoints < 18) {
+      verdict = 'Adham (Below 18 — Detailed Chart Review Needed)';
+      tone = 'active';
+    }
+
+    return {
+      k1,
+      k2,
+      kootas,
+      totalPoints,
+      maxPoints: 36,
+      verdict,
+      tone,
+      manglik1,
+      manglik2,
+      manglikBalance
+    };
+  }
+
   global.JyotishEngine = {
     houseOf,
     signOfHouse,
@@ -1215,6 +1494,8 @@
     evaluateGocharStatus,
     getDailyHoroscopeForRashi,
     interpretDashaPeriod,
+    buildSimpleProfileContent,
+    calculateKundaliMilan,
     getAspectedHouses,
     HOUSE_PLAIN_DOMAINS,
     DASHA_LEVEL_NAMES

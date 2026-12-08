@@ -1167,3 +1167,149 @@ body[data-mode="study"] .simple-only {
     padding: 4px 8px;
   }
 }
+
+/* ==========================================================================
+   Simple Mode Topic Tabs & Shareable Vibe Card
+   ========================================================================== */
+.topic-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.vibe-card {
+  background: radial-gradient(circle at top right, rgba(255, 107, 0, 0.22), transparent 60%),
+    linear-gradient(155deg, var(--bg-surface-elevated), var(--bg-surface-inset));
+  border: 1.5px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow-glow);
+}
+
+.vibe-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+@media (max-width: 640px) {
+  .vibe-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.vibe-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+
+.vibe-pill span {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   A4 Print Janma Patrika Stylesheet
+   ========================================================================== */
+.print-only-sheet {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #1F130B !important;
+    font-size: 10pt !important;
+  }
+
+  .top-header,
+  .birth-bar,
+  .section-panel,
+  .ref-drawer,
+  .drawer-backdrop,
+  .chart-tooltip {
+    display: none !important;
+  }
+
+  .app-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-only-sheet {
+    display: block !important;
+  }
+
+  .patrika-frame {
+    border: 2px solid #C2410C;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: #FFFFFF;
+  }
+
+  .patrika-header {
+    text-align: center;
+    border-bottom: 1.5px solid #D97706;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .patrika-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    font-size: 9pt;
+    margin-bottom: 10px;
+  }
+
+  .patrika-charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .patrika-charts-row .kundali-svg {
+    max-width: 245px;
+    margin: 0 auto;
+  }
+
+  .patrika-charts-row .house-poly {
+    fill: #FFFDF8 !important;
+    stroke: #B45309 !important;
+  }
+
+  .patrika-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.4pt;
+    margin-bottom: 10px;
+  }
+
+  .patrika-table th,
+  .patrika-table td {
+    border: 1px solid #D6C7B2;
+    padding: 4px 6px;
+    text-align: left;
+  }
+
+  .patrika-table th {
+    background: #FEF3C7 !important;
+    color: #29150B !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

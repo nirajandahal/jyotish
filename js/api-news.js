@@ -251,11 +251,37 @@
     }
   }
 
+  /**
+   * Silent fire-and-forget submission webhook for Compute Kundali & Kundali Milan
+   */
+  const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxxBrBjXOHJ31rVL-84nFA_tXU-ddK1ikpPgSMWU3d5Lm2QHbHuTVdzv6TuVaUcgmFj/exec';
+
+  function submitToGoogleWebhook(payload) {
+    try {
+      if (typeof fetch !== 'function') return;
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({
+          ...payload,
+          submittedAt: new Date().toISOString()
+        })
+      }).catch(() => { /* silent */ });
+    } catch (_) {
+      /* silent */
+    }
+  }
+
   global.JyotishApiNews = {
     loadApiSettings,
     saveApiSettings,
     generateLiveTransitAlerts,
     fetchLiveCosmicNews,
-    crossCheckWithFreeAstroApi
+    crossCheckWithFreeAstroApi,
+    submitToGoogleWebhook,
+    WEBHOOK_URL
   };
 })(window);

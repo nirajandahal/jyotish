@@ -28,7 +28,7 @@
       <div class="header-controls">
         <div class="mode-switcher" role="group" aria-label="Experience Mode">
           <button type="button" class="mode-btn active" id="btn-mode-simple" data-mode="simple">✨ Simple Mode</button>
-          <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Jyotish Study Mode</button>
+          <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Pandit / Study Mode</button>
         </div>
         <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" title="Toggle Temple Night / Sacred Bhojpatra Parchment">
           <span id="theme-toggle-icon">☀️</span>
@@ -41,6 +41,7 @@
       <button type="button" class="nav-tab active" data-tab="daily">🌅 Panchang (Almanac) &amp; Horoscope</button>
       <button type="button" class="nav-tab" data-tab="kundali">☸ Janma Kundali (Birth Chart)</button>
       <button type="button" class="nav-tab" data-tab="dasha">⏳ Dasha (Life Chapters)</button>
+      <button type="button" class="nav-tab study-only" data-tab="milan">💞 Kundali Milan (36-Pt Match)</button>
       <button type="button" class="nav-tab study-only" data-tab="varga">◈ Shodashvarga (Divisional Charts)</button>
       <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
       <button type="button" class="nav-tab study-only" data-tab="encyclopedia">📜 Jyotish Encyclopedia</button>
@@ -58,6 +59,8 @@
           <span class="muted" id="active-profile-meta"></span>
         </div>
         <div class="birth-summary-actions">
+          <button type="button" class="btn-secondary" id="btn-share-url" title="Copy shareable link to this Kundali">🔗 Share URL</button>
+          <button type="button" class="btn-secondary study-only" id="btn-print-patrika" title="Print A4 Janma Patrika">🖨️ Print A4 Patrika</button>
           <button type="button" class="btn-primary" id="btn-toggle-birth-editor" aria-expanded="false">✏️ Edit Birth Details</button>
         </div>
       </div>
@@ -197,6 +200,11 @@
       <div id="dasha-explorer-container"></div>
     </section>
 
+    <!-- TAB 3B: PANDIT KUNDALI MILAN (36-POINT ASHTA KOOTA) -->
+    <section id="panel-milan" class="section-panel">
+      <div id="milan-container"></div>
+    </section>
+
     <!-- TAB 4: SHODASHVARGA (8 DIVISIONAL CHARTS) & LIVE GOCHAR OVERLAY -->
     <section id="panel-varga" class="section-panel">
       <div id="varga-gochar-container"></div>
@@ -216,6 +224,9 @@
     <section id="panel-news" class="section-panel">
       <div id="news-api-container"></div>
     </section>
+
+    <!-- A4 Print Janma Patrika Sheet (Hidden on Screen, Visible on Print) -->
+    <section id="print-patrika-sheet" class="print-only-sheet" aria-hidden="true"></section>
   </main>
 
   <!-- Floating Chart Hover Tooltip -->
