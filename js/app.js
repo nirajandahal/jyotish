@@ -47,7 +47,7 @@
     inspectedDashaKey: null,
     encyclopediaTab: 'nakshatras',
     birthInput: {
-      name: 'Aarav Sharma',
+      name: 'Nirajan Dahal',
       year: 1990,
       month: 12,
       day: 15,
