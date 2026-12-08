@@ -19,7 +19,7 @@
         <div>
           <h1 class="brand-title">Jyotish Vidya Peeth <span class="font-devanagari" style="font-weight:400; color: var(--marigold-bright);">ज्योतिष विद्या पीठ</span></h1>
           <div class="brand-subtitle">
-            <span>Siddhanta Ephemeris · Parashari Kundali · Daily Panchang</span>
+            <span>Vedic Astrology · Janma Kundali (Birth Chart) · Panchang</span>
             <span class="font-mono study-only" id="header-ayanamsa-pill" style="color: var(--marigold-bright);"></span>
           </div>
         </div>
@@ -38,78 +38,91 @@
     </div>
 
     <nav class="nav-tabs-bar" aria-label="Primary Sections">
-      <button type="button" class="nav-tab active" data-tab="daily">🌅 Daily Horoscope &amp; Panchang</button>
-      <button type="button" class="nav-tab" data-tab="kundali">☸ Janma Kundali &amp; Chart</button>
-      <button type="button" class="nav-tab" data-tab="dasha">⏳ Vimshottari Dasha</button>
-      <button type="button" class="nav-tab" data-tab="varga">◈ Shodashvarga &amp; Gochar</button>
-      <button type="button" class="nav-tab" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
-      <button type="button" class="nav-tab" data-tab="encyclopedia">📜 Jyotish Encyclopedia</button>
+      <button type="button" class="nav-tab active" data-tab="daily">🌅 Panchang (Almanac) &amp; Horoscope</button>
+      <button type="button" class="nav-tab" data-tab="kundali">☸ Janma Kundali (Birth Chart)</button>
+      <button type="button" class="nav-tab" data-tab="dasha">⏳ Dasha (Life Chapters)</button>
+      <button type="button" class="nav-tab study-only" data-tab="varga">◈ Shodashvarga (Divisional Charts)</button>
+      <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
+      <button type="button" class="nav-tab study-only" data-tab="encyclopedia">📜 Jyotish Encyclopedia</button>
       <button type="button" class="nav-tab" data-tab="news">📡 Cosmic News &amp; APIs</button>
     </nav>
   </header>
 
   <main class="app-container">
-    <!-- Birth Details & Astronomical Configuration Bar -->
+    <!-- Collapsible Birth Profile Summary & Editor Bar -->
     <section class="birth-bar" aria-label="Birth Chart Details">
-      <div class="birth-bar-header">
-        <div>
-          <strong class="font-vedic" style="font-size: 1rem;">Janma Details (Birth Profile)</strong>
-          <span class="muted" id="active-profile-meta" style="margin-left: 10px;"></span>
+      <div class="birth-summary-row">
+        <div class="birth-summary-info">
+          <span class="badge badge-saffron">🪷 Janma Profile</span>
+          <strong class="font-vedic" id="profile-summary-name" style="font-size: 1rem;">Nirajan Dahal</strong>
+          <span class="muted" id="active-profile-meta"></span>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" id="btn-use-now">Use Current Moment (Prashna)</button>
-          <button type="button" class="btn-secondary" id="btn-sample-chart">Load Sample Chart</button>
+        <div class="birth-summary-actions">
+          <button type="button" class="btn-primary" id="btn-toggle-birth-editor" aria-expanded="false">✏️ Edit Birth Details</button>
         </div>
       </div>
 
-      <form id="birth-form" class="birth-grid">
-        <div class="field">
-          <label for="inp-name">Native Name</label>
-          <input id="inp-name" type="text" value="Nirajan Dahal" placeholder="Your Name" />
-        </div>
-        <div class="field">
-          <label for="inp-date">Birth Date</label>
-          <input id="inp-date" type="date" value="1990-12-15" required />
-        </div>
-        <div class="field">
-          <label for="inp-time">Birth Time (24h)</label>
-          <input id="inp-time" type="time" step="1" value="14:07:00" required />
-        </div>
-        <div class="field">
-          <label for="inp-city">City Preset</label>
-          <select id="inp-city"></select>
-        </div>
-        <div class="field">
-          <label for="inp-lat">Latitude (°N/+)</label>
-          <input id="inp-lat" type="number" step="0.0001" value="27.7172" required />
-        </div>
-        <div class="field">
-          <label for="inp-lon">Longitude (°E/+)</label>
-          <input id="inp-lon" type="number" step="0.0001" value="85.3240" required />
-        </div>
-        <div class="field">
-          <label for="inp-tz">UTC Offset (e.g. 5.75)</label>
-          <input id="inp-tz" type="text" value="+05:45" required />
-        </div>
-        <div class="field study-only">
-          <label for="inp-ayanamsa">Ayanamsa</label>
-          <select id="inp-ayanamsa">
-            <option value="lahiri">Chitrapaksha (Lahiri)</option>
-            <option value="kp">KP (Krishnamurti)</option>
-            <option value="raman">B.V. Raman</option>
-          </select>
-        </div>
-        <div class="field study-only">
-          <label for="inp-node">Lunar Node</label>
-          <select id="inp-node">
-            <option value="mean">Mean Rahu/Ketu</option>
-            <option value="true">True Rahu/Ketu</option>
-          </select>
-        </div>
-        <div class="field">
-          <button type="submit" class="btn-primary">Compute Kundali</button>
-        </div>
-      </form>
+      <div id="birth-editor-panel" class="birth-editor-panel" hidden>
+        <form id="birth-form" class="birth-grid">
+          <div class="field">
+            <label for="inp-name">Your Name</label>
+            <input id="inp-name" type="text" value="Nirajan Dahal" placeholder="Your Name" />
+          </div>
+          <div class="field">
+            <label for="inp-date">Birth Date</label>
+            <input id="inp-date" type="date" value="1990-12-15" required />
+          </div>
+          <div class="field">
+            <label for="inp-time">Birth Time (24h)</label>
+            <input id="inp-time" type="time" step="1" value="14:07:00" required />
+          </div>
+          <div class="field">
+            <label for="inp-city">Birth City</label>
+            <select id="inp-city"></select>
+          </div>
+          <div class="field">
+            <button type="submit" class="btn-primary" style="width:100%;">✨ Compute Kundali</button>
+          </div>
+        </form>
+
+        <details id="advanced-coords-details" class="advanced-coords">
+          <summary>⚙️ Advanced Coordinates, Ayanamsa &amp; Quick Presets</summary>
+          <div class="birth-grid" style="margin-top: 10px;">
+            <div class="field">
+              <label for="inp-lat">Latitude (°N/+)</label>
+              <input id="inp-lat" type="number" step="0.0001" value="27.7172" form="birth-form" required />
+            </div>
+            <div class="field">
+              <label for="inp-lon">Longitude (°E/+)</label>
+              <input id="inp-lon" type="number" step="0.0001" value="85.3240" form="birth-form" required />
+            </div>
+            <div class="field">
+              <label for="inp-tz">UTC Offset (e.g. +05:45)</label>
+              <input id="inp-tz" type="text" value="+05:45" form="birth-form" required />
+            </div>
+            <div class="field study-only">
+              <label for="inp-ayanamsa">Ayanamsa</label>
+              <select id="inp-ayanamsa" form="birth-form">
+                <option value="lahiri">Chitrapaksha (Lahiri)</option>
+                <option value="kp">KP (Krishnamurti)</option>
+                <option value="raman">B.V. Raman</option>
+              </select>
+            </div>
+            <div class="field study-only">
+              <label for="inp-node">Lunar Node</label>
+              <select id="inp-node" form="birth-form">
+                <option value="mean">Mean Rahu/Ketu</option>
+                <option value="true">True Rahu/Ketu</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <button type="button" class="btn-secondary" id="btn-use-now">Use Current Moment (Prashna)</button>
+            <button type="button" class="btn-secondary" id="btn-sample-chart">Load Sample Chart</button>
+            <button type="button" class="btn-secondary" id="btn-reset-default" title="Restore default profile & clear saved changes">Reset Default</button>
+          </div>
+        </details>
+      </div>
     </section>
 
     <!-- TAB 1: DAILY HOROSCOPE & TODAY'S PANCHANG -->
@@ -152,20 +165,20 @@
 
             <div class="pill-row study-only" id="chart-varga-quickbar" style="margin-bottom: 10px;"></div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;" class="study-only">
-              <button type="button" class="pill-btn" id="btn-toggle-gochar">🛰️ Overlay Live Gochar (Transits)</button>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
+              <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Overlay Live Gochar (Transits)</button>
               <button type="button" class="pill-btn" id="btn-clear-lock">Clear House Lock</button>
             </div>
 
             <div id="kundali-svg-container"></div>
 
-            <div class="muted study-only" style="margin-top:10px; font-size:0.78rem;">
-              Hover any house for instant Bhava preview · Click a house to lock &amp; draw <span style="color:var(--marigold-bright); font-weight:700;">Gold Benefic</span> / <span style="color:var(--malefic); font-weight:700;">Crimson Malefic</span> Drishti vectors · Click any planet or sign name to open its Lore Drawer.
+            <div class="muted" style="margin-top:10px; font-size:0.78rem;">
+              Tap/click any house to inspect its <strong>Yuti (Pairings)</strong> &amp; <span style="color:var(--marigold-bright); font-weight:700;">Gold</span> / <span style="color:var(--malefic); font-weight:700;">Crimson</span> <strong>Drishti (Aspects)</strong> · Click any planet or sign to open its guide.
             </div>
           </div>
 
-          <!-- House Click-Lock Inspector Card (Study Mode) -->
-          <div id="house-lock-inspector" class="card study-only" style="margin-top: 16px;"></div>
+          <!-- House Click-Lock Inspector Card (Visible in BOTH Simple & Study Modes) -->
+          <div id="house-lock-inspector" class="card" style="margin-top: 16px;"></div>
         </div>
 
         <!-- Right Column: Simple Summary OR Full Study Mode Deduction + Yuti Engine -->

@@ -35,6 +35,46 @@
     return `${sign}${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
   }
 
+  const PROFILE_STORAGE_KEY = 'jyotish_user_profile_v1';
+
+  const DEFAULT_BIRTH_INPUT = {
+    name: 'Nirajan Dahal',
+    year: 1990,
+    month: 12,
+    day: 15,
+    hour: 14,
+    minute: 7,
+    second: 0,
+    lat: 27.7172,
+    lon: 85.3240,
+    tz: 5.75,
+    ayanamsaMode: 'lahiri',
+    trueNode: false,
+    cityId: 'kathmandu'
+  };
+
+  function saveProfileToStorage() {
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({
+        birthInput: state.birthInput,
+        mode: state.mode,
+        theme: state.theme
+      }));
+    } catch (_) { /* ignore storage restrictions */ }
+  }
+
+  function loadProfileFromStorage() {
+    try {
+      const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.birthInput && typeof parsed.birthInput === 'object') {
+        return parsed;
+      }
+    } catch (_) { /* ignore */ }
+    return null;
+  }
+
   const state = {
     mode: 'simple',
     theme: 'night',
@@ -46,20 +86,7 @@
     dashaPath: [],
     inspectedDashaKey: null,
     encyclopediaTab: 'nakshatras',
-    birthInput: {
-      name: 'Nirajan Dahal',
-      year: 1990,
-      month: 12,
-      day: 15,
-      hour: 14,
-      minute: 7,
-      second: 0,
-      lat: 27.7172,
-      lon: 85.3240,
-      tz: 5.75,
-      ayanamsaMode: 'lahiri',
-      trueNode: false
-    },
+    birthInput: { ...DEFAULT_BIRTH_INPUT },
     kundali: null,
     panchang: null,
     gocharData: null,
@@ -95,19 +122,22 @@
     const timeVal = document.getElementById('inp-time').value || '14:07:00';
     const [y, m, d] = dateVal.split('-').map(Number);
     const tParts = timeVal.split(':').map(Number);
+    const latNum = parseFloat(document.getElementById('inp-lat').value);
+    const lonNum = parseFloat(document.getElementById('inp-lon').value);
     state.birthInput = {
       name: document.getElementById('inp-name').value.trim() || 'Native',
       year: y || 1990,
       month: m || 12,
       day: d || 15,
-      hour: tParts[0] || 0,
-      minute: tParts[1] || 0,
-      second: tParts[2] || 0,
-      lat: Number(document.getElementById('inp-lat').value) || 27.7172,
-      lon: Number(document.getElementById('inp-lon').value) || 85.3240,
+      hour: Number.isFinite(tParts[0]) ? tParts[0] : 0,
+      minute: Number.isFinite(tParts[1]) ? tParts[1] : 0,
+      second: Number.isFinite(tParts[2]) ? tParts[2] : 0,
+      lat: Number.isFinite(latNum) ? latNum : 27.7172,
+      lon: Number.isFinite(lonNum) ? lonNum : 85.3240,
       tz: parseTzOffset(document.getElementById('inp-tz').value),
       ayanamsaMode: document.getElementById('inp-ayanamsa').value || 'lahiri',
-      trueNode: document.getElementById('inp-node').value === 'true'
+      trueNode: document.getElementById('inp-node').value === 'true',
+      cityId: document.getElementById('inp-city').value || 'custom'
     };
   }
 
@@ -122,6 +152,12 @@
     document.getElementById('inp-tz').value = formatTzOffset(b.tz);
     document.getElementById('inp-ayanamsa').value = b.ayanamsaMode;
     document.getElementById('inp-node').value = b.trueNode ? 'true' : 'mean';
+    const citySel = document.getElementById('inp-city');
+    if (b.cityId && Array.from(citySel.options).some((o) => o.value === b.cityId)) {
+      citySel.value = b.cityId;
+    } else {
+      citySel.value = 'custom';
+    }
   }
 
   function recomputeAll(syncDailyToMoon) {
@@ -140,11 +176,17 @@
       state.selectedDailyRashi = state.kundali.planets.Moon.rashiIndex;
     }
 
-    // Update header telemetry
+    // Update header telemetry & compact profile summary bar
     document.getElementById('header-ayanamsa-pill').textContent =
       `Ayanamsa (${state.birthInput.ayanamsaMode.toUpperCase()}): ${state.kundali.positions.ayanamsaDMS}`;
+    const b = state.birthInput;
+    const pad = (n) => String(n).padStart(2, '0');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const cityObj = Eph.CITY_PRESETS.find((c) => c.id === b.cityId);
+    const cityLabel = cityObj ? cityObj.name.split(',')[0] : `${b.lat.toFixed(2)}, ${b.lon.toFixed(2)}`;
+    document.getElementById('profile-summary-name').textContent = b.name;
     document.getElementById('active-profile-meta').textContent =
-      `${state.birthInput.name} · ${state.kundali.lagna.rashi.id} Lagna · ${state.kundali.planets.Moon.rashi.id} Moon (${state.kundali.planets.Moon.nakshatra.id})`;
+      `${b.day} ${months[b.month - 1]} ${b.year} · ${pad(b.hour)}:${pad(b.minute)} · ${cityLabel} · ${state.kundali.lagna.rashi.id} Lagna (Rising) · ${state.kundali.planets.Moon.rashi.id} Rashi (${state.kundali.planets.Moon.nakshatra.id})`;
 
     renderAllPanels();
   }
@@ -164,6 +206,23 @@
     document.body.setAttribute('data-mode', newMode);
     document.getElementById('btn-mode-simple').classList.toggle('active', newMode === 'simple');
     document.getElementById('btn-mode-study').classList.toggle('active', newMode === 'study');
+    const advDetails = document.getElementById('advanced-coords-details');
+    if (advDetails && newMode === 'study') {
+      advDetails.open = true;
+    }
+    if (newMode === 'simple' && ['varga', 'yogas', 'encyclopedia'].includes(state.activeTab)) {
+      setActiveTab('kundali');
+    }
+    saveProfileToStorage();
+  }
+
+  function setBirthEditorOpen(isOpen) {
+    const panel = document.getElementById('birth-editor-panel');
+    const btn = document.getElementById('btn-toggle-birth-editor');
+    if (!panel || !btn) return;
+    panel.hidden = !isOpen;
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    btn.textContent = isOpen ? '▲ Hide Birth Form' : '✏️ Edit Birth Details';
   }
 
   function setTheme(newTheme) {
@@ -179,6 +238,7 @@
       icon.textContent = '☀️';
       label.textContent = 'Bhojpatra Light';
     }
+    saveProfileToStorage();
   }
 
   function setActiveTab(tabId) {
@@ -231,6 +291,12 @@
       btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab')));
     });
 
+    // Collapsible Birth Details Toggle
+    document.getElementById('btn-toggle-birth-editor').addEventListener('click', () => {
+      const panel = document.getElementById('birth-editor-panel');
+      setBirthEditorOpen(panel.hidden);
+    });
+
     // City Preset Selector
     document.getElementById('inp-city').addEventListener('change', (e) => {
       const city = Eph.CITY_PRESETS.find((c) => c.id === e.target.value);
@@ -238,18 +304,43 @@
         document.getElementById('inp-lat').value = city.lat;
         document.getElementById('inp-lon').value = city.lon;
         document.getElementById('inp-tz').value = city.tzLabel;
+      } else if (e.target.value === 'custom') {
+        document.getElementById('advanced-coords-details').open = true;
+      }
+      readFormIntoState();
+      saveProfileToStorage();
+    });
+
+    // Auto-save any birth detail edits immediately (catches both main form and advanced details inputs)
+    const birthBar = document.querySelector('.birth-bar');
+    const birthForm = document.getElementById('birth-form');
+    birthBar.addEventListener('input', (e) => {
+      if (e.target && (e.target.id === 'inp-lat' || e.target.id === 'inp-lon' || e.target.id === 'inp-tz')) {
+        document.getElementById('inp-city').value = 'custom';
+      }
+      if (e.target && e.target.closest('input, select')) {
+        readFormIntoState();
+        saveProfileToStorage();
+      }
+    });
+    birthBar.addEventListener('change', (e) => {
+      if (e.target && e.target.closest('input, select')) {
+        readFormIntoState();
+        saveProfileToStorage();
       }
     });
 
     // Birth Form Submit
-    document.getElementById('birth-form').addEventListener('submit', (e) => {
+    birthForm.addEventListener('submit', (e) => {
       e.preventDefault();
       readFormIntoState();
+      saveProfileToStorage();
       state.dashaPath = [];
       state.inspectedDashaKey = null;
       state.lockedHouse = null;
       recomputeAll(true);
       refreshCosmicNews();
+      setBirthEditorOpen(false);
     });
 
     // Use Current Moment (Prashna)
@@ -266,6 +357,7 @@
       state.birthInput.minute = localD.getMinutes();
       state.birthInput.second = localD.getSeconds();
       writeStateIntoForm();
+      saveProfileToStorage();
       state.dashaPath = [];
       state.inspectedDashaKey = null;
       recomputeAll(true);
@@ -285,12 +377,24 @@
         lon: 77.2090,
         tz: 5.5,
         ayanamsaMode: document.getElementById('inp-ayanamsa').value || 'lahiri',
-        trueNode: false
+        trueNode: false,
+        cityId: 'new_delhi'
       };
-      document.getElementById('inp-city').value = 'new_delhi';
+      writeStateIntoForm();
+      saveProfileToStorage();
+      state.dashaPath = [];
+      state.inspectedDashaKey = null;
+      recomputeAll(true);
+    });
+
+    // Reset to Default Profile
+    document.getElementById('btn-reset-default').addEventListener('click', () => {
+      state.birthInput = { ...DEFAULT_BIRTH_INPUT };
+      try { localStorage.removeItem(PROFILE_STORAGE_KEY); } catch (_) { /* ignore */ }
       writeStateIntoForm();
       state.dashaPath = [];
       state.inspectedDashaKey = null;
+      state.lockedHouse = null;
       recomputeAll(true);
     });
 
@@ -440,6 +544,12 @@
 
   function init() {
     populateCities();
+    const saved = loadProfileFromStorage();
+    if (saved) {
+      state.birthInput = { ...DEFAULT_BIRTH_INPUT, ...saved.birthInput };
+      if (saved.mode === 'simple' || saved.mode === 'study') setMode(saved.mode);
+      if (saved.theme === 'night' || saved.theme === 'parchment') setTheme(saved.theme);
+    }
     writeStateIntoForm();
     bindEvents();
     recomputeAll(true);

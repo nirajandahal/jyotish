@@ -173,14 +173,62 @@ body[data-mode="study"] .simple-only {
   color: var(--saffron);
 }
 
-/* Birth Details Bar */
+/* Collapsible Birth Details Bar */
 .birth-bar {
-  margin-top: 18px;
+  margin-top: 16px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  padding: 16px 18px;
+  padding: 14px 18px;
   box-shadow: var(--shadow-card);
+}
+
+.birth-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.birth-summary-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.birth-summary-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.birth-editor-panel {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.advanced-coords {
+  margin-top: 12px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.advanced-coords > summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  list-style: none;
+}
+
+.advanced-coords > summary:hover {
+  color: var(--saffron);
 }
 
 .birth-bar-header {
@@ -203,6 +251,7 @@ body[data-mode="study"] .simple-only {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .field label {
@@ -215,6 +264,8 @@ body[data-mode="study"] .simple-only {
 
 .field input,
 .field select {
+  width: 100%;
+  min-width: 0;
   background: var(--bg-surface-inset);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
@@ -456,6 +507,10 @@ body[data-mode="study"] .simple-only {
   grid-template-columns: minmax(320px, 470px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+}
+
+.kundali-split > * {
+  min-width: 0;
 }
 
 @media (max-width: 1024px) {
@@ -731,13 +786,18 @@ body[data-mode="study"] .simple-only {
 
 /* Planetary Table */
 .data-table-wrap {
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table {
   width: 100%;
+  min-width: 660px;
   border-collapse: collapse;
   font-size: 0.84rem;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .data-table th {
@@ -748,12 +808,14 @@ body[data-mode="study"] .simple-only {
   font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .data-table td {
   padding: 9px 8px;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
+  white-space: nowrap;
 }
 
 .data-table tr:hover td {
@@ -892,7 +954,216 @@ body[data-mode="study"] .simple-only {
   font-size: 0.88rem;
 }
 
+/* Modern Energy Meter & Drishti Reading Items */
+.energy-meter-wrap {
+  margin: 10px 0 14px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.energy-meter-track {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(168, 162, 158, 0.18);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.energy-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--saffron), var(--marigold-bright));
+  transition: width 0.35s ease;
+}
+
+.drishti-item {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--marigold-bright);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-top: 8px;
+  font-size: 0.83rem;
+}
+
+.drishti-item.malefic {
+  border-left-color: var(--malefic);
+}
+
+.triad-hero-card {
+  background: linear-gradient(150deg, var(--bg-surface-elevated), var(--bg-surface));
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 16px;
+}
+
 .muted {
   color: var(--text-secondary);
   font-size: 0.86rem;
+}
+
+/* ==========================================================================
+   Mobile & Touch Responsiveness (<= 768px & <= 480px)
+   ========================================================================== */
+@media (hover: none) {
+  .chart-tooltip {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    padding: 0 12px 48px;
+  }
+
+  /* Un-stick tall header on phones so it doesn't consume half the viewport */
+  .top-header {
+    position: static;
+  }
+
+  .top-header-inner {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .brand-emblem {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .brand-title {
+    font-size: 1rem;
+  }
+
+  .brand-subtitle {
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+
+  .header-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mode-switcher {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .mode-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .theme-toggle-btn {
+    padding: 7px 11px;
+    font-size: 0.78rem;
+  }
+
+  /* Single-row touch-scrollable tab strip on mobile */
+  .nav-tabs-bar {
+    padding: 4px 12px 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+
+  .nav-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-tab {
+    padding: 7px 12px;
+    font-size: 0.81rem;
+    flex-shrink: 0;
+  }
+
+  /* Prevent iOS Safari input auto-zoom & keep cards compact */
+  .field input,
+  .field select {
+    font-size: 16px;
+    padding: 9px 10px;
+  }
+
+  .birth-bar,
+  .card,
+  .card-elevated,
+  .yuti-card,
+  .deduction-card {
+    padding: 14px;
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .chart-wrapper {
+    padding: 10px;
+    max-width: 100%;
+  }
+
+  .step-box,
+  .yuti-col {
+    overflow-wrap: anywhere;
+  }
+
+  .ref-drawer {
+    width: 100vw;
+  }
+
+  .ref-drawer-head,
+  .ref-drawer-body {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .birth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Full-width Submit & Name on small phones */
+  .birth-grid > .field:first-child,
+  .birth-grid > .field:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .birth-bar-header .btn-secondary {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.78rem;
+    padding: 7px 10px;
+  }
+
+  .rashi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .rashi-card {
+    padding: 8px 4px;
+  }
+
+  .card-title {
+    font-size: 0.98rem;
+  }
+
+  .dasha-breadcrumbs {
+    gap: 5px;
+  }
+
+  .crumb-btn {
+    font-size: 0.74rem;
+    padding: 4px 8px;
+  }
 }

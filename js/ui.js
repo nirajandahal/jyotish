@@ -47,24 +47,24 @@
     const banner = document.getElementById('daily-panchang-banner');
     banner.innerHTML = `
       <div class="card-title">
-        <span>🌅 Today's Sacred Panchang — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
+        <span>🌅 Today's Panchang (Daily Almanac) — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
         <span class="badge badge-saffron">${esc(panchang.vara.name)}</span>
       </div>
       <div class="grid-4" style="margin-top:10px;">
         <div class="step-box">
-          <div class="step-box-label">Tithi &amp; Paksha</div>
+          <div class="step-box-label">Tithi (Lunar Day) &amp; Paksha</div>
           <strong>${esc(panchang.tithi.paksha)} ${esc(panchang.tithi.name)}</strong>
           <div class="muted" style="font-size:0.78rem;">Tithi #${panchang.tithi.number} · Sunrise ${esc(panchang.sunriseStr)}</div>
         </div>
         <div class="step-box">
-          <div class="step-box-label">Transit Moon &amp; Nakshatra</div>
+          <div class="step-box-label">Chandra Rashi &amp; Nakshatra (Star)</div>
           <strong>${entityLink('rashi', moonRashi.index, moonRashi.id)} · ${entityLink('nakshatra', moonNak.index, moonNak.id)} (P${panchang.pada})</strong>
-          <div class="muted font-mono" style="font-size:0.76rem;">Sun in ${entityLink('rashi', sunRashi.index, sunRashi.id)}</div>
+          <div class="muted font-mono" style="font-size:0.76rem;">Surya (Sun) in ${entityLink('rashi', sunRashi.index, sunRashi.id)}</div>
         </div>
         <div class="step-box">
-          <div class="step-box-label">Auspicious Abhijit Muhurat</div>
+          <div class="step-box-label">Abhijit Muhurat (Auspicious Window)</div>
           <strong style="color: var(--benefic);">${esc(panchang.abhijitWindow)}</strong>
-          <div class="muted" style="font-size:0.78rem;">Brahma: ${esc(panchang.brahmaWindow)}</div>
+          <div class="muted" style="font-size:0.78rem;">Brahma Muhurat: ${esc(panchang.brahmaWindow)}</div>
         </div>
         <div class="step-box">
           <div class="step-box-label">Rahu Kaal (Caution Window)</div>
@@ -90,10 +90,20 @@
     out.innerHTML = `
       <div class="card">
         <div class="card-title">
-          <span>${h.rashi.symbol} ${entityLink('rashi', h.rashi.index, `${h.rashi.id} (${h.rashi.english})`)} <span class="font-devanagari" style="color:var(--marigold-bright); font-weight:400;">${h.rashi.devanagari}</span> — Daily Outlook</span>
+          <span>${h.rashi.symbol} ${entityLink('rashi', h.rashi.index, `${h.rashi.id} (${h.rashi.english})`)} <span class="font-devanagari" style="color:var(--marigold-bright); font-weight:400;">${h.rashi.devanagari}</span> — Daily Horoscope</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <span class="badge ${h.chandraFavorable ? 'badge-benefic' : 'badge-caution'}">${esc(h.moodLabel)} · ${h.energyScore}%</span>
-            <span class="badge badge-gold">Lord: ${entityLink('planet', h.rashi.ruler, h.rashi.ruler)}</span>
+            <span class="badge badge-gold">Graha Lord (Ruler): ${entityLink('planet', h.rashi.ruler, h.rashi.ruler)}</span>
+          </div>
+        </div>
+
+        <div class="energy-meter-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
+            <span><strong>Chandra Bala (Daily Moon Alignment)</strong></span>
+            <span class="font-mono" style="color:var(--marigold-bright);">${h.energyScore}% · ${esc(h.moodLabel)}</span>
+          </div>
+          <div class="energy-meter-track">
+            <div class="energy-meter-fill" style="width:${h.energyScore}%;"></div>
           </div>
         </div>
 
@@ -185,27 +195,67 @@
       onPlanetClick: (pid) => openReferenceDrawer('planet', pid, kundali)
     });
 
-    // House Click-Lock Inspector
+    // House Click-Lock Inspector (Visible in Both Simple & Study Modes with Yuti + Drishti Readings)
     const lockEl = document.getElementById('house-lock-inspector');
     if (lockedHouse) {
       const hObj = kundali.houses[lockedHouse - 1];
-      const aspectedByText = hObj.incomingAspects.length
-        ? hObj.incomingAspects.map((a) => `${entityLink('planet', a.fromPlanet, a.fromPlanet)} (${a.type} from H${a.fromHouse})`).join(', ')
-        : 'None';
+      const yutiBlock = hObj.conjunction ? `
+        <div class="cancellation-box partial" style="margin-top:10px;">
+          <div class="step-box-label">✦ Yuti (Planet Pairing) in House ${hObj.house}: ${esc(hObj.conjunction.primary.pairData.name)} (Orb ${hObj.conjunction.primary.orb.toFixed(1)}°)</div>
+          <p style="margin:4px 0;"><strong>Gift / Strength:</strong> ${esc(hObj.conjunction.primary.pairData.mastery)}</p>
+          <p style="margin:4px 0; color:var(--text-secondary);"><strong>Watch Out For:</strong> ${esc(hObj.conjunction.primary.pairData.shadow)}</p>
+          <p class="study-only" style="margin:4px 0 0; font-size:0.8rem;"><strong>Planetary Chemistry:</strong> ${esc(hObj.conjunction.primary.pairData.chemistry)}</p>
+        </div>
+      ` : '';
+
+      const incomingHtml = hObj.incomingAspects.length
+        ? hObj.incomingAspects.map((a) => `
+            <div class="drishti-item ${a.type === 'malefic' ? 'malefic' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong>${entityLink('planet', a.fromPlanet, a.fromPlanet)} from H${a.fromHouse} → House ${hObj.house}</strong>
+                <span class="badge ${a.type === 'benefic' ? 'badge-gold' : 'badge-malefic'}">${esc(a.offsetLabel)}</span>
+              </div>
+              <div style="margin-top:4px;">${esc(a.plainReading)}</div>
+              <div class="study-only muted" style="margin-top:4px; font-size:0.78rem;">${esc(a.studyReading)}</div>
+            </div>
+          `).join('')
+        : `<div class="muted" style="margin-top:4px;">No external planets cast a direct Drishti (Aspect) onto this house—its energy flows primarily through its resident(s) and House Lord ${entityLink('planet', hObj.lordId, hObj.lordId)}.</div>`;
+
+      const outgoingHtml = hObj.outgoingAspects.length
+        ? `
+          <div style="margin-top:12px;">
+            <div class="step-box-label">🏹 Outgoing Drishti (Gaze Cast From House ${hObj.house})</div>
+            ${hObj.outgoingAspects.map((a) => `
+              <div class="drishti-item ${a.type === 'malefic' ? 'malefic' : ''}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong>${entityLink('planet', a.fromPlanet, a.fromPlanet)} → ${entityLink('house', a.toHouse, `House ${a.toHouse} (${kundali.houses[a.toHouse - 1].bhava.name.split(' ')[0]})`)}</strong>
+                  <span class="badge ${a.type === 'benefic' ? 'badge-gold' : 'badge-malefic'}">${esc(a.offsetLabel)}</span>
+                </div>
+                <div style="margin-top:4px;">${esc(a.plainReading)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
       lockEl.innerHTML = `
         <div class="card-title">
-          <span>🔒 Locked: House ${hObj.house} — ${entityLink('house', hObj.house, hObj.bhava.name)}</span>
+          <span>🔒 House ${hObj.house} — ${entityLink('house', hObj.house, hObj.bhava.name)}</span>
           <span class="badge badge-saffron">${entityLink('rashi', hObj.rashi.index, hObj.rashi.id)} · Lord ${entityLink('planet', hObj.lordId, hObj.lordId)}</span>
         </div>
-        <p class="muted" style="margin:4px 0 8px;">Significations: ${esc(hObj.bhava.significations)}</p>
+        <p style="margin:4px 0 8px;"><strong>Governs:</strong> ${esc(hObj.plainDomain.charAt(0).toUpperCase() + hObj.plainDomain.slice(1))}.</p>
         <div class="step-box">
-          <div><strong>Bhavat Bhavam:</strong> House ${hObj.house} lord ${entityLink('planet', hObj.lordId, hObj.lordId)} sits in House ${hObj.lordPlacedHouse} (${hObj.bhavatBhavamDist}th from House ${hObj.house}).</div>
-          <div style="margin-top:4px;"><strong>Residents:</strong> ${hObj.residents.length ? hObj.residents.map((r) => entityLink('planet', r.id, `${r.id} (${r.dms})`)).join(', ') : 'Empty (governed by lord & aspects)'}</div>
-          <div style="margin-top:4px;"><strong>Incoming Drishti:</strong> ${aspectedByText}</div>
+          <div><strong>Graha Residents:</strong> ${hObj.residents.length ? hObj.residents.map((r) => entityLink('planet', r.id, `${r.id} (${r.dms})`)).join(', ') : 'Empty house (shaped by lord & incoming Drishti)'}</div>
+          <div class="study-only" style="margin-top:4px;"><strong>Bhavat Bhavam:</strong> Lord ${entityLink('planet', hObj.lordId, hObj.lordId)} sits in House ${hObj.lordPlacedHouse} (${hObj.bhavatBhavamDist}th from House ${hObj.house}).</div>
         </div>
+        ${yutiBlock}
+        <div style="margin-top:12px;">
+          <div class="step-box-label">👁️ Incoming Drishti (Planetary Aspects on House ${hObj.house})</div>
+          ${incomingHtml}
+        </div>
+        ${outgoingHtml}
       `;
     } else {
-      lockEl.innerHTML = `<div class="muted">Click any house in the diamond chart above to lock it, inspect its Bhava lordship, and draw color-coded Drishti vectors.</div>`;
+      lockEl.innerHTML = `<div class="muted">👆 <strong>Tap or click any house</strong> in the diamond chart above to read its everyday meaning, any <strong>Yuti (Planet Pairing)</strong> inside it, and every <strong>Drishti (Planetary Gaze)</strong> arrow pointing to or from it.</div>`;
     }
 
     // ---- SIMPLE MODE VIEW ----
@@ -225,25 +275,61 @@
       kundali.deductions.Jupiter.matrixEntry.simpleSummary
     ];
 
+    // Collect top Yuti (Conjunctions) & prominent Drishti (Special / Kendra Aspects) for Simple Mode
+    const simpleYutiHtml = kundali.conjunctions.length
+      ? kundali.conjunctions.map((y) => `
+          <div class="drishti-item" style="border-left-color: var(--saffron);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong>House ${y.house} (${esc(kundali.houses[y.house - 1].plainDomain.split(',')[0])}): ${y.residents.map((r) => entityLink('planet', r.id, r.id)).join(' + ')}</strong>
+              <span class="badge badge-saffron">${esc(y.primary.pairData.name.split('(')[0].trim())}</span>
+            </div>
+            <div style="margin-top:4px;"><strong>Strength:</strong> ${esc(y.primary.pairData.mastery)}</div>
+            <div class="muted" style="margin-top:3px; font-size:0.8rem;"><strong>Balance point:</strong> ${esc(y.primary.pairData.shadow)}</div>
+          </div>
+        `).join('')
+      : `<div class="muted">Your planets are spaced cleanly across separate houses without crowded conjunctions—giving each life area independent focus.</div>`;
+
+    const allDrishtis = [];
+    kundali.houses.forEach((hObj) => {
+      hObj.incomingAspects.forEach((a) => allDrishtis.push(a));
+    });
+    // Prioritize special Drishtis (Jupiter 5/9, Saturn 3/10, Mars 4/8) and aspects hitting Lagna/7th/10th
+    const keyDrishtis = allDrishtis
+      .sort((a, b) => {
+        const score = (x) => (x.isSpecial ? 3 : 0) + ([1, 7, 10, 4, 5, 9].includes(x.toHouse) ? 2 : 0) + (x.fromPlanet === 'Jupiter' ? 2 : 0);
+        return score(b) - score(a);
+      })
+      .slice(0, 4);
+
+    const simpleDrishtiHtml = keyDrishtis.map((a) => `
+      <div class="drishti-item ${a.type === 'malefic' ? 'malefic' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong>${entityLink('planet', a.fromPlanet, a.fromPlanet)} (H${a.fromHouse}) → House ${a.toHouse}</strong>
+          <span class="badge ${a.type === 'benefic' ? 'badge-gold' : 'badge-malefic'}">${esc(a.offsetLabel.split('(')[0].trim())}</span>
+        </div>
+        <div style="margin-top:4px;">${esc(a.plainReading)}</div>
+      </div>
+    `).join('');
+
     document.getElementById('kundali-simple-view').innerHTML = `
-      <div class="card" style="margin-bottom:16px;">
+      <div class="triad-hero-card">
         <div class="card-title">
-          <span>✨ Your Core Vedic Triad</span>
-          <span class="badge badge-gold">Janma Kundali Summary</span>
+          <span>✨ Your Core Vedic Triad (3 Pillars)</span>
+          <span class="badge badge-gold">Janma Kundali (Birth Chart)</span>
         </div>
         <div class="grid-3" style="margin-top:10px;">
           <div class="step-box">
-            <div class="step-box-label">Ascendant (Lagna)</div>
+            <div class="step-box-label">Lagna (Rising Sign)</div>
             <strong>${kundali.lagna.rashi.symbol} ${entityLink('rashi', kundali.lagna.rashi.index, `${kundali.lagna.rashi.id} (${kundali.lagna.rashi.english})`)}</strong>
             <div class="muted" style="font-size:0.8rem; margin-top:4px;">${esc(kundali.lagna.rashi.traits)}</div>
           </div>
           <div class="step-box">
-            <div class="step-box-label">Moon Sign (Rashi)</div>
+            <div class="step-box-label">Rashi (Moon Sign)</div>
             <strong>${moonP.rashi.symbol} ${entityLink('rashi', moonP.rashi.index, `${moonP.rashi.id} (${moonP.rashi.english})`)}</strong>
-            <div class="muted" style="font-size:0.8rem; margin-top:4px;">Mind &amp; emotional rhythm in House ${moonP.d1House}.</div>
+            <div class="muted" style="font-size:0.8rem; margin-top:4px;">Emotional nature &amp; mind in House ${moonP.d1House}.</div>
           </div>
           <div class="step-box">
-            <div class="step-box-label">Birth Nakshatra (Soul Star)</div>
+            <div class="step-box-label">Nakshatra (Birth Star)</div>
             <strong>✦ ${entityLink('nakshatra', moonP.nakshatraIndex, `${moonP.nakshatra.id} (Pada ${moonP.pada})`)}</strong>
             <div class="muted" style="font-size:0.8rem; margin-top:4px;">${esc(moonP.nakshatra.phal.split('.')[0])}.</div>
           </div>
@@ -253,37 +339,50 @@
 
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
-          <span>⏳ What's Happening Now (Current Life Chapter)</span>
+          <span>🔗 Yuti (Planet Pairings) &amp; Drishti (Planetary Aspects)</span>
+          <span class="badge badge-saffron">${kundali.conjunctions.length} Yuti · Key Aspects</span>
+        </div>
+        <p class="muted" style="margin:4px 0 8px;"><strong>Yuti</strong> shows planets teaming up in the same house; <strong>Drishti</strong> shows how a planet's gaze influences another area of life.</p>
+        <div class="step-box-label" style="margin-top:6px;">Active Yuti (Conjunction Readings)</div>
+        ${simpleYutiHtml}
+        <div class="step-box-label" style="margin-top:14px;">Key Drishti (Planetary Aspect Readings)</div>
+        ${simpleDrishtiHtml}
+        ${studyCtaButton('Switch to Study Mode: Inspect All 9 Grahas & Orbs →')}
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">
+          <span>⏳ Dasha (Current Life Chapter)</span>
           <span class="active-pulse">${esc(md.planet)} – ${esc(ad.planet)}</span>
         </div>
-        <p style="margin:6px 0;">You are currently moving through your <strong>${entityLink('planet', md.planet, `${md.planet} Mahadasha`)}</strong> (${esc(md.startLabel)} – ${esc(md.endLabel)}) and <strong>${entityLink('planet', ad.planet, `${ad.planet} Antardasha`)}</strong> (${esc(ad.startLabel)} – ${esc(ad.endLabel)}).</p>
+        <p style="margin:6px 0;">You are currently in your <strong>${entityLink('planet', md.planet, `${md.planet} Mahadasha`)}</strong> (Major Chapter: ${esc(md.startLabel)} – ${esc(md.endLabel)}) and <strong>${entityLink('planet', ad.planet, `${ad.planet} Antardasha`)}</strong> (Sub-Chapter: ${esc(ad.startLabel)} – ${esc(ad.endLabel)}).</p>
         <div class="grid-2" style="margin-top:10px;">
           <div class="step-box">
-            <div class="step-box-label">Major Chapter Focus (${esc(md.planet)})</div>
+            <div class="step-box-label">Mahadasha Theme (${esc(md.planet)})</div>
             <div>${esc(kundali.deductions[md.planet].matrixEntry.simpleSummary)}</div>
           </div>
           <div class="step-box">
-            <div class="step-box-label">Current Sub-Chapter (${esc(ad.planet)})</div>
+            <div class="step-box-label">Antardasha Focus (${esc(ad.planet)})</div>
             <div>${esc(kundali.deductions[ad.planet].matrixEntry.simpleSummary)}</div>
           </div>
         </div>
-        ${studyCtaButton('Switch to Study Mode: Inspect Full 5-Level Dasha →')}
+        ${studyCtaButton('Switch to Study Mode: Explore 5-Level Dasha →')}
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>🪷 Key Life Highlights &amp; Practical Upayas</span>
-          <span class="badge badge-saffron">Sun in ${esc(sunP.rashi.id)}</span>
+          <span>🪷 Key Life Highlights &amp; Upaya (Practical Remedies)</span>
+          <span class="badge badge-saffron">Surya (Sun) in ${esc(sunP.rashi.id)}</span>
         </div>
         <ul style="margin:8px 0; padding-left:18px;">
           ${topHighlights.map((t) => `<li style="margin-bottom:6px;">${esc(t)}</li>`).join('')}
         </ul>
         <div class="step-box" style="margin-top:10px;">
-          <div class="step-box-label">Practical Alignment Remedies (Upaya)</div>
+          <div class="step-box-label">Upaya (Grounded Daily Practices)</div>
           <div><strong>For ${esc(md.planet)} Chapter:</strong> ${esc(kundali.planets[md.planet].info.upaya)}</div>
           <div style="margin-top:6px;"><strong>For Mind &amp; Emotional Peace (${esc(moonP.rashi.id)}):</strong> ${esc(moonP.info.upaya)}</div>
         </div>
-        ${studyCtaButton('Switch to Study Mode: See 4-Step Parashari Proof →')}
+        ${studyCtaButton('Explore Deep Jyotish (Shodashvarga, Yogas & Encyclopedia) →')}
       </div>
     `;
 

@@ -156,6 +156,103 @@
     return spec.map((offset) => ((occupiedHouse - 1 + offset - 1) % 12) + 1);
   }
 
+  const HOUSE_PLAIN_DOMAINS = {
+    1: 'personality, vitality, and life direction',
+    2: 'savings, family warmth, and speech',
+    3: 'courage, communication, siblings, and daily effort',
+    4: 'home peace, mother, property, and emotional comfort',
+    5: 'creativity, intellect, romance, and children',
+    6: 'daily routines, health resilience, debts, and overcoming rivals',
+    7: 'marriage, close partnerships, and public agreements',
+    8: 'deep transformation, research, longevity, and shared finances',
+    9: 'good fortune, higher learning, mentors, and long journeys',
+    10: 'career, reputation, authority, and public achievements',
+    11: 'income growth, friendships, networks, and fulfilled goals',
+    12: 'rest, intuition, foreign horizons, and quiet spiritual reflection'
+  };
+
+  const DRISHTI_PLANET_TONE = {
+    Jupiter: {
+      verb: 'protects, expands, and blesses',
+      caution: 'encourages optimism and ethical clarity',
+      style: 'Wise & Protective Gaze (Amrita Drishti)'
+    },
+    Venus: {
+      verb: 'softens, beautifies, and harmonizes',
+      caution: 'brings grace, diplomacy, and comfort',
+      style: 'Harmonizing Gaze (Shubha Drishti)'
+    },
+    Moon: {
+      verb: 'nurtures, sensitizes, and connects',
+      caution: 'heightens emotional responsiveness and care',
+      style: 'Nurturing Gaze'
+    },
+    Mercury: {
+      verb: 'sharpens, clarifies, and stimulates dialogue around',
+      caution: 'adds analytical curiosity and adaptability',
+      style: 'Analytical Gaze'
+    },
+    Sun: {
+      verb: 'illuminates, highlights, and brings visibility to',
+      caution: 'demands integrity and clear leadership without ego friction',
+      style: 'Illuminating Solar Gaze'
+    },
+    Mars: {
+      verb: 'energizes, pushes, and activates bold action in',
+      caution: 'can spark impatience or heat unless channeled constructively',
+      style: 'Dynamic Action Gaze'
+    },
+    Saturn: {
+      verb: 'disciplines, slows down, and tests the foundations of',
+      caution: 'rewards patience with lasting, durable structure over time',
+      style: 'Disciplining Karmic Gaze'
+    },
+    Rahu: {
+      verb: 'amplifies ambition, curiosity, and unconventional breakthroughs in',
+      caution: 'stirs strong hunger for rapid or foreign/modern change',
+      style: 'Amplifying Nodal Gaze'
+    },
+    Ketu: {
+      verb: 'spiritualizes, sharpens intuition, and detaches ego from',
+      caution: 'shifts focus from surface validation toward deeper mastery',
+      style: 'Detaching Insight Gaze'
+    }
+  };
+
+  function getDrishtiOffsetLabel(planetId, offset) {
+    if (offset === 7) return '7th Full Drishti (Direct Gaze)';
+    if (planetId === 'Jupiter') return `${offset}th Special Drishti (Trinal Grace)`;
+    if (planetId === 'Saturn') return `${offset}th Special Drishti (Karmic Focus)`;
+    if (planetId === 'Mars') return `${offset}th Special Drishti (Martial Drive)`;
+    return `${offset}th Special Drishti (Nodal Influence)`;
+  }
+
+  function buildDrishtiReading(fromPlanetObj, targetHouse) {
+    const pid = fromPlanetObj.id;
+    const fromH = fromPlanetObj.d1House;
+    const offset = ((targetHouse - fromH + 12) % 12) + 1;
+    const tone = DRISHTI_PLANET_TONE[pid];
+    const domain = HOUSE_PLAIN_DOMAINS[targetHouse];
+    const offsetLabel = getDrishtiOffsetLabel(pid, offset);
+    const targetBhava = Lore.BHAVAS[targetHouse - 1];
+
+    const plainReading = `${pid} (${fromPlanetObj.info.sanskrit}) casts its ${offsetLabel} from House ${fromH}, which ${tone.verb} your ${domain}. It ${tone.caution}.`;
+    const studyReading = `${pid} (${fromPlanetObj.dignity}, ${fromPlanetObj.funcNature.label}) aspects ${targetBhava.name} (House ${targetHouse}) via ${offsetLabel}. ${fromPlanetObj.isNaturalBenefic ? 'As a natural benefic gaze, it cushions challenges and elevates Bhava results.' : 'As a natural malefic/karmic gaze, it brings intensity and demands disciplined effort before yielding durable growth.'}`;
+
+    return {
+      fromPlanet: pid,
+      fromHouse: fromH,
+      toHouse: targetHouse,
+      offset,
+      offsetLabel,
+      type: fromPlanetObj.aspectType,
+      style: tone.style,
+      isSpecial: offset !== 7,
+      plainReading,
+      studyReading
+    };
+  }
+
   /**
    * Build complete Kundali analysis object from birth inputs
    */
@@ -269,18 +366,19 @@
       };
     });
 
-    // Compute incoming aspects on each house & each planet
+    // Compute incoming & outgoing aspects with full readings
     const houseAspects = {};
-    for (let h = 1; h <= 12; h++) houseAspects[h] = [];
+    const houseOutgoingAspects = {};
+    for (let h = 1; h <= 12; h++) {
+      houseAspects[h] = [];
+      houseOutgoingAspects[h] = [];
+    }
     Lore.PLANET_ORDER.forEach((pid) => {
       const ep = enrichedPlanets[pid];
       ep.aspectedHouses.forEach((targetH) => {
-        houseAspects[targetH].push({
-          fromPlanet: pid,
-          fromHouse: ep.d1House,
-          type: ep.aspectType,
-          isSpecial: Math.abs(((targetH - ep.d1House + 12) % 12) + 1) !== 7
-        });
+        const reading = buildDrishtiReading(ep, targetH);
+        houseAspects[targetH].push(reading);
+        houseOutgoingAspects[ep.d1House].push(reading);
       });
     });
 
@@ -330,13 +428,16 @@
       houses.push({
         house: h,
         bhava: bhavaInfo,
+        plainDomain: HOUSE_PLAIN_DOMAINS[h],
         rashi,
         lordId,
         lordPlanet,
         lordPlacedHouse,
         bhavatBhavamDist,
         residents: houseResidents[h].map((id) => enrichedPlanets[id]),
-        incomingAspects: houseAspects[h]
+        incomingAspects: houseAspects[h],
+        outgoingAspects: houseOutgoingAspects[h],
+        conjunction: null
       });
     }
 
@@ -350,7 +451,9 @@
     const conjunctions = [];
     for (let h = 1; h <= 12; h++) {
       if (houseResidents[h].length >= 2) {
-        conjunctions.push(buildConjunctionSynthesis(h, houseResidents[h], enrichedPlanets, houses[h - 1], pos));
+        const yutiObj = buildConjunctionSynthesis(h, houseResidents[h], enrichedPlanets, houses[h - 1], pos);
+        conjunctions.push(yutiObj);
+        houses[h - 1].conjunction = yutiObj;
       }
     }
 
@@ -1113,6 +1216,7 @@
     getDailyHoroscopeForRashi,
     interpretDashaPeriod,
     getAspectedHouses,
+    HOUSE_PLAIN_DOMAINS,
     DASHA_LEVEL_NAMES
   };
 })(window);
