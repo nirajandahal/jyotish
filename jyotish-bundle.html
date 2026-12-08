@@ -1469,6 +1469,69 @@ body[data-mode="study"] .simple-only {
   }
 }
 
+/* ==========================================================================
+   3x3 Lo Shu Magic Square & Numerology Tiles
+   ========================================================================== */
+.loshu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(84px, 128px));
+  gap: 10px;
+  justify-content: center;
+  margin: 14px auto;
+}
+
+.loshu-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.loshu-cell.present {
+  border-color: var(--marigold);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.loshu-cell.repeating {
+  border-color: var(--saffron);
+  background: rgba(255, 107, 0, 0.18);
+  box-shadow: var(--shadow-glow);
+}
+
+.loshu-cell.missing {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.loshu-digits {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.loshu-cell.repeating .loshu-digits {
+  color: var(--saffron);
+}
+
+.loshu-cell.missing .loshu-digits {
+  color: var(--text-muted);
+}
+
+.loshu-pos-label {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
 </style>
 </head>
 <body data-mode="simple" data-theme="night">
@@ -1502,6 +1565,8 @@ body[data-mode="study"] .simple-only {
       <button type="button" class="nav-tab active" data-tab="daily">🌅 Panchang (Almanac) &amp; Horoscope</button>
       <button type="button" class="nav-tab" data-tab="kundali">☸ Janma Kundali (Birth Chart)</button>
       <button type="button" class="nav-tab" data-tab="dasha">⏳ Dasha (Life Chapters)</button>
+      <button type="button" class="nav-tab" data-tab="numerology">🔢 Numerology &amp; Lo Shu</button>
+      <button type="button" class="nav-tab" data-tab="lalkitab">📕 Lal Kitab</button>
       <button type="button" class="nav-tab study-only" data-tab="milan">💞 Kundali Milan (36-Pt Match)</button>
       <button type="button" class="nav-tab study-only" data-tab="varga">◈ Shodashvarga (Divisional Charts)</button>
       <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
@@ -1679,6 +1744,16 @@ body[data-mode="study"] .simple-only {
     <!-- TAB 6: INTERCONNECTED JYOTISH ENCYCLOPEDIA -->
     <section id="panel-encyclopedia" class="section-panel">
       <div id="encyclopedia-container"></div>
+    </section>
+
+    <!-- TAB 3C: NUMEROLOGY (BIRTH + NAME) & LO SHU GRID -->
+    <section id="panel-numerology" class="section-panel">
+      <div id="numerology-loshu-container"></div>
+    </section>
+
+    <!-- TAB 3D: LAL KITAB (HOUSES, RIN / KARMIC DEBTS & REMEDIES) -->
+    <section id="panel-lalkitab" class="section-panel">
+      <div id="lalkitab-container"></div>
     </section>
 
     <!-- TAB 7: REAL-TIME COSMIC NEWS FEED & FREE API CROSS-CHECK -->
@@ -5452,6 +5527,429 @@ body[data-mode="study"] .simple-only {
 
 
 /**
+ * Jyotish Vidya Peeth — Cohesive Vedic & Applied Numerology + Lal Kitab Module
+ * 1. Birth Numerology (Mulank, Bhagyank, Personal Year & Month, Graha Mapping)
+ * 2. Lo Shu Grid (3x3 Magic Square [4-9-2 / 3-5-7 / 8-1-6], Planes, Repeating/Missing)
+ * 3. Name Numerology (Chaldean 1-8 & Pythagorean 1-9 + Variant Comparison)
+ * 4. Lal Kitab (House-Centric Placements, Karmic Debts / Rin & Everyday Upay)
+ */
+(function (global) {
+  'use strict';
+
+  const Lore = global.JyotishLore;
+
+  const NUM_PLANET_MAP = {
+    1: { planet: 'Sun', sanskrit: 'Surya', element: 'Fire', friends: [1, 2, 3, 9], neutrals: [5], enemies: [4, 6, 7, 8],
+      traits: 'Independent, natural leader, creative, dignified, strong sense of purpose.',
+      strengths: 'Initiative, self-confidence, original vision, integrity.',
+      yearFocus: 'Step into visible leadership, initiate new projects, and back your convictions.' },
+    2: { planet: 'Moon', sanskrit: 'Chandra', element: 'Water', friends: [1, 2, 5], neutrals: [3, 6, 9], enemies: [4, 7, 8],
+      traits: 'Empathic, intuitive, diplomatic, imaginative, sensitive to emotional environments.',
+      strengths: 'Cooperation, emotional intelligence, artistic taste, nurturing calm.',
+      yearFocus: 'Prioritize partnerships, patience, emotional peace, and creative collaboration.' },
+    3: { planet: 'Jupiter', sanskrit: 'Guru', element: 'Ether / Fire', friends: [1, 2, 3, 9], neutrals: [4, 7, 8], enemies: [5, 6],
+      traits: 'Optimistic, expressive, philosophical, generous, natural teacher and communicator.',
+      strengths: 'Wisdom, storytelling, mentoring, ethical clarity, enthusiasm.',
+      yearFocus: 'Expand your voice—teach, write, learn new skills, and share joyful creativity.' },
+    4: { planet: 'Rahu', sanskrit: 'Rahu', element: 'Air', friends: [5, 6, 8], neutrals: [3, 7], enemies: [1, 2, 4, 9],
+      traits: 'Practical builder, unconventional thinker, methodical, detail-oriented, resilient.',
+      strengths: 'Systems design, discipline, endurance, breaking outdated molds.',
+      yearFocus: 'Build solid foundations, organize finances/routines, and commit to steady effort.' },
+    5: { planet: 'Mercury', sanskrit: 'Budha', element: 'Earth', friends: [1, 5, 6], neutrals: [3, 7, 8, 9], enemies: [2, 4],
+      traits: 'Quick-witted, versatile, communicative, curious, commercially agile.',
+      strengths: 'Adaptability, networking, commerce, travel, clever problem-solving.',
+      yearFocus: 'Embrace smart change, travel or upskill, negotiate, and stay mentally flexible.' },
+    6: { planet: 'Venus', sanskrit: 'Shukra', element: 'Water', friends: [4, 5, 6, 8], neutrals: [7, 9], enemies: [1, 2, 3],
+      traits: 'Harmonious, artistic, responsible, affectionate, drawn to beauty and family warmth.',
+      strengths: 'Hospitality, aesthetics, diplomacy, loyalty, steady prosperity.',
+      yearFocus: 'Invest in home, relationships, creative refinement, and balanced responsibility.' },
+    7: { planet: 'Ketu', sanskrit: 'Ketu', element: 'Fire / Ether', friends: [2, 6, 8], neutrals: [1, 3, 5, 9], enemies: [4, 7],
+      traits: 'Introspective, analytical, spiritual, research-minded, values authenticity over noise.',
+      strengths: 'Deep inquiry, intuition, technical/scholarly mastery, inner serenity.',
+      yearFocus: 'Reflect, research deeply, refine expertise, and protect quiet contemplative time.' },
+    8: { planet: 'Saturn', sanskrit: 'Shani', element: 'Air', friends: [4, 5, 6], neutrals: [3, 7], enemies: [1, 2, 8, 9],
+      traits: 'Ambitious, enduring, justice-minded, strategic, builds lasting material legacy.',
+      strengths: 'Executive discipline, realism, resilience under pressure, long-term fairness.',
+      yearFocus: 'Claim financial & career stewardship, honor commitments, and scale steadily.' },
+    9: { planet: 'Mars', sanskrit: 'Mangala', element: 'Fire', friends: [1, 2, 3, 9], neutrals: [5, 6, 7], enemies: [4, 8],
+      traits: 'Courageous, compassionate humanitarian, decisive, energetic, protective.',
+      strengths: 'Fearless action, generosity, finishing cycles cleanly, athletic drive.',
+      yearFocus: 'Complete open chapters, release what no longer fits, and act with generous courage.' }
+  };
+
+  function reduceToDigit(num, keepMaster) {
+    let n = Math.abs(Math.floor(num));
+    if (n === 0) return { root: 0, master: null, rawSum: 0 };
+    const rawSum = n;
+    let master = null;
+    while (n > 9) {
+      if (keepMaster && (n === 11 || n === 22 || n === 33) && !master) {
+        master = n;
+      }
+      n = String(n).split('').reduce((a, d) => a + Number(d), 0);
+    }
+    return { root: n, master, rawSum };
+  }
+
+  function sumDigitsOfString(str) {
+    return String(str).replace(/[^0-9]/g, '').split('').reduce((a, d) => a + Number(d), 0);
+  }
+
+  function getNumberRelation(n1, n2) {
+    if (!n1 || !n2) return 'Neutral';
+    if (n1 === n2) return 'Harmonious';
+    const info = NUM_PLANET_MAP[n1];
+    if (info.friends.includes(n2)) return 'Harmonious';
+    if (info.enemies.includes(n2)) return 'Friction';
+    return 'Neutral';
+  }
+
+  /**
+   * 1. Birth Numerology (Mulank, Bhagyank, Personal Year & Month)
+   */
+  function calculateBirthNumerology(year, month, day, kundali) {
+    const dayInfo = reduceToDigit(day, true);
+    const mulank = dayInfo.root;
+    const mulankMaster = (day === 11 || day === 22) ? day : dayInfo.master;
+
+    const fullDigitsSum = sumDigitsOfString(`${year}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`);
+    const bhagyankInfo = reduceToDigit(fullDigitsSum, true);
+    const bhagyank = bhagyankInfo.root;
+    const bhagyankMaster = bhagyankInfo.master;
+
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth() + 1;
+    const pySum = sumDigitsOfString(`${curYear}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`);
+    const personalYear = reduceToDigit(pySum, false).root;
+    const personalMonth = reduceToDigit(personalYear + curMonth, false).root;
+
+    const mulankInfo = NUM_PLANET_MAP[mulank];
+    const bhagyankInfoMap = NUM_PLANET_MAP[bhagyank];
+    const pyInfo = NUM_PLANET_MAP[personalYear];
+
+    // Lagna / Rashi planetary harmony
+    let lagnaCompat = '';
+    if (kundali) {
+      const lagnaLord = kundali.lagna.lordId;
+      const moonLord = kundali.planets.Moon.rashi.ruler;
+      const mRel = Lore.PLANETS[mulankInfo.planet].friends.includes(lagnaLord)
+        ? 'Friendly alignment'
+        : (Lore.PLANETS[mulankInfo.planet].enemies.includes(lagnaLord) ? 'Dynamic tension (requires conscious balance)' : 'Neutral working rapport');
+      const bRel = Lore.PLANETS[bhagyankInfoMap.planet].friends.includes(moonLord)
+        ? 'Supportive resonance'
+        : (Lore.PLANETS[bhagyankInfoMap.planet].enemies.includes(moonLord) ? 'Contrasting rhythm' : 'Balanced interplay');
+      lagnaCompat = `Mulank (${mulank} · ${mulankInfo.planet}) has ${mRel} with your ${kundali.lagna.rashi.id} Lagna lord ${lagnaLord}; Bhagyank (${bhagyank} · ${bhagyankInfoMap.planet}) shows ${bRel} with your ${kundali.planets.Moon.rashi.id} Moon lord ${moonLord}.`;
+    }
+
+    return {
+      mulank,
+      mulankMaster,
+      mulankInfo,
+      bhagyank,
+      bhagyankMaster,
+      bhagyankInfo: bhagyankInfoMap,
+      personalYear,
+      personalMonth,
+      currentYear: curYear,
+      currentMonth: curMonth,
+      pyInfo,
+      mulankBhagyankRelation: getNumberRelation(mulank, bhagyank),
+      lagnaCompat
+    };
+  }
+
+  /**
+   * 2. Lo Shu Grid (3x3 Magic Square)
+   */
+  const LOSHU_LAYOUT = [
+    [4, 9, 2],
+    [3, 5, 7],
+    [8, 1, 6]
+  ];
+
+  const LOSHU_DIGIT_MEANINGS = {
+    1: { name: 'Career, Communication & Self-Expression', missing: 'Practice speaking your ideas clearly and tracking one career goal at a time.', repeat: 'Strong drive and eloquence; guard against over-assertiveness or restlessness.' },
+    2: { name: 'Intuition, Sensitivity & Relationships', missing: 'Build mindful listening habits and daily calm to tune into emotional cues.', repeat: 'Deep empathy and psychic sensitivity; set gentle emotional boundaries.' },
+    3: { name: 'Wisdom, Creativity & Growth', missing: 'Schedule creative study, journaling, or mentoring to keep curiosity active.', repeat: 'Vibrant imagination and expressive flair; channel scattered ideas into one craft.' },
+    4: { name: 'Order, Wealth Discipline & Practical Systems', missing: 'Use checklists, calendars, and automated savings to build practical structure.', repeat: 'Sharp organizational tenacity; avoid rigid perfectionism or worry.' },
+    5: { name: 'Emotional Center, Balance & Adaptability', missing: 'Anchor your week with grounding habits—walking, breathwork, and honest dialogue.', repeat: 'Magnetic versatility and adaptability; keep commitments steady amid change.' },
+    6: { name: 'Home, Family Harmony & Support', missing: 'Nurture family bonds intentionally and create a warm, peaceful living corner.', repeat: 'Deep devotion to loved ones; balance caretaking with personal rest.' },
+    7: { name: 'Spiritual Insight, Research & Reflection', missing: 'Carve out quiet reflection, reading, or nature walks away from screens.', repeat: 'Profound inner wisdom and investigative depth; share trust openly with allies.' },
+    8: { name: 'Practical Wisdom, Finance & Karma', missing: 'Practice patient long-term planning and financial literacy step by step.', repeat: 'High resilience and executive endurance; balance work with joyful play.' },
+    9: { name: 'Ambition, Idealism & Humanitarian Energy', missing: 'Set inspiring stretch goals and volunteer or help a meaningful community cause.', repeat: 'Passionate idealism and courage; pace fiery energy to avoid burnout.' }
+  };
+
+  const LOSHU_PLANES = [
+    { name: 'Mental Plane (Top Row)', digits: [4, 9, 2], desc: 'Analytical memory, planning, and intellectual clarity.' },
+    { name: 'Emotional / Soul Plane (Middle Row)', digits: [3, 5, 7], desc: 'Heart wisdom, intuition, spirituality, and emotional balance.' },
+    { name: 'Practical / Material Plane (Bottom Row)', digits: [8, 1, 6], desc: 'Real-world execution, career stability, and home wealth.' },
+    { name: 'Thought Plane (Left Column)', digits: [4, 3, 8], desc: 'Conceptualizing ideas and translating vision into structure.' },
+    { name: 'Will Plane (Center Column)', digits: [9, 5, 1], desc: 'Determination, persistence, and inner drive to succeed.' },
+    { name: 'Action Plane (Right Column)', digits: [2, 7, 6], desc: 'Putting plans into motion through people, timing, and care.' }
+  ];
+
+  function calculateLoShuGrid(year, month, day, mulank, bhagyank, includeDrivers) {
+    const rawStr = `${year}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;
+    const digits = rawStr.split('').map(Number).filter((d) => d >= 1 && d <= 9);
+    if (includeDrivers) {
+      if (mulank >= 1 && mulank <= 9) digits.push(mulank);
+      if (bhagyank >= 1 && bhagyank <= 9) digits.push(bhagyank);
+    }
+
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+    digits.forEach((d) => { counts[d] += 1; });
+
+    const cells = LOSHU_LAYOUT.flat().map((digit) => ({
+      digit,
+      count: counts[digit],
+      repeatedText: counts[digit] > 0 ? String(digit).repeat(counts[digit]) : '—',
+      status: counts[digit] === 0 ? 'missing' : (counts[digit] === 1 ? 'present' : 'repeating'),
+      meaning: LOSHU_DIGIT_MEANINGS[digit]
+    }));
+
+    const repeating = [];
+    const missing = [];
+    for (let d = 1; d <= 9; d++) {
+      if (counts[d] === 0) missing.push({ digit: d, ...LOSHU_DIGIT_MEANINGS[d] });
+      else if (counts[d] >= 2) repeating.push({ digit: d, count: counts[d], text: String(d).repeat(counts[d]), ...LOSHU_DIGIT_MEANINGS[d] });
+    }
+
+    const planes = LOSHU_PLANES.map((pl) => {
+      const presentCount = pl.digits.filter((d) => counts[d] > 0).length;
+      const status = presentCount === 3 ? 'Complete (Strong)' : (presentCount === 2 ? 'Partial (2/3)' : (presentCount === 1 ? 'Developing (1/3)' : 'Missing (0/3)'));
+      return { ...pl, presentCount, status };
+    });
+
+    return {
+      includeDrivers: Boolean(includeDrivers),
+      counts,
+      cells,
+      repeating,
+      missing,
+      missingDigitsList: missing.map((m) => m.digit),
+      planes
+    };
+  }
+
+  /**
+   * 3. Name Numerology (Chaldean 1-8 & Pythagorean 1-9)
+   */
+  const CHALDEAN_MAP = {
+    A: 1, I: 1, J: 1, Q: 1, Y: 1,
+    B: 2, K: 2, R: 2,
+    C: 3, G: 3, L: 3, S: 3,
+    D: 4, M: 4, T: 4,
+    E: 5, H: 5, N: 5, X: 5,
+    U: 6, V: 6, W: 6,
+    O: 7, Z: 7,
+    F: 8, P: 8
+  };
+
+  const PYTHAGOREAN_MAP = {
+    A: 1, J: 1, S: 1,
+    B: 2, K: 2, T: 2,
+    C: 3, L: 3, U: 3,
+    D: 4, M: 4, V: 4,
+    E: 5, N: 5, W: 5,
+    F: 6, O: 6, X: 6,
+    G: 7, P: 7, Y: 7,
+    H: 8, Q: 8, Z: 8,
+    I: 9, R: 9
+  };
+
+  const CHALDEAN_FAVORABLE = new Set([1, 3, 5, 6, 10, 14, 15, 19, 21, 23, 24, 27, 32, 33, 37, 41, 42, 45, 46, 50, 51]);
+  const CHALDEAN_CHALLENGING = new Set([12, 13, 16, 18, 22, 26, 28, 29, 31, 35, 38, 43, 44, 48]);
+
+  function analyzeSingleName(nameStr, mulank, bhagyank) {
+    const letters = String(nameStr || '').toUpperCase().replace(/[^A-Z]/g, '').split('');
+    if (!letters.length) return null;
+
+    let chaldeanCompound = 0;
+    let pythTotal = 0;
+    let soulTotal = 0;
+    let persTotal = 0;
+    const vowels = new Set(['A', 'E', 'I', 'O', 'U']);
+
+    letters.forEach((ch) => {
+      chaldeanCompound += CHALDEAN_MAP[ch] || 0;
+      const pv = PYTHAGOREAN_MAP[ch] || 0;
+      pythTotal += pv;
+      if (vowels.has(ch)) soulTotal += pv;
+      else persTotal += pv;
+    });
+
+    const chaldeanRoot = reduceToDigit(chaldeanCompound, false).root;
+    const chaldeanTone = CHALDEAN_FAVORABLE.has(chaldeanCompound)
+      ? 'Favorable Compound'
+      : (CHALDEAN_CHALLENGING.has(chaldeanCompound) ? 'Dynamic / Tested Compound' : 'Balanced Compound');
+
+    const pythExpr = reduceToDigit(pythTotal, true);
+    const pythSoul = reduceToDigit(soulTotal || pythTotal, true);
+    const pythPers = reduceToDigit(persTotal || pythTotal, true);
+
+    const chVsMulank = getNumberRelation(chaldeanRoot, mulank);
+    const chVsBhagyank = getNumberRelation(chaldeanRoot, bhagyank);
+    const pyVsMulank = getNumberRelation(pythExpr.root, mulank);
+
+    let overallMatch = 'Neutral';
+    let matchNote = `Name vibration (${chaldeanRoot} Chaldean / ${pythExpr.root} Pythagorean) works steadily alongside your Mulank ${mulank} & Bhagyank ${bhagyank}.`;
+    if ((chVsMulank === 'Harmonious' && chVsBhagyank !== 'Friction') || (chVsBhagyank === 'Harmonious' && pyVsMulank === 'Harmonious')) {
+      overallMatch = 'Harmonious';
+      matchNote = `Strong resonance! Chaldean root ${chaldeanRoot} (${NUM_PLANET_MAP[chaldeanRoot].planet}) harmonizes naturally with your birth numbers (${mulank} & ${bhagyank}), supporting recognition and smooth self-expression.`;
+    } else if (chVsMulank === 'Friction' || chVsBhagyank === 'Friction') {
+      overallMatch = 'Friction';
+      matchNote = `Mild energetic contrast: Chaldean root ${chaldeanRoot} (${NUM_PLANET_MAP[chaldeanRoot].planet}) carries a different planetary rhythm than Mulank ${mulank} or Bhagyank ${bhagyank}—testing a subtle spelling or nickname variant can smooth public flow.`;
+    }
+
+    return {
+      rawName: nameStr,
+      letterCount: letters.length,
+      chaldean: {
+        compound: chaldeanCompound,
+        root: chaldeanRoot,
+        planet: NUM_PLANET_MAP[chaldeanRoot].planet,
+        tone: chaldeanTone
+      },
+      pythagorean: {
+        expression: pythExpr.root,
+        expressionMaster: pythExpr.master,
+        expressionRaw: pythTotal,
+        soulUrge: pythSoul.root,
+        soulMaster: pythSoul.master,
+        personality: pythPers.root,
+        personalityMaster: pythPers.master
+      },
+      overallMatch,
+      matchNote,
+      chVsMulank,
+      chVsBhagyank
+    };
+  }
+
+  function calculateNameNumerology(primaryName, variantName, mulank, bhagyank) {
+    return {
+      primary: analyzeSingleName(primaryName, mulank, bhagyank),
+      variant: variantName && variantName.trim() ? analyzeSingleName(variantName.trim(), mulank, bhagyank) : null
+    };
+  }
+
+  /**
+   * 4. Lal Kitab Module (House-Centric Placements, Karmic Debts / Rin & Everyday Upay)
+   */
+  const LAL_KITAB_PAKKA_GHAR = {
+    Sun: [1, 5],
+    Moon: [4],
+    Mars: [3, 8],
+    Mercury: [7],
+    Jupiter: [2, 5, 9, 12],
+    Venus: [7],
+    Saturn: [8, 10],
+    Rahu: [12],
+    Ketu: [6]
+  };
+
+  const LAL_KITAB_HOUSE_NOTES = {
+    Sun: { good: [1, 4, 5, 8, 9, 11], note: 'Governs vitality, government, and paternal grace; strongest in 1st/5th/9th/11th.' },
+    Moon: { good: [1, 2, 3, 4, 7, 9], note: 'Governs mind, mother, and liquid wealth; Pakka Ghar is 4th.' },
+    Mars: { good: [1, 2, 3, 5, 6, 9, 10], note: 'Governs courage, brothers, and blood energy; 3rd/8th Pakka Ghar.' },
+    Mercury: { good: [1, 2, 4, 5, 6, 7], note: 'Governs intellect, trade, sisters/daughters; Pakka Ghar 7th.' },
+    Jupiter: { good: [1, 2, 4, 5, 8, 9, 12], note: 'Governs wisdom, ancestors, and gold/fortune; strongest in 2/5/9/12.' },
+    Venus: { good: [1, 2, 3, 4, 7, 12], note: 'Governs spouse, luxury, and artistry; exalted in 12th, Pakka Ghar 7th.' },
+    Saturn: { good: [2, 3, 7, 8, 10, 11, 12], note: 'Governs karma, buildings, and endurance; Pakka Ghar 8th & 10th.' },
+    Rahu: { good: [3, 6, 11, 12], note: 'Governs sudden breakthroughs and foreign horizons; calmest in 3/6/12.' },
+    Ketu: { good: [4, 6, 9, 12], note: 'Governs intuition, sons/spiritual insight, and detachment; Pakka Ghar 6th.' }
+  };
+
+  function analyzeLalKitab(kundali) {
+    const p = kundali.planets;
+    const h = (id) => p[id].d1House;
+
+    const placements = Lore.PLANET_ORDER.map((pid) => {
+      const ep = p[pid];
+      const lkHouse = ep.d1House;
+      const isPakka = LAL_KITAB_PAKKA_GHAR[pid].includes(lkHouse);
+      const lkRule = LAL_KITAB_HOUSE_NOTES[pid];
+      const isFavorableHouse = lkRule.good.includes(lkHouse);
+      const status = isPakka ? 'Pakka Ghar (Anchored)' : (isFavorableHouse ? 'Supportive House' : 'Requires Conscious Upay');
+      return {
+        planet: pid,
+        sanskrit: ep.info.sanskrit,
+        house: lkHouse,
+        parashariSign: ep.rashi.id,
+        status,
+        isPakka,
+        isFavorableHouse,
+        note: lkRule.note
+      };
+    });
+
+    // Karmic Debts (Rin) Checks based on Lal Kitab principles
+    const rinList = [
+      {
+        name: 'Pitri Rin (Ancestral / Wisdom Debt)',
+        active: [2, 5, 9, 12].includes(h('Mercury')) || [2, 5, 9, 12].includes(h('Venus')) || [2, 5, 9, 12].includes(h('Rahu')) || h('Jupiter') === 6 || h('Jupiter') === 10,
+        trigger: `Checked Jupiter (H${h('Jupiter')}) & ancestral houses 2/5/9/12 (Mercury H${h('Mercury')}, Venus H${h('Venus')}, Rahu H${h('Rahu')}).`,
+        meaning: 'Indicates lessons around honoring family heritage, elders, teachers, and ethical commitments across generations.',
+        remedy: 'Offer gratitude and simple charity (yellow lentils, turmeric, or books) with family participation; keep sacred spaces clean and respect elders.'
+      },
+      {
+        name: 'Matri Rin (Maternal & Emotional Debt)',
+        active: h('Ketu') === 4 || h('Saturn') === 4 || (h('Moon') === 4 && (h('Rahu') === 4 || h('Ketu') === 4)) || h('Moon') === 8,
+        trigger: `Checked 4th House (Home/Mother) & Moon (H${h('Moon')}, Ketu H${h('Ketu')}, Saturn H${h('Saturn')}).`,
+        meaning: 'Highlights sensitivity around maternal care, domestic peace, or clean water conservation.',
+        remedy: 'Serve mother or maternal figures thoughtfully, avoid wasting clean water, and keep a quiet, clutter-free sanctuary at home.'
+      },
+      {
+        name: 'Stri Rin (Spouse & Partnership Debt)',
+        active: h('Sun') === 2 || h('Sun') === 7 || h('Moon') === 2 || h('Rahu') === 2 || h('Rahu') === 7 || h('Venus') === 6,
+        trigger: `Checked Venus (H${h('Venus')}) & partnership/family houses 2/7 (Sun H${h('Sun')}, Rahu H${h('Rahu')}).`,
+        meaning: 'Points to karmic lessons in mutual respect, speaking gently in partnerships, and honoring commitments.',
+        remedy: 'Practice calm, respectful speech at home; feed birds or cows white grains/fodder and keep personal attire neat and fresh.'
+      },
+      {
+        name: 'Kanya / Bua Rin (Sisters, Daughters & Intellect)',
+        active: h('Moon') === 3 || h('Moon') === 6 || h('Mars') === 3 || h('Rahu') === 3 || h('Saturn') === 3 || h('Mercury') === 8 || h('Mercury') === 12,
+        trigger: `Checked Mercury (H${h('Mercury')}) & 3rd/6th houses (Moon H${h('Moon')}, Mars H${h('Mars')}, Saturn H${h('Saturn')}).`,
+        meaning: 'Calls for warm support toward sisters, daughters, nieces, and honest communication.',
+        remedy: 'Offer thoughtful small gifts or kindness to sisters/young girls, care for green plants, and keep promises made in conversation.'
+      },
+      {
+        name: 'Swa-Karma Rin (Self-Discipline & Action Debt)',
+        active: h('Venus') === 5 || h('Saturn') === 5 || h('Rahu') === 1 || h('Saturn') === 1,
+        trigger: `Checked 1st & 5th houses (Saturn H${h('Saturn')}, Rahu H${h('Rahu')}, Venus H${h('Venus')}).`,
+        meaning: 'Encourages humility, steady ethical labor, and releasing shortcuts or stubborn pride.',
+        remedy: 'Practice consistent service to working people/elders, feed stray dogs or birds, and maintain steady daily routines.'
+      }
+    ];
+
+    const activeDebts = rinList.filter((r) => r.active);
+    const remedies = activeDebts.length
+      ? activeDebts.map((r) => ({ title: r.name, action: r.remedy }))
+      : [{ title: 'Balanced Baseline (No Major Rin Flagged)', action: 'Continue daily gratitude, feeding birds/animals occasionally, keeping home clean, and practicing honest speech.' }];
+
+    return {
+      placements,
+      rinList,
+      activeDebts,
+      activeDebtNames: activeDebts.map((d) => d.name.split(' (')[0]),
+      remedies,
+      disclaimer: 'Lal Kitab Upay are traditional cultural and mindfulness practices designed for positive habit alignment—not medical, legal, or financial guarantees.'
+    };
+  }
+
+  global.JyotishNumerologyLalKitab = {
+    NUM_PLANET_MAP,
+    LOSHU_LAYOUT,
+    calculateBirthNumerology,
+    calculateLoShuGrid,
+    calculateNameNumerology,
+    analyzeLalKitab
+  };
+})(window);
+
+
+/**
  * Jyotish Vidya Peeth — Live Cosmic & Astrology News Feed + Optional Free API Connector
  * - Auto-refreshes every 60 seconds
  * - Built-in real-time 30-day Ephemeris Transit & Panchang Alert generator (instant fallback + core alerts)
@@ -7467,10 +7965,271 @@ body[data-mode="study"] .simple-only {
     a.click();
   }
 
+  function renderNameBlockHtml(res, label) {
+    if (!res) return `<div class="muted">Enter letters A–Z to compute Chaldean &amp; Pythagorean vibrations.</div>`;
+    const matchBadgeClass = (m) => m === 'Harmonious' ? 'badge-benefic' : (m === 'Friction' ? 'badge-malefic' : 'badge-caution');
+    return `
+      <div class="step-box" style="margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <strong>${esc(label)}: "${esc(res.rawName)}" (${res.letterCount} letters)</strong>
+          <span class="badge ${matchBadgeClass(res.overallMatch)}">${esc(res.overallMatch)} vs. Birth Numbers</span>
+        </div>
+        <div class="grid-2">
+          <div class="drishti-item" style="margin-top:0; border-left-color:var(--saffron);">
+            <div class="step-box-label">Chaldean (1–8 Letter System)</div>
+            <div>Compound: <strong class="font-mono">${res.chaldean.compound}</strong> → Root: <strong class="font-mono" style="font-size:1.05rem;">${res.chaldean.root}</strong> (${entityLink('planet', res.chaldean.planet, res.chaldean.planet)})</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:3px;">${esc(res.chaldean.tone)} · vs Mulank: ${esc(res.chVsMulank)} · vs Bhagyank: ${esc(res.chVsBhagyank)}</div>
+          </div>
+          <div class="drishti-item" style="margin-top:0; border-left-color:var(--marigold-bright);">
+            <div class="step-box-label">Pythagorean (1–9 Cycle)</div>
+            <div>Expression / Destiny: <strong class="font-mono">${res.pythagorean.expression}</strong>${res.pythagorean.expressionMaster ? ` <span class="badge badge-gold">Master ${res.pythagorean.expressionMaster}</span>` : ''}</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:3px;">Soul Urge (Vowels): <strong>${res.pythagorean.soulUrge}</strong> · Personality (Consonants): <strong>${res.pythagorean.personality}</strong></div>
+          </div>
+        </div>
+        <p style="margin:8px 0 0; font-size:0.84rem;">${esc(res.matchNote)}</p>
+      </div>
+    `;
+  }
+
+  function updateNameNumerologyResults(state) {
+    const el = document.getElementById('name-numerology-results');
+    if (!el || !state.numerology) return;
+    const { nameNum } = state.numerology;
+    el.innerHTML = renderNameBlockHtml(nameNum.primary, 'Primary Name') +
+      (nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Test') : '');
+  }
+
+  /**
+   * 3C. NUMEROLOGY (BIRTH + NAME) & 3x3 LO SHU GRID
+   */
+  function renderNumerologyLoShuPanel(state) {
+    const container = document.getElementById('numerology-loshu-container');
+    if (!container || !state.numerology) return;
+    const { birthNum, loShu, nameNum } = state.numerology;
+    const primaryNameVal = state.nameNumInput !== undefined ? state.nameNumInput : state.birthInput.name;
+    const variantNameVal = state.nameNumVariant || '';
+
+    const matchBadgeClass = (m) => m === 'Harmonious' ? 'badge-benefic' : (m === 'Friction' ? 'badge-malefic' : 'badge-caution');
+
+    container.innerHTML = `
+      <!-- 1. BIRTH NUMEROLOGY -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>🔢 Birth Numerology — Mulank (Driver), Bhagyank (Life Path) &amp; Year Cycle</span>
+          <span class="badge ${matchBadgeClass(birthNum.mulankBhagyankRelation)}">Mulank × Bhagyank: ${esc(birthNum.mulankBhagyankRelation)}</span>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="step-box">
+            <div class="step-box-label">Mulank (Psychic / Driver)</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong class="font-mono" style="font-size:1.55rem; color:var(--saffron);">${birthNum.mulank}</strong>
+              ${birthNum.mulankMaster ? `<span class="badge badge-gold">Master ${birthNum.mulankMaster}</span>` : ''}
+              <span class="badge badge-neutral">${entityLink('planet', birthNum.mulankInfo.planet, `${birthNum.mulankInfo.planet} (${birthNum.mulankInfo.sanskrit})`)}</span>
+            </div>
+            <div style="font-size:0.82rem; margin-top:6px;">${esc(birthNum.mulankInfo.traits)}</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:4px;"><strong>Strengths:</strong> ${esc(birthNum.mulankInfo.strengths)}</div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-box-label">Bhagyank (Life Path / Conductor)</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong class="font-mono" style="font-size:1.55rem; color:var(--marigold-bright);">${birthNum.bhagyank}</strong>
+              ${birthNum.bhagyankMaster ? `<span class="badge badge-gold">Master ${birthNum.bhagyankMaster}</span>` : ''}
+              <span class="badge badge-neutral">${entityLink('planet', birthNum.bhagyankInfo.planet, `${birthNum.bhagyankInfo.planet} (${birthNum.bhagyankInfo.sanskrit})`)}</span>
+            </div>
+            <div style="font-size:0.82rem; margin-top:6px;">${esc(birthNum.bhagyankInfo.traits)}</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:4px;"><strong>Life Direction:</strong> ${esc(birthNum.bhagyankInfo.strengths)}</div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-box-label">Personal Year (${birthNum.currentYear}) &amp; Month</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong class="font-mono" style="font-size:1.55rem; color:var(--benefic);">PY ${birthNum.personalYear}</strong>
+              <span class="badge badge-saffron font-mono">Personal Month: ${birthNum.personalMonth}</span>
+              <span class="badge badge-neutral">${entityLink('planet', birthNum.pyInfo.planet, birthNum.pyInfo.planet)}</span>
+            </div>
+            <div style="font-size:0.82rem; margin-top:6px;"><strong>What to Focus on This Year:</strong> ${esc(birthNum.pyInfo.yearFocus)}</div>
+          </div>
+        </div>
+
+        <div class="study-only cancellation-box partial" style="margin-top:12px;">
+          <div class="step-box-label">📜 Pandit / Shastra Correspondence &amp; Graha Friendship</div>
+          <div>${esc(birthNum.lagnaCompat)}</div>
+          <div class="muted" style="margin-top:4px; font-size:0.8rem;">
+            <strong>Mulank (${birthNum.mulank})</strong> Friends: ${birthNum.mulankInfo.friends.join(', ')} · Enemies: ${birthNum.mulankInfo.enemies.join(', ') || 'None'} |
+            <strong>Bhagyank (${birthNum.bhagyank})</strong> Friends: ${birthNum.bhagyankInfo.friends.join(', ')} · Enemies: ${birthNum.bhagyankInfo.enemies.join(', ') || 'None'}
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. LO SHU GRID (3x3 MAGIC SQUARE) -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>⊞ Lo Shu Grid (3×3 Magic Square &amp; Life Planes)</span>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="chk-loshu-drivers" ${loShu.includeDrivers ? 'checked' : ''} />
+            Include Mulank (${birthNum.mulank}) &amp; Bhagyank (${birthNum.bhagyank})
+          </label>
+        </div>
+
+        <div class="grid-2" style="align-items:start; margin-top:8px;">
+          <div>
+            <div class="loshu-grid" aria-label="3x3 Lo Shu Grid">
+              ${loShu.cells.map((c) => `
+                <div class="loshu-cell ${c.status}" title="${esc(c.meaning.name)}">
+                  <div class="loshu-digits">${esc(c.repeatedText)}</div>
+                  <div class="loshu-pos-label">Pos ${c.digit} (${c.count}×)</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="muted" style="text-align:center; font-size:0.78rem;">Standard Lo Shu Layout: Top 4-9-2 · Mid 3-5-7 · Bottom 8-1-6</div>
+          </div>
+
+          <div>
+            <div class="step-box-label">Present / Repeating Amplifications</div>
+            ${loShu.repeating.length
+              ? loShu.repeating.map((r) => `<div class="drishti-item" style="border-left-color:var(--saffron);"><strong>${esc(r.text)} (${r.count}× ${esc(r.name)}):</strong> ${esc(r.repeat)}</div>`).join('')
+              : `<div class="muted" style="margin-bottom:10px;">No digits repeat multiple times—your active energies stay balanced without over-emphasis.</div>`}
+
+            <div class="step-box-label" style="margin-top:12px;">Missing Numbers (${loShu.missing.length ? loShu.missingDigitsList.join(', ') : 'None — Full Grid!'})</div>
+            ${loShu.missing.length
+              ? loShu.missing.map((m) => `<div class="drishti-item malefic"><strong>Missing ${m.digit} (${esc(m.name)}):</strong> ${esc(m.missing)}</div>`).join('')
+              : `<div class="cancellation-box cancelled">All 9 Lo Shu digits are present!</div>`}
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          ${loShu.planes.map((pl) => `
+            <div class="step-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong>${esc(pl.name)}</strong>
+                <span class="badge ${pl.presentCount === 3 ? 'badge-benefic' : (pl.presentCount >= 2 ? 'badge-gold' : 'badge-caution')}">${esc(pl.status)}</span>
+              </div>
+              <div class="font-mono muted" style="font-size:0.75rem; margin:3px 0;">Digits: ${pl.digits.join(' – ')}</div>
+              <div style="font-size:0.8rem;">${esc(pl.desc)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- 3. NAME NUMEROLOGY (CHALDEAN & PYTHAGOREAN) -->
+      <div class="card">
+        <div class="card-title">
+          <span>✍️ Name Numerology — Chaldean (1–8) &amp; Pythagorean (1–9)</span>
+          <span class="badge badge-saffron">Side-by-Side Name Tester</span>
+        </div>
+        <p class="muted" style="margin:4px 0 10px;">Compare your full birth name against a nickname, stage name, or business/brand spelling.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-num-name">Full / Preferred Name</label>
+            <input id="inp-num-name" type="text" value="${esc(primaryNameVal)}" placeholder="e.g. Nirajan Dahal" />
+          </div>
+          <div class="field">
+            <label for="inp-num-variant">Test Nickname / Brand / Spelling Variant (Optional)</label>
+            <input id="inp-num-variant" type="text" value="${esc(variantNameVal)}" placeholder="e.g. N. Dahal or brand name" />
+          </div>
+        </div>
+
+        <div id="name-numerology-results">
+          ${renderNameBlockHtml(nameNum.primary, 'Primary Name')}
+          ${nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Test') : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * 3D. LAL KITAB MODULE (HOUSES, RIN / KARMIC DEBTS & PRACTICAL UPAY)
+   */
+  function renderLalKitabPanel(state) {
+    const container = document.getElementById('lalkitab-container');
+    if (!container || !state.lalKitab) return;
+    const lk = state.lalKitab;
+
+    container.innerHTML = `
+      <div class="card-elevated" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>📕 Lal Kitab — House-Centric Kundali, Karmic Debts (Rin) &amp; Upay</span>
+          <span class="badge ${lk.activeDebts.length ? 'badge-caution' : 'badge-benefic'}">${lk.activeDebts.length} Active Rin Indicator${lk.activeDebts.length === 1 ? '' : 's'}</span>
+        </div>
+        <p style="margin:6px 0;">Unlike classical Parashari Jyotish (which focuses heavily on movable Rashi sign lordships and degrees), <strong>Lal Kitab</strong> treats the 12 houses as fixed natural seats (<em>Kalpurush</em>: House 1 = Aries through House 12 = Pisces) and reads each planet primarily by the <strong>house number it occupies</strong> and its <em>Pakka Ghar</em> (permanent home).</p>
+        <div class="muted" style="font-size:0.8rem;">⚠️ <strong>Guidance Note:</strong> ${esc(lk.disclaimer)}</div>
+      </div>
+
+      <!-- Karmic Debts (Rin) -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>⚖️ Lal Kitab Karmic Debts (Rin Audit)</span>
+          <span class="badge badge-saffron">${lk.rinList.length} Classical Checks</span>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          ${lk.rinList.map((r) => `
+            <div class="step-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong>${esc(r.name)}</strong>
+                <span class="badge ${r.active ? 'badge-caution' : 'badge-benefic'}">${r.active ? 'Active Indicator' : 'Clear'}</span>
+              </div>
+              <div class="study-only muted font-mono" style="font-size:0.74rem; margin:4px 0;">${esc(r.trigger)}</div>
+              <div style="margin-top:5px; font-size:0.84rem;">${esc(r.meaning)}</div>
+              ${r.active ? `<div class="drishti-item" style="border-left-color:var(--saffron); margin-top:8px;"><strong>Suggested Lal Kitab Upay:</strong> ${esc(r.remedy)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Lal Kitab House Placements -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>🏠 Lal Kitab House-by-House Graha Placements</span>
+          <span class="badge badge-gold">House-Centric View</span>
+        </div>
+        <div class="data-table-wrap" style="margin-top:10px;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Graha</th><th>Lal Kitab House</th><th>Parashari Sign</th><th>House Status</th><th>Lal Kitab Principle</th></tr>
+            </thead>
+            <tbody>
+              ${lk.placements.map((pl) => `
+                <tr>
+                  <td>${entityLink('planet', pl.planet, `${pl.planet} (${pl.sanskrit})`)}</td>
+                  <td><strong>${entityLink('house', pl.house, `House ${pl.house}`)}</strong></td>
+                  <td>${esc(pl.parashariSign)}</td>
+                  <td><span class="badge ${pl.isPakka ? 'badge-gold' : (pl.isFavorableHouse ? 'badge-benefic' : 'badge-caution')}">${esc(pl.status)}</span></td>
+                  <td style="white-space:normal; min-width:240px;">${esc(pl.note)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Practical Everyday Remedies -->
+      <div class="card">
+        <div class="card-title">
+          <span>🪷 Practical Lal Kitab Upay (Everyday Alignment)</span>
+          <span class="badge badge-benefic">Non-Alarmist &amp; Grounded</span>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          ${lk.remedies.map((rem) => `
+            <div class="drishti-item" style="border-left-color:var(--marigold-bright); margin-top:0;">
+              <div class="step-box-label">${esc(rem.title)}</div>
+              <div>${esc(rem.action)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   global.JyotishUI = {
     renderDailyPanel,
     renderKundaliPanel,
     renderDashaPanel,
+    renderNumerologyLoShuPanel,
+    updateNameNumerologyResults,
+    renderLalKitabPanel,
     renderMilanPanel,
     renderPrintPatrika,
     renderVargaGocharPanel,
@@ -7495,6 +8254,7 @@ body[data-mode="study"] .simple-only {
   const Eph = global.JyotishEphemeris;
   const Lore = global.JyotishLore;
   const Engine = global.JyotishEngine;
+  const NumLK = global.JyotishNumerologyLalKitab;
   const ApiNews = global.JyotishApiNews;
   const UI = global.JyotishUI;
 
@@ -7591,6 +8351,11 @@ body[data-mode="study"] .simple-only {
       cityId: 'kathmandu'
     },
     milanResult: null,
+    loShuIncludeDrivers: false,
+    nameNumInput: undefined,
+    nameNumVariant: '',
+    numerology: null,
+    lalKitab: null,
     kundali: null,
     panchang: null,
     gocharData: null,
@@ -7664,6 +8429,16 @@ body[data-mode="study"] .simple-only {
     }
   }
 
+  function computeNumerologyAndLalKitab() {
+    const b = state.birthInput;
+    const birthNum = NumLK.calculateBirthNumerology(b.year, b.month, b.day, state.kundali);
+    const loShu = NumLK.calculateLoShuGrid(b.year, b.month, b.day, birthNum.mulank, birthNum.bhagyank, state.loShuIncludeDrivers);
+    const primaryName = state.nameNumInput !== undefined ? state.nameNumInput : b.name;
+    const nameNum = NumLK.calculateNameNumerology(primaryName, state.nameNumVariant, birthNum.mulank, birthNum.bhagyank);
+    state.numerology = { birthNum, loShu, nameNum };
+    state.lalKitab = NumLK.analyzeLalKitab(state.kundali);
+  }
+
   function recomputeAll(syncDailyToMoon) {
     state.kundali = Engine.analyzeKundali(state.birthInput);
     const nowJD = getNowJD();
@@ -7675,6 +8450,7 @@ body[data-mode="study"] .simple-only {
       state.birthInput.ayanamsaMode
     );
     state.gocharData = Engine.evaluateGocharStatus(state.kundali, state.panchang.positions);
+    computeNumerologyAndLalKitab();
 
     if (syncDailyToMoon) {
       state.selectedDailyRashi = state.kundali.planets.Moon.rashiIndex;
@@ -7699,6 +8475,8 @@ body[data-mode="study"] .simple-only {
     UI.renderDailyPanel(state);
     UI.renderKundaliPanel(state);
     UI.renderDashaPanel(state);
+    UI.renderNumerologyLoShuPanel(state);
+    UI.renderLalKitabPanel(state);
     UI.renderMilanPanel(state);
     UI.renderVargaGocharPanel(state);
     UI.renderYogasSavJaiminiPanel(state);
@@ -7908,6 +8686,7 @@ body[data-mode="study"] .simple-only {
     birthForm.addEventListener('submit', (e) => {
       e.preventDefault();
       readFormIntoState();
+      state.nameNumInput = state.birthInput.name;
       saveProfileToStorage();
       state.dashaPath = [];
       state.inspectedDashaKey = null;
@@ -7918,6 +8697,7 @@ body[data-mode="study"] .simple-only {
 
       const nowJD = getNowJD();
       const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
+      const { birthNum, loShu, nameNum } = state.numerology;
       ApiNews.submitToGoogleWebhook({
         action: 'compute_kundali',
         birthInput: state.birthInput,
@@ -7931,7 +8711,14 @@ body[data-mode="study"] .simple-only {
           namakshar: state.kundali.avakahada.namakshar.label,
           sunRashi: state.kundali.planets.Sun.rashi.id,
           activeMahadasha: chain[0] ? chain[0].planet : '',
-          activeAntardasha: chain[1] ? chain[1].planet : ''
+          activeAntardasha: chain[1] ? chain[1].planet : '',
+          mulank: birthNum.mulank,
+          bhagyank: birthNum.bhagyank,
+          personalYear: birthNum.personalYear,
+          loShuMissing: loShu.missingDigitsList.join(','),
+          nameNumerologyChaldean: nameNum.primary ? `${nameNum.primary.chaldean.compound}->${nameNum.primary.chaldean.root}` : '',
+          nameNumerologyPythagorean: nameNum.primary ? `${nameNum.primary.pythagorean.expression}` : '',
+          lalKitabDebts: state.lalKitab.activeDebtNames.join(', ') || 'Clear'
         }
       });
     });
@@ -7982,6 +8769,7 @@ body[data-mode="study"] .simple-only {
       };
       writeStateIntoForm();
       saveProfileToStorage();
+      state.nameNumInput = undefined;
       state.dashaPath = [];
       state.inspectedDashaKey = null;
       recomputeAll(true);
@@ -7990,6 +8778,8 @@ body[data-mode="study"] .simple-only {
     // Reset to Default Profile
     document.getElementById('btn-reset-default').addEventListener('click', () => {
       state.birthInput = { ...DEFAULT_BIRTH_INPUT };
+      state.nameNumInput = undefined;
+      state.nameNumVariant = '';
       try { localStorage.removeItem(PROFILE_STORAGE_KEY); } catch (_) { /* ignore */ }
       writeStateIntoForm();
       state.dashaPath = [];
@@ -8164,8 +8954,23 @@ body[data-mode="study"] .simple-only {
       }
     });
 
-    // Milan city dropdown auto-fill & Milan form submit (+ silent webhook)
+    // Live Name Numerology Tester + Lo Shu Drivers Toggle + Milan City Auto-Fill
+    document.addEventListener('input', (ev) => {
+      if (ev.target && (ev.target.id === 'inp-num-name' || ev.target.id === 'inp-num-variant')) {
+        if (ev.target.id === 'inp-num-name') state.nameNumInput = ev.target.value;
+        else state.nameNumVariant = ev.target.value;
+        computeNumerologyAndLalKitab();
+        UI.updateNameNumerologyResults(state);
+      }
+    });
+
     document.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.id === 'chk-loshu-drivers') {
+        state.loShuIncludeDrivers = ev.target.checked;
+        computeNumerologyAndLalKitab();
+        UI.renderNumerologyLoShuPanel(state);
+        return;
+      }
       if (ev.target && (ev.target.id === 'milan-p1-city' || ev.target.id === 'milan-p2-city')) {
         const prefix = ev.target.id === 'milan-p1-city' ? 'milan-p1' : 'milan-p2';
         const city = Eph.CITY_PRESETS.find((c) => c.id === ev.target.value);

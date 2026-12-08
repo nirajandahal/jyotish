@@ -9,6 +9,7 @@
   const Eph = global.JyotishEphemeris;
   const Lore = global.JyotishLore;
   const Engine = global.JyotishEngine;
+  const NumLK = global.JyotishNumerologyLalKitab;
   const ApiNews = global.JyotishApiNews;
   const UI = global.JyotishUI;
 
@@ -105,6 +106,11 @@
       cityId: 'kathmandu'
     },
     milanResult: null,
+    loShuIncludeDrivers: false,
+    nameNumInput: undefined,
+    nameNumVariant: '',
+    numerology: null,
+    lalKitab: null,
     kundali: null,
     panchang: null,
     gocharData: null,
@@ -178,6 +184,16 @@
     }
   }
 
+  function computeNumerologyAndLalKitab() {
+    const b = state.birthInput;
+    const birthNum = NumLK.calculateBirthNumerology(b.year, b.month, b.day, state.kundali);
+    const loShu = NumLK.calculateLoShuGrid(b.year, b.month, b.day, birthNum.mulank, birthNum.bhagyank, state.loShuIncludeDrivers);
+    const primaryName = state.nameNumInput !== undefined ? state.nameNumInput : b.name;
+    const nameNum = NumLK.calculateNameNumerology(primaryName, state.nameNumVariant, birthNum.mulank, birthNum.bhagyank);
+    state.numerology = { birthNum, loShu, nameNum };
+    state.lalKitab = NumLK.analyzeLalKitab(state.kundali);
+  }
+
   function recomputeAll(syncDailyToMoon) {
     state.kundali = Engine.analyzeKundali(state.birthInput);
     const nowJD = getNowJD();
@@ -189,6 +205,7 @@
       state.birthInput.ayanamsaMode
     );
     state.gocharData = Engine.evaluateGocharStatus(state.kundali, state.panchang.positions);
+    computeNumerologyAndLalKitab();
 
     if (syncDailyToMoon) {
       state.selectedDailyRashi = state.kundali.planets.Moon.rashiIndex;
@@ -213,6 +230,8 @@
     UI.renderDailyPanel(state);
     UI.renderKundaliPanel(state);
     UI.renderDashaPanel(state);
+    UI.renderNumerologyLoShuPanel(state);
+    UI.renderLalKitabPanel(state);
     UI.renderMilanPanel(state);
     UI.renderVargaGocharPanel(state);
     UI.renderYogasSavJaiminiPanel(state);
@@ -422,6 +441,7 @@
     birthForm.addEventListener('submit', (e) => {
       e.preventDefault();
       readFormIntoState();
+      state.nameNumInput = state.birthInput.name;
       saveProfileToStorage();
       state.dashaPath = [];
       state.inspectedDashaKey = null;
@@ -432,6 +452,7 @@
 
       const nowJD = getNowJD();
       const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
+      const { birthNum, loShu, nameNum } = state.numerology;
       ApiNews.submitToGoogleWebhook({
         action: 'compute_kundali',
         birthInput: state.birthInput,
@@ -445,7 +466,14 @@
           namakshar: state.kundali.avakahada.namakshar.label,
           sunRashi: state.kundali.planets.Sun.rashi.id,
           activeMahadasha: chain[0] ? chain[0].planet : '',
-          activeAntardasha: chain[1] ? chain[1].planet : ''
+          activeAntardasha: chain[1] ? chain[1].planet : '',
+          mulank: birthNum.mulank,
+          bhagyank: birthNum.bhagyank,
+          personalYear: birthNum.personalYear,
+          loShuMissing: loShu.missingDigitsList.join(','),
+          nameNumerologyChaldean: nameNum.primary ? `${nameNum.primary.chaldean.compound}->${nameNum.primary.chaldean.root}` : '',
+          nameNumerologyPythagorean: nameNum.primary ? `${nameNum.primary.pythagorean.expression}` : '',
+          lalKitabDebts: state.lalKitab.activeDebtNames.join(', ') || 'Clear'
         }
       });
     });
@@ -496,6 +524,7 @@
       };
       writeStateIntoForm();
       saveProfileToStorage();
+      state.nameNumInput = undefined;
       state.dashaPath = [];
       state.inspectedDashaKey = null;
       recomputeAll(true);
@@ -504,6 +533,8 @@
     // Reset to Default Profile
     document.getElementById('btn-reset-default').addEventListener('click', () => {
       state.birthInput = { ...DEFAULT_BIRTH_INPUT };
+      state.nameNumInput = undefined;
+      state.nameNumVariant = '';
       try { localStorage.removeItem(PROFILE_STORAGE_KEY); } catch (_) { /* ignore */ }
       writeStateIntoForm();
       state.dashaPath = [];
@@ -678,8 +709,23 @@
       }
     });
 
-    // Milan city dropdown auto-fill & Milan form submit (+ silent webhook)
+    // Live Name Numerology Tester + Lo Shu Drivers Toggle + Milan City Auto-Fill
+    document.addEventListener('input', (ev) => {
+      if (ev.target && (ev.target.id === 'inp-num-name' || ev.target.id === 'inp-num-variant')) {
+        if (ev.target.id === 'inp-num-name') state.nameNumInput = ev.target.value;
+        else state.nameNumVariant = ev.target.value;
+        computeNumerologyAndLalKitab();
+        UI.updateNameNumerologyResults(state);
+      }
+    });
+
     document.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.id === 'chk-loshu-drivers') {
+        state.loShuIncludeDrivers = ev.target.checked;
+        computeNumerologyAndLalKitab();
+        UI.renderNumerologyLoShuPanel(state);
+        return;
+      }
       if (ev.target && (ev.target.id === 'milan-p1-city' || ev.target.id === 'milan-p2-city')) {
         const prefix = ev.target.id === 'milan-p1-city' ? 'milan-p1' : 'milan-p2';
         const city = Eph.CITY_PRESETS.find((c) => c.id === ev.target.value);

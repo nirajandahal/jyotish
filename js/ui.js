@@ -1511,10 +1511,271 @@
     a.click();
   }
 
+  function renderNameBlockHtml(res, label) {
+    if (!res) return `<div class="muted">Enter letters A–Z to compute Chaldean &amp; Pythagorean vibrations.</div>`;
+    const matchBadgeClass = (m) => m === 'Harmonious' ? 'badge-benefic' : (m === 'Friction' ? 'badge-malefic' : 'badge-caution');
+    return `
+      <div class="step-box" style="margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <strong>${esc(label)}: "${esc(res.rawName)}" (${res.letterCount} letters)</strong>
+          <span class="badge ${matchBadgeClass(res.overallMatch)}">${esc(res.overallMatch)} vs. Birth Numbers</span>
+        </div>
+        <div class="grid-2">
+          <div class="drishti-item" style="margin-top:0; border-left-color:var(--saffron);">
+            <div class="step-box-label">Chaldean (1–8 Letter System)</div>
+            <div>Compound: <strong class="font-mono">${res.chaldean.compound}</strong> → Root: <strong class="font-mono" style="font-size:1.05rem;">${res.chaldean.root}</strong> (${entityLink('planet', res.chaldean.planet, res.chaldean.planet)})</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:3px;">${esc(res.chaldean.tone)} · vs Mulank: ${esc(res.chVsMulank)} · vs Bhagyank: ${esc(res.chVsBhagyank)}</div>
+          </div>
+          <div class="drishti-item" style="margin-top:0; border-left-color:var(--marigold-bright);">
+            <div class="step-box-label">Pythagorean (1–9 Cycle)</div>
+            <div>Expression / Destiny: <strong class="font-mono">${res.pythagorean.expression}</strong>${res.pythagorean.expressionMaster ? ` <span class="badge badge-gold">Master ${res.pythagorean.expressionMaster}</span>` : ''}</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:3px;">Soul Urge (Vowels): <strong>${res.pythagorean.soulUrge}</strong> · Personality (Consonants): <strong>${res.pythagorean.personality}</strong></div>
+          </div>
+        </div>
+        <p style="margin:8px 0 0; font-size:0.84rem;">${esc(res.matchNote)}</p>
+      </div>
+    `;
+  }
+
+  function updateNameNumerologyResults(state) {
+    const el = document.getElementById('name-numerology-results');
+    if (!el || !state.numerology) return;
+    const { nameNum } = state.numerology;
+    el.innerHTML = renderNameBlockHtml(nameNum.primary, 'Primary Name') +
+      (nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Test') : '');
+  }
+
+  /**
+   * 3C. NUMEROLOGY (BIRTH + NAME) & 3x3 LO SHU GRID
+   */
+  function renderNumerologyLoShuPanel(state) {
+    const container = document.getElementById('numerology-loshu-container');
+    if (!container || !state.numerology) return;
+    const { birthNum, loShu, nameNum } = state.numerology;
+    const primaryNameVal = state.nameNumInput !== undefined ? state.nameNumInput : state.birthInput.name;
+    const variantNameVal = state.nameNumVariant || '';
+
+    const matchBadgeClass = (m) => m === 'Harmonious' ? 'badge-benefic' : (m === 'Friction' ? 'badge-malefic' : 'badge-caution');
+
+    container.innerHTML = `
+      <!-- 1. BIRTH NUMEROLOGY -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>🔢 Birth Numerology — Mulank (Driver), Bhagyank (Life Path) &amp; Year Cycle</span>
+          <span class="badge ${matchBadgeClass(birthNum.mulankBhagyankRelation)}">Mulank × Bhagyank: ${esc(birthNum.mulankBhagyankRelation)}</span>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="step-box">
+            <div class="step-box-label">Mulank (Psychic / Driver)</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong class="font-mono" style="font-size:1.55rem; color:var(--saffron);">${birthNum.mulank}</strong>
+              ${birthNum.mulankMaster ? `<span class="badge badge-gold">Master ${birthNum.mulankMaster}</span>` : ''}
+              <span class="badge badge-neutral">${entityLink('planet', birthNum.mulankInfo.planet, `${birthNum.mulankInfo.planet} (${birthNum.mulankInfo.sanskrit})`)}</span>
+            </div>
+            <div style="font-size:0.82rem; margin-top:6px;">${esc(birthNum.mulankInfo.traits)}</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:4px;"><strong>Strengths:</strong> ${esc(birthNum.mulankInfo.strengths)}</div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-box-label">Bhagyank (Life Path / Conductor)</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong class="font-mono" style="font-size:1.55rem; color:var(--marigold-bright);">${birthNum.bhagyank}</strong>
+              ${birthNum.bhagyankMaster ? `<span class="badge badge-gold">Master ${birthNum.bhagyankMaster}</span>` : ''}
+              <span class="badge badge-neutral">${entityLink('planet', birthNum.bhagyankInfo.planet, `${birthNum.bhagyankInfo.planet} (${birthNum.bhagyankInfo.sanskrit})`)}</span>
+            </div>
+            <div style="font-size:0.82rem; margin-top:6px;">${esc(birthNum.bhagyankInfo.traits)}</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:4px;"><strong>Life Direction:</strong> ${esc(birthNum.bhagyankInfo.strengths)}</div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-box-label">Personal Year (${birthNum.currentYear}) &amp; Month</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong class="font-mono" style="font-size:1.55rem; color:var(--benefic);">PY ${birthNum.personalYear}</strong>
+              <span class="badge badge-saffron font-mono">Personal Month: ${birthNum.personalMonth}</span>
+              <span class="badge badge-neutral">${entityLink('planet', birthNum.pyInfo.planet, birthNum.pyInfo.planet)}</span>
+            </div>
+            <div style="font-size:0.82rem; margin-top:6px;"><strong>What to Focus on This Year:</strong> ${esc(birthNum.pyInfo.yearFocus)}</div>
+          </div>
+        </div>
+
+        <div class="study-only cancellation-box partial" style="margin-top:12px;">
+          <div class="step-box-label">📜 Pandit / Shastra Correspondence &amp; Graha Friendship</div>
+          <div>${esc(birthNum.lagnaCompat)}</div>
+          <div class="muted" style="margin-top:4px; font-size:0.8rem;">
+            <strong>Mulank (${birthNum.mulank})</strong> Friends: ${birthNum.mulankInfo.friends.join(', ')} · Enemies: ${birthNum.mulankInfo.enemies.join(', ') || 'None'} |
+            <strong>Bhagyank (${birthNum.bhagyank})</strong> Friends: ${birthNum.bhagyankInfo.friends.join(', ')} · Enemies: ${birthNum.bhagyankInfo.enemies.join(', ') || 'None'}
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. LO SHU GRID (3x3 MAGIC SQUARE) -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>⊞ Lo Shu Grid (3×3 Magic Square &amp; Life Planes)</span>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="chk-loshu-drivers" ${loShu.includeDrivers ? 'checked' : ''} />
+            Include Mulank (${birthNum.mulank}) &amp; Bhagyank (${birthNum.bhagyank})
+          </label>
+        </div>
+
+        <div class="grid-2" style="align-items:start; margin-top:8px;">
+          <div>
+            <div class="loshu-grid" aria-label="3x3 Lo Shu Grid">
+              ${loShu.cells.map((c) => `
+                <div class="loshu-cell ${c.status}" title="${esc(c.meaning.name)}">
+                  <div class="loshu-digits">${esc(c.repeatedText)}</div>
+                  <div class="loshu-pos-label">Pos ${c.digit} (${c.count}×)</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="muted" style="text-align:center; font-size:0.78rem;">Standard Lo Shu Layout: Top 4-9-2 · Mid 3-5-7 · Bottom 8-1-6</div>
+          </div>
+
+          <div>
+            <div class="step-box-label">Present / Repeating Amplifications</div>
+            ${loShu.repeating.length
+              ? loShu.repeating.map((r) => `<div class="drishti-item" style="border-left-color:var(--saffron);"><strong>${esc(r.text)} (${r.count}× ${esc(r.name)}):</strong> ${esc(r.repeat)}</div>`).join('')
+              : `<div class="muted" style="margin-bottom:10px;">No digits repeat multiple times—your active energies stay balanced without over-emphasis.</div>`}
+
+            <div class="step-box-label" style="margin-top:12px;">Missing Numbers (${loShu.missing.length ? loShu.missingDigitsList.join(', ') : 'None — Full Grid!'})</div>
+            ${loShu.missing.length
+              ? loShu.missing.map((m) => `<div class="drishti-item malefic"><strong>Missing ${m.digit} (${esc(m.name)}):</strong> ${esc(m.missing)}</div>`).join('')
+              : `<div class="cancellation-box cancelled">All 9 Lo Shu digits are present!</div>`}
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          ${loShu.planes.map((pl) => `
+            <div class="step-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong>${esc(pl.name)}</strong>
+                <span class="badge ${pl.presentCount === 3 ? 'badge-benefic' : (pl.presentCount >= 2 ? 'badge-gold' : 'badge-caution')}">${esc(pl.status)}</span>
+              </div>
+              <div class="font-mono muted" style="font-size:0.75rem; margin:3px 0;">Digits: ${pl.digits.join(' – ')}</div>
+              <div style="font-size:0.8rem;">${esc(pl.desc)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- 3. NAME NUMEROLOGY (CHALDEAN & PYTHAGOREAN) -->
+      <div class="card">
+        <div class="card-title">
+          <span>✍️ Name Numerology — Chaldean (1–8) &amp; Pythagorean (1–9)</span>
+          <span class="badge badge-saffron">Side-by-Side Name Tester</span>
+        </div>
+        <p class="muted" style="margin:4px 0 10px;">Compare your full birth name against a nickname, stage name, or business/brand spelling.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-num-name">Full / Preferred Name</label>
+            <input id="inp-num-name" type="text" value="${esc(primaryNameVal)}" placeholder="e.g. Nirajan Dahal" />
+          </div>
+          <div class="field">
+            <label for="inp-num-variant">Test Nickname / Brand / Spelling Variant (Optional)</label>
+            <input id="inp-num-variant" type="text" value="${esc(variantNameVal)}" placeholder="e.g. N. Dahal or brand name" />
+          </div>
+        </div>
+
+        <div id="name-numerology-results">
+          ${renderNameBlockHtml(nameNum.primary, 'Primary Name')}
+          ${nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Test') : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * 3D. LAL KITAB MODULE (HOUSES, RIN / KARMIC DEBTS & PRACTICAL UPAY)
+   */
+  function renderLalKitabPanel(state) {
+    const container = document.getElementById('lalkitab-container');
+    if (!container || !state.lalKitab) return;
+    const lk = state.lalKitab;
+
+    container.innerHTML = `
+      <div class="card-elevated" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>📕 Lal Kitab — House-Centric Kundali, Karmic Debts (Rin) &amp; Upay</span>
+          <span class="badge ${lk.activeDebts.length ? 'badge-caution' : 'badge-benefic'}">${lk.activeDebts.length} Active Rin Indicator${lk.activeDebts.length === 1 ? '' : 's'}</span>
+        </div>
+        <p style="margin:6px 0;">Unlike classical Parashari Jyotish (which focuses heavily on movable Rashi sign lordships and degrees), <strong>Lal Kitab</strong> treats the 12 houses as fixed natural seats (<em>Kalpurush</em>: House 1 = Aries through House 12 = Pisces) and reads each planet primarily by the <strong>house number it occupies</strong> and its <em>Pakka Ghar</em> (permanent home).</p>
+        <div class="muted" style="font-size:0.8rem;">⚠️ <strong>Guidance Note:</strong> ${esc(lk.disclaimer)}</div>
+      </div>
+
+      <!-- Karmic Debts (Rin) -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>⚖️ Lal Kitab Karmic Debts (Rin Audit)</span>
+          <span class="badge badge-saffron">${lk.rinList.length} Classical Checks</span>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          ${lk.rinList.map((r) => `
+            <div class="step-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong>${esc(r.name)}</strong>
+                <span class="badge ${r.active ? 'badge-caution' : 'badge-benefic'}">${r.active ? 'Active Indicator' : 'Clear'}</span>
+              </div>
+              <div class="study-only muted font-mono" style="font-size:0.74rem; margin:4px 0;">${esc(r.trigger)}</div>
+              <div style="margin-top:5px; font-size:0.84rem;">${esc(r.meaning)}</div>
+              ${r.active ? `<div class="drishti-item" style="border-left-color:var(--saffron); margin-top:8px;"><strong>Suggested Lal Kitab Upay:</strong> ${esc(r.remedy)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Lal Kitab House Placements -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>🏠 Lal Kitab House-by-House Graha Placements</span>
+          <span class="badge badge-gold">House-Centric View</span>
+        </div>
+        <div class="data-table-wrap" style="margin-top:10px;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Graha</th><th>Lal Kitab House</th><th>Parashari Sign</th><th>House Status</th><th>Lal Kitab Principle</th></tr>
+            </thead>
+            <tbody>
+              ${lk.placements.map((pl) => `
+                <tr>
+                  <td>${entityLink('planet', pl.planet, `${pl.planet} (${pl.sanskrit})`)}</td>
+                  <td><strong>${entityLink('house', pl.house, `House ${pl.house}`)}</strong></td>
+                  <td>${esc(pl.parashariSign)}</td>
+                  <td><span class="badge ${pl.isPakka ? 'badge-gold' : (pl.isFavorableHouse ? 'badge-benefic' : 'badge-caution')}">${esc(pl.status)}</span></td>
+                  <td style="white-space:normal; min-width:240px;">${esc(pl.note)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Practical Everyday Remedies -->
+      <div class="card">
+        <div class="card-title">
+          <span>🪷 Practical Lal Kitab Upay (Everyday Alignment)</span>
+          <span class="badge badge-benefic">Non-Alarmist &amp; Grounded</span>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          ${lk.remedies.map((rem) => `
+            <div class="drishti-item" style="border-left-color:var(--marigold-bright); margin-top:0;">
+              <div class="step-box-label">${esc(rem.title)}</div>
+              <div>${esc(rem.action)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   global.JyotishUI = {
     renderDailyPanel,
     renderKundaliPanel,
     renderDashaPanel,
+    renderNumerologyLoShuPanel,
+    updateNameNumerologyResults,
+    renderLalKitabPanel,
     renderMilanPanel,
     renderPrintPatrika,
     renderVargaGocharPanel,
