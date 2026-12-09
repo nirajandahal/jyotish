@@ -34,6 +34,10 @@
     return `<button type="button" class="btn-study-cta simple-only" data-action="switch-study">${esc(label || 'Switch to Study Mode: See Why & How →')}</button>`;
   }
 
+  function readDetailBtn(topicId, label) {
+    return `<button type="button" class="btn-read-detail" data-open-guide="${esc(topicId)}">${esc(label || '📖 Read in Detail →')}</button>`;
+  }
+
   /**
    * 1. DAILY HOROSCOPE & PANCHANG
    */
@@ -48,7 +52,10 @@
     banner.innerHTML = `
       <div class="card-title">
         <span>🌅 Today's Panchang (Daily Almanac) — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
-        <span class="badge badge-saffron">${esc(panchang.vara.name)}</span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="badge badge-saffron">${esc(panchang.vara.name)}</span>
+          ${readDetailBtn('panchang', '📖 Read in Detail →')}
+        </div>
       </div>
       <div class="grid-4" style="margin-top:10px;">
         <div class="step-box">
@@ -354,7 +361,10 @@
       <div class="triad-hero-card">
         <div class="card-title">
           <span>✨ Your 3-Card Cosmic Snapshot</span>
-          <span class="badge badge-gold">Namakshar: ${esc(simpleData.vibe.namakshar)}</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-gold">Namakshar: ${esc(simpleData.vibe.namakshar)}</span>
+            ${readDetailBtn('kundali', '📖 Read in Detail →')}
+          </div>
         </div>
         <div class="grid-3" style="margin-top:10px;">
           <div class="step-box">
@@ -399,7 +409,10 @@
           <button type="button" class="pill-btn ${topicTab === 'upaya' ? 'active' : ''}" data-topic-tab="upaya">🪷 Upaya (Remedies)</button>
         </div>
         <div>${topicBodyHtml}</div>
-        ${studyCtaButton('Switch to Pandit / Study Mode: See Full Proofs & Milan →')}
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+          ${readDetailBtn('yuti-drishti', '📖 How Yuti & Drishti Work →')}
+          ${studyCtaButton('Switch to Pandit / Study Mode: See Full Proofs & Milan →')}
+        </div>
       </div>
 
       <!-- Shareable Vibe Card -->
@@ -672,7 +685,10 @@
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
           <span>⏳ 5-Level Vimshottari Dasha Explorer — ${esc(currentLevelName)}</span>
-          <span class="badge badge-saffron font-mono">Moon Nakshatra: ${entityLink('nakshatra', kundali.planets.Moon.nakshatraIndex, kundali.dashaRoot.nakshatra.id)} (${kundali.dashaRoot.fracRemainingPct}% balance)</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-saffron font-mono">Moon Nakshatra: ${entityLink('nakshatra', kundali.planets.Moon.nakshatraIndex, kundali.dashaRoot.nakshatra.id)} (${kundali.dashaRoot.fracRemainingPct}% balance)</span>
+            ${readDetailBtn('dasha', '📖 Read in Detail →')}
+          </div>
         </div>
         <p class="muted" style="margin:4px 0 12px;">Click any Dasha card to inspect its Kundali interpretation in place while keeping all 9 sibling periods visible. Click <strong>"Explore Sub-Periods →"</strong> to drill through Mahadasha → Antardasha → Pratyantardasha → Sookshma → Prana.</p>
 
@@ -875,14 +891,18 @@
   }
 
   /**
-   * 6. INTERCONNECTED VEDIC ENCYCLOPEDIA
+   * 6. UNIFIED LEARN & GUIDES + VEDIC ENCYCLOPEDIA
    */
   function renderEncyclopediaPanel(state) {
-    const sub = state.encyclopediaTab || 'nakshatras';
+    const sub = state.encyclopediaTab || 'guides';
     const { kundali } = state;
+    const Learn = global.JyotishLearnGuides;
 
     let bodyHtml = '';
-    if (sub === 'nakshatras') {
+    if (sub === 'guides') {
+      const topic = state.learnTopic || 'kundali';
+      bodyHtml = Learn ? Learn.renderGuideHtml(topic, state, false) : '';
+    } else if (sub === 'nakshatras') {
       const birthNakIdx = kundali.planets.Moon.nakshatraIndex;
       bodyHtml = `
         <div class="grid-3">
@@ -958,15 +978,16 @@
     document.getElementById('encyclopedia-container').innerHTML = `
       <div class="card">
         <div class="card-title">
-          <span>📜 Interconnected Vedic Knowledge Encyclopedia</span>
+          <span>📚 Learn Jyotish, Numerology &amp; Sacred Systems</span>
           <div class="pill-row">
-            <button type="button" class="pill-btn ${sub === 'nakshatras' ? 'active' : ''}" data-enc-tab="nakshatras">27 Nakshatras &amp; 108 Padas</button>
-            <button type="button" class="pill-btn ${sub === 'planets' ? 'active' : ''}" data-enc-tab="planets">Navagraha (9 Planets)</button>
-            <button type="button" class="pill-btn ${sub === 'rashis' ? 'active' : ''}" data-enc-tab="rashis">12 Rashis</button>
-            <button type="button" class="pill-btn ${sub === 'bhavas' ? 'active' : ''}" data-enc-tab="bhavas">12 Bhavas</button>
+            <button type="button" class="pill-btn ${sub === 'guides' ? 'active' : ''}" data-enc-tab="guides">🧭 Interactive Guides</button>
+            <button type="button" class="pill-btn ${sub === 'nakshatras' ? 'active' : ''} study-only" data-enc-tab="nakshatras">27 Nakshatras &amp; 108 Padas</button>
+            <button type="button" class="pill-btn ${sub === 'planets' ? 'active' : ''} study-only" data-enc-tab="planets">Navagraha (9 Planets)</button>
+            <button type="button" class="pill-btn ${sub === 'rashis' ? 'active' : ''} study-only" data-enc-tab="rashis">12 Rashis</button>
+            <button type="button" class="pill-btn ${sub === 'bhavas' ? 'active' : ''} study-only" data-enc-tab="bhavas">12 Bhavas</button>
           </div>
         </div>
-        <p class="muted" style="margin:4px 0 14px;">Click any card to open the complete classical Jyotish Reference Drawer, including how that principle operates specifically inside your Janma Kundali.</p>
+        <p class="muted" style="margin:4px 0 14px;">Plain-English guides showing how every chart, grid, and number system works—with live examples directly from your profile.</p>
         ${bodyHtml}
       </div>
     `;
@@ -1185,13 +1206,53 @@
       `;
     }
 
+    if (!arguments[3]) {
+      drawerHistory.push({ kind: 'ref', type, id });
+    }
+    syncDrawerBackBtn();
     document.getElementById('drawer-backdrop').classList.add('open');
     const drawer = document.getElementById('ref-drawer');
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
   }
 
+  const drawerHistory = [];
+
+  function syncDrawerBackBtn() {
+    const backBtn = document.getElementById('btn-drawer-back');
+    if (backBtn) backBtn.style.display = drawerHistory.length > 1 ? 'inline-flex' : 'none';
+  }
+
+  function openGuideDrawer(topicId, state, skipPush) {
+    const Learn = global.JyotishLearnGuides;
+    if (!Learn) return;
+    const content = Learn.getGuideContent(topicId, state);
+    document.getElementById('drawer-kicker').textContent = content.kicker;
+    document.getElementById('drawer-title').textContent = content.title;
+    document.getElementById('drawer-body').innerHTML = Learn.renderGuideHtml(topicId, state, true) +
+      `<div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn-secondary" data-jump-learn="${esc(topicId)}">Open Full Learn &amp; Guides Page ↗</button>
+        <button type="button" class="btn-primary" id="btn-drawer-done">← Return to My Reading</button>
+      </div>`;
+    if (!skipPush) drawerHistory.push({ kind: 'guide', topicId });
+    syncDrawerBackBtn();
+    document.getElementById('drawer-backdrop').classList.add('open');
+    const drawer = document.getElementById('ref-drawer');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+
+  function drawerBack(state) {
+    if (drawerHistory.length <= 1) return;
+    drawerHistory.pop();
+    const prev = drawerHistory[drawerHistory.length - 1];
+    if (prev.kind === 'guide') openGuideDrawer(prev.topicId, state, true);
+    else openReferenceDrawer(prev.type, prev.id, state.kundali, true);
+  }
+
   function closeReferenceDrawer() {
+    drawerHistory.length = 0;
+    syncDrawerBackBtn();
     document.getElementById('drawer-backdrop').classList.remove('open');
     const drawer = document.getElementById('ref-drawer');
     drawer.classList.remove('open');
@@ -1301,37 +1362,76 @@
       <div class="card">
         <div class="card-title">
           <span>💞 Two-Person 36-Point Kundali Milan (Ashta Koota Matching)</span>
-          <button type="button" class="btn-secondary" id="btn-milan-sync-p1">Copy Active Profile into Partner A</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            ${readDetailBtn('milan', '📖 Read in Detail →')}
+            <button type="button" class="btn-secondary" id="btn-milan-sync-p1">Copy Active Profile into Partner A</button>
+          </div>
         </div>
         <p class="muted" style="margin:4px 0 12px;">Enter both birth profiles for complete Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot, Nadi, and Manglik compatibility analysis.</p>
 
         <form id="milan-form">
           <div class="grid-2">
-            <div class="step-box">
-              <div class="step-box-label">Partner A (Var / Partner 1)</div>
-              <div class="birth-grid" style="margin-top:6px;">
-                <div class="field"><label>Name</label><input id="milan-p1-name" type="text" value="${esc(p1.name)}" required /></div>
-                <div class="field"><label>Birth Date</label><input id="milan-p1-date" type="date" value="${p1.year}-${pad(p1.month)}-${pad(p1.day)}" required /></div>
-                <div class="field"><label>Birth Time</label><input id="milan-p1-time" type="time" step="1" value="${pad(p1.hour)}:${pad(p1.minute)}:${pad(p1.second || 0)}" required /></div>
-                <div class="field"><label>City</label><select id="milan-p1-city">${cityOptions(p1.cityId || 'kathmandu')}</select></div>
-                <div class="field"><label>Lat</label><input id="milan-p1-lat" type="number" step="0.0001" value="${p1.lat}" required /></div>
-                <div class="field"><label>Lon</label><input id="milan-p1-lon" type="number" step="0.0001" value="${p1.lon}" required /></div>
-                <div class="field"><label>UTC Offset</label><input id="milan-p1-tz" type="text" value="${p1.tz >= 0 ? '+' : '-'}${pad(Math.floor(Math.abs(p1.tz)))}:${pad(Math.round((Math.abs(p1.tz) % 1) * 60))}" required /></div>
-              </div>
-            </div>
+            ${['p1', 'p2'].map((pk) => {
+              const person = pk === 'p1' ? p1 : p2;
+              const cal = (state.milanCal && state.milanCal[pk]) || 'ad';
+              const bs = Eph.adToBs(person.year, person.month, person.day);
+              const dispY = cal === 'bs' ? bs.year : person.year;
+              const dispM = cal === 'bs' ? bs.month : person.month;
+              const dispD = cal === 'bs' ? bs.day : person.day;
+              const minY = cal === 'bs' ? 1980 : 1923;
+              const maxY = cal === 'bs' ? 2092 : 2035;
+              let yOpts = '';
+              for (let y = maxY; y >= minY; y--) yOpts += `<option value="${y}" ${y === dispY ? 'selected' : ''}>${y}</option>`;
+              const adMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+              const mOpts = cal === 'bs'
+                ? Eph.BS_MONTHS.map((bm, i) => `<option value="${i + 1}" ${(i + 1) === dispM ? 'selected' : ''}>${bm.name} (${bm.devanagari})</option>`).join('')
+                : adMonths.map((nm, i) => `<option value="${i + 1}" ${(i + 1) === dispM ? 'selected' : ''}>${nm} (${i + 1})</option>`).join('');
+              const maxD = cal === 'bs' ? Eph.getBsMonthDays(dispY, dispM) : new Date(dispY, dispM, 0).getDate();
+              let dOpts = '';
+              for (let d = 1; d <= maxD; d++) dOpts += `<option value="${d}" ${d === dispD ? 'selected' : ''}>${d}</option>`;
+              const hr24 = person.hour;
+              const ampm = hr24 >= 12 ? 'PM' : 'AM';
+              const hr12 = (hr24 % 12) === 0 ? 12 : (hr24 % 12);
+              let hOpts = '';
+              for (let h = 1; h <= 12; h++) hOpts += `<option value="${h}" ${h === hr12 ? 'selected' : ''}>${pad(h)}</option>`;
+              let minOpts = '';
+              for (let m = 0; m < 60; m++) minOpts += `<option value="${m}" ${m === person.minute ? 'selected' : ''}>${pad(m)}</option>`;
 
-            <div class="step-box">
-              <div class="step-box-label">Partner B (Vadhu / Partner 2)</div>
-              <div class="birth-grid" style="margin-top:6px;">
-                <div class="field"><label>Name</label><input id="milan-p2-name" type="text" value="${esc(p2.name)}" required /></div>
-                <div class="field"><label>Birth Date</label><input id="milan-p2-date" type="date" value="${p2.year}-${pad(p2.month)}-${pad(p2.day)}" required /></div>
-                <div class="field"><label>Birth Time</label><input id="milan-p2-time" type="time" step="1" value="${pad(p2.hour)}:${pad(p2.minute)}:${pad(p2.second || 0)}" required /></div>
-                <div class="field"><label>City</label><select id="milan-p2-city">${cityOptions(p2.cityId || 'kathmandu')}</select></div>
-                <div class="field"><label>Lat</label><input id="milan-p2-lat" type="number" step="0.0001" value="${p2.lat}" required /></div>
-                <div class="field"><label>Lon</label><input id="milan-p2-lon" type="number" step="0.0001" value="${p2.lon}" required /></div>
-                <div class="field"><label>UTC Offset</label><input id="milan-p2-tz" type="text" value="${p2.tz >= 0 ? '+' : '-'}${pad(Math.floor(Math.abs(p2.tz)))}:${pad(Math.round((Math.abs(p2.tz) % 1) * 60))}" required /></div>
-              </div>
-            </div>
+              return `
+                <div class="step-box">
+                  <div class="step-box-label">${pk === 'p1' ? 'Partner A (Var / Partner 1)' : 'Partner B (Vadhu / Partner 2)'}</div>
+                  <div class="birth-grid" style="margin-top:6px;">
+                    <div class="field"><label>Name</label><input id="milan-${pk}-name" type="text" value="${esc(person.name)}" required /></div>
+                    <div class="field" style="grid-column: span 2;">
+                      <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <label>Birth Date</label>
+                        <div class="cal-toggle">
+                          <button type="button" class="cal-btn ${cal === 'ad' ? 'active' : ''}" data-milan-cal="${pk}:ad">A.D.</button>
+                          <button type="button" class="cal-btn ${cal === 'bs' ? 'active' : ''}" data-milan-cal="${pk}:bs">B.S.</button>
+                        </div>
+                      </div>
+                      <div class="triple-select">
+                        <select id="milan-${pk}-year">${yOpts}</select>
+                        <select id="milan-${pk}-month">${mOpts}</select>
+                        <select id="milan-${pk}-day">${dOpts}</select>
+                      </div>
+                    </div>
+                    <div class="field" style="grid-column: span 2;">
+                      <label>Birth Time</label>
+                      <div class="triple-select">
+                        <select id="milan-${pk}-hour">${hOpts}</select>
+                        <select id="milan-${pk}-min">${minOpts}</select>
+                        <select id="milan-${pk}-ampm"><option value="AM" ${ampm === 'AM' ? 'selected' : ''}>AM</option><option value="PM" ${ampm === 'PM' ? 'selected' : ''}>PM</option></select>
+                      </div>
+                    </div>
+                    <div class="field"><label>City</label><select id="milan-${pk}-city">${cityOptions(person.cityId || 'kathmandu')}</select></div>
+                    <div class="field"><label>Lat</label><input id="milan-${pk}-lat" type="number" step="0.0001" value="${person.lat}" required /></div>
+                    <div class="field"><label>Lon</label><input id="milan-${pk}-lon" type="number" step="0.0001" value="${person.lon}" required /></div>
+                    <div class="field"><label>UTC Offset</label><input id="milan-${pk}-tz" type="text" value="${person.tz >= 0 ? '+' : '-'}${pad(Math.floor(Math.abs(person.tz)))}:${pad(Math.round((Math.abs(person.tz) % 1) * 60))}" required /></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
 
           <div style="margin-top:14px;">
@@ -1562,7 +1662,10 @@
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
           <span>🔢 Birth Numerology — Mulank (Driver), Bhagyank (Life Path) &amp; Year Cycle</span>
-          <span class="badge ${matchBadgeClass(birthNum.mulankBhagyankRelation)}">Mulank × Bhagyank: ${esc(birthNum.mulankBhagyankRelation)}</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="badge ${matchBadgeClass(birthNum.mulankBhagyankRelation)}">Mulank × Bhagyank: ${esc(birthNum.mulankBhagyankRelation)}</span>
+            ${readDetailBtn('birth-numerology', '📖 Read in Detail →')}
+          </div>
         </div>
 
         <div class="grid-3" style="margin-top:10px;">
@@ -1613,10 +1716,13 @@
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
           <span>⊞ Lo Shu Grid (3×3 Magic Square &amp; Life Planes)</span>
-          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
-            <input type="checkbox" id="chk-loshu-drivers" ${loShu.includeDrivers ? 'checked' : ''} />
-            Include Mulank (${birthNum.mulank}) &amp; Bhagyank (${birthNum.bhagyank})
-          </label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="chk-loshu-drivers" ${loShu.includeDrivers ? 'checked' : ''} />
+              Include Mulank (${birthNum.mulank}) &amp; Bhagyank (${birthNum.bhagyank})
+            </label>
+            ${readDetailBtn('loshu', '📖 Read in Detail →')}
+          </div>
         </div>
 
         <div class="grid-2" style="align-items:start; margin-top:8px;">
@@ -1663,7 +1769,10 @@
       <div class="card">
         <div class="card-title">
           <span>✍️ Name Numerology — Chaldean (1–8) &amp; Pythagorean (1–9)</span>
-          <span class="badge badge-saffron">Side-by-Side Name Tester</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="badge badge-saffron">Side-by-Side Name Tester</span>
+            ${readDetailBtn('name-numerology', '📖 Read in Detail →')}
+          </div>
         </div>
         <p class="muted" style="margin:4px 0 10px;">Compare your full birth name against a nickname, stage name, or business/brand spelling.</p>
 
@@ -1698,7 +1807,10 @@
       <div class="card-elevated" style="margin-bottom:18px;">
         <div class="card-title">
           <span>📕 Lal Kitab — House-Centric Kundali, Karmic Debts (Rin) &amp; Upay</span>
-          <span class="badge ${lk.activeDebts.length ? 'badge-caution' : 'badge-benefic'}">${lk.activeDebts.length} Active Rin Indicator${lk.activeDebts.length === 1 ? '' : 's'}</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="badge ${lk.activeDebts.length ? 'badge-caution' : 'badge-benefic'}">${lk.activeDebts.length} Active Rin Indicator${lk.activeDebts.length === 1 ? '' : 's'}</span>
+            ${readDetailBtn('lalkitab', '📖 Read in Detail →')}
+          </div>
         </div>
         <p style="margin:6px 0;">Unlike classical Parashari Jyotish (which focuses heavily on movable Rashi sign lordships and degrees), <strong>Lal Kitab</strong> treats the 12 houses as fixed natural seats (<em>Kalpurush</em>: House 1 = Aries through House 12 = Pisces) and reads each planet primarily by the <strong>house number it occupies</strong> and its <em>Pakka Ghar</em> (permanent home).</p>
         <div class="muted" style="font-size:0.8rem;">⚠️ <strong>Guidance Note:</strong> ${esc(lk.disclaimer)}</div>
@@ -1871,7 +1983,10 @@
       <div class="card">
         <div class="card-title">
           <span>🌙 Dream Analysis — Swapna Shastra (स्वप्न शास्त्र)</span>
-          <span class="badge badge-saffron">40+ Traditional Motifs &amp; Prahar Timing</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="badge badge-saffron">40+ Traditional Motifs &amp; Prahar Timing</span>
+            ${readDetailBtn('dream', '📖 Read in Detail →')}
+          </div>
         </div>
         <p class="muted" style="margin:4px 0 14px;">Describe your dream or tap quick Vedic symbol chips below for an interpretation adapted to your selected mode and active Kundali.</p>
 
@@ -1930,6 +2045,8 @@
     renderNewsAndApiPanel,
     downloadVibeCardPNG,
     openReferenceDrawer,
+    openGuideDrawer,
+    drawerBack,
     closeReferenceDrawer
   };
 })(window);

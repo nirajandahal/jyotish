@@ -88,7 +88,10 @@
     showGochar: false,
     dashaPath: [],
     inspectedDashaKey: null,
-    encyclopediaTab: 'nakshatras',
+    encyclopediaTab: 'guides',
+    learnTopic: 'kundali',
+    calendarMode: 'ad',
+    milanCal: { p1: 'ad', p2: 'ad' },
     birthInput: { ...DEFAULT_BIRTH_INPUT },
     milanPerson1: { ...DEFAULT_BIRTH_INPUT },
     milanPerson2: {
@@ -151,21 +154,108 @@
     sel.value = 'kathmandu';
   }
 
+  const AD_MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function populateTimePickers(hr24, min) {
+    const pad = (n) => String(n).padStart(2, '0');
+    const hSel = document.getElementById('inp-tob-hour');
+    const mSel = document.getElementById('inp-tob-min');
+    const aSel = document.getElementById('inp-tob-ampm');
+    if (!hSel || !mSel || !aSel) return;
+    hSel.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${pad(i + 1)}</option>`).join('');
+    mSel.innerHTML = Array.from({ length: 60 }, (_, i) => `<option value="${i}">${pad(i)}</option>`).join('');
+    const ampm = hr24 >= 12 ? 'PM' : 'AM';
+    const hr12 = (hr24 % 12) === 0 ? 12 : (hr24 % 12);
+    hSel.value = String(hr12);
+    mSel.value = String(min || 0);
+    aSel.value = ampm;
+  }
+
+  function populateDatePickers(calMode, dispYear, dispMonth, dispDay) {
+    const ySel = document.getElementById('inp-dob-year');
+    const mSel = document.getElementById('inp-dob-month');
+    const dSel = document.getElementById('inp-dob-day');
+    if (!ySel || !mSel || !dSel) return;
+
+    const minY = calMode === 'bs' ? 1980 : 1923;
+    const maxY = calMode === 'bs' ? 2092 : 2035;
+    let yOpts = '';
+    for (let y = maxY; y >= minY; y--) yOpts += `<option value="${y}">${y}</option>`;
+    ySel.innerHTML = yOpts;
+
+    mSel.innerHTML = calMode === 'bs'
+      ? Eph.BS_MONTHS.map((bm, i) => `<option value="${i + 1}">${bm.name} (${bm.devanagari})</option>`).join('')
+      : AD_MONTH_NAMES.map((nm, i) => `<option value="${i + 1}">${nm} (${i + 1})</option>`).join('');
+
+    const safeY = Math.max(minY, Math.min(maxY, dispYear));
+    const safeM = Math.max(1, Math.min(12, dispMonth));
+    ySel.value = String(safeY);
+    mSel.value = String(safeM);
+
+    const maxDays = calMode === 'bs' ? Eph.getBsMonthDays(safeY, safeM) : new Date(safeY, safeM, 0).getDate();
+    let dOpts = '';
+    for (let d = 1; d <= maxDays; d++) dOpts += `<option value="${d}">${d}</option>`;
+    dSel.innerHTML = dOpts;
+    dSel.value = String(Math.max(1, Math.min(maxDays, dispDay)));
+    updateDobConvertedHint();
+  }
+
+  function refreshDaysForCurrentPickerMonth() {
+    const calMode = state.calendarMode;
+    const y = Number(document.getElementById('inp-dob-year').value);
+    const m = Number(document.getElementById('inp-dob-month').value);
+    const dSel = document.getElementById('inp-dob-day');
+    const curD = Number(dSel.value) || 1;
+    const maxDays = calMode === 'bs' ? Eph.getBsMonthDays(y, m) : new Date(y, m, 0).getDate();
+    let dOpts = '';
+    for (let d = 1; d <= maxDays; d++) dOpts += `<option value="${d}">${d}</option>`;
+    dSel.innerHTML = dOpts;
+    dSel.value = String(Math.max(1, Math.min(maxDays, curD)));
+  }
+
+  function updateDobConvertedHint() {
+    const hint = document.getElementById('dob-converted-hint');
+    if (!hint) return;
+    const y = Number(document.getElementById('inp-dob-year').value);
+    const m = Number(document.getElementById('inp-dob-month').value);
+    const d = Number(document.getElementById('inp-dob-day').value);
+    if (state.calendarMode === 'bs') {
+      const ad = Eph.bsToAd(y, m, d);
+      const pad = (n) => String(n).padStart(2, '0');
+      hint.textContent = `= ${ad.year}-${pad(ad.month)}-${pad(ad.day)} A.D.`;
+    } else {
+      const bs = Eph.adToBs(y, m, d);
+      hint.textContent = `= ${bs.year} ${bs.monthName} ${bs.day} B.S. (${bs.monthDevanagari})`;
+    }
+  }
+
   function readFormIntoState() {
-    const dateVal = document.getElementById('inp-date').value || '1990-12-15';
-    const timeVal = document.getElementById('inp-time').value || '14:07:00';
-    const [y, m, d] = dateVal.split('-').map(Number);
-    const tParts = timeVal.split(':').map(Number);
+    const rawY = Number(document.getElementById('inp-dob-year').value) || 1990;
+    const rawM = Number(document.getElementById('inp-dob-month').value) || 12;
+    const rawD = Number(document.getElementById('inp-dob-day').value) || 15;
+    let adYear = rawY, adMonth = rawM, adDay = rawD;
+    if (state.calendarMode === 'bs') {
+      const conv = Eph.bsToAd(rawY, rawM, rawD);
+      adYear = conv.year;
+      adMonth = conv.month;
+      adDay = conv.day;
+    }
+    const h12 = Number(document.getElementById('inp-tob-hour').value) || 12;
+    const min = Number(document.getElementById('inp-tob-min').value) || 0;
+    const ampm = document.getElementById('inp-tob-ampm').value || 'PM';
+    let hr24 = h12 % 12;
+    if (ampm === 'PM') hr24 += 12;
+
     const latNum = parseFloat(document.getElementById('inp-lat').value);
     const lonNum = parseFloat(document.getElementById('inp-lon').value);
     state.birthInput = {
       name: document.getElementById('inp-name').value.trim() || 'Native',
-      year: y || 1990,
-      month: m || 12,
-      day: d || 15,
-      hour: Number.isFinite(tParts[0]) ? tParts[0] : 0,
-      minute: Number.isFinite(tParts[1]) ? tParts[1] : 0,
-      second: Number.isFinite(tParts[2]) ? tParts[2] : 0,
+      year: adYear,
+      month: adMonth,
+      day: adDay,
+      hour: hr24,
+      minute: min,
+      second: 0,
       lat: Number.isFinite(latNum) ? latNum : 27.7172,
       lon: Number.isFinite(lonNum) ? lonNum : 85.3240,
       tz: parseTzOffset(document.getElementById('inp-tz').value),
@@ -173,14 +263,22 @@
       trueNode: document.getElementById('inp-node').value === 'true',
       cityId: document.getElementById('inp-city').value || 'custom'
     };
+    updateDobConvertedHint();
   }
 
   function writeStateIntoForm() {
     const b = state.birthInput;
-    const pad = (n) => String(n).padStart(2, '0');
     document.getElementById('inp-name').value = b.name;
-    document.getElementById('inp-date').value = `${b.year}-${pad(b.month)}-${pad(b.day)}`;
-    document.getElementById('inp-time').value = `${pad(b.hour)}:${pad(b.minute)}:${pad(b.second || 0)}`;
+    if (state.calendarMode === 'bs') {
+      const bs = Eph.adToBs(b.year, b.month, b.day);
+      populateDatePickers('bs', bs.year, bs.month, bs.day);
+    } else {
+      populateDatePickers('ad', b.year, b.month, b.day);
+    }
+    populateTimePickers(b.hour, b.minute);
+    document.getElementById('btn-cal-ad').classList.toggle('active', state.calendarMode === 'ad');
+    document.getElementById('btn-cal-bs').classList.toggle('active', state.calendarMode === 'bs');
+
     document.getElementById('inp-lat').value = b.lat;
     document.getElementById('inp-lon').value = b.lon;
     document.getElementById('inp-tz').value = formatTzOffset(b.tz);
@@ -192,6 +290,65 @@
     } else {
       citySel.value = 'custom';
     }
+  }
+
+  function refreshMilanDays(pk) {
+    const yEl = document.getElementById(`milan-${pk}-year`);
+    const mEl = document.getElementById(`milan-${pk}-month`);
+    const dEl = document.getElementById(`milan-${pk}-day`);
+    if (!yEl || !mEl || !dEl) return;
+    const cal = (state.milanCal && state.milanCal[pk]) || 'ad';
+    const y = parseInt(yEl.value, 10) || (cal === 'bs' ? 2047 : 1990);
+    const m = parseInt(mEl.value, 10) || 1;
+    const prevD = parseInt(dEl.value, 10) || 1;
+    const maxDays = cal === 'bs' ? Eph.getBsMonthDays(y, m) : new Date(y, m, 0).getDate();
+    dEl.innerHTML = Array.from({ length: maxDays }, (_, idx) => {
+      const dd = idx + 1;
+      return `<option value="${dd}">${dd}</option>`;
+    }).join('');
+    dEl.value = String(Math.min(prevD, maxDays));
+  }
+
+  function readMilanPersonFromDom(pk) {
+    const cal = (state.milanCal && state.milanCal[pk]) || 'ad';
+    const rawY = parseInt(document.getElementById(`milan-${pk}-year`).value, 10) || (cal === 'bs' ? 2047 : 1990);
+    const rawM = parseInt(document.getElementById(`milan-${pk}-month`).value, 10) || 1;
+    const rawD = parseInt(document.getElementById(`milan-${pk}-day`).value, 10) || 1;
+    let adYear = rawY;
+    let adMonth = rawM;
+    let adDay = rawD;
+    if (cal === 'bs') {
+      const ad = Eph.bsToAd(rawY, rawM, rawD);
+      adYear = ad.year;
+      adMonth = ad.month;
+      adDay = ad.day;
+    }
+
+    const h12 = parseInt(document.getElementById(`milan-${pk}-hour`).value, 10) || 12;
+    const min = parseInt(document.getElementById(`milan-${pk}-min`).value, 10) || 0;
+    const ampm = document.getElementById(`milan-${pk}-ampm`).value || 'PM';
+    let hr24 = h12 % 12;
+    if (ampm === 'PM') hr24 += 12;
+
+    const citySel = document.getElementById(`milan-${pk}-city`);
+    const lat = parseFloat(document.getElementById(`milan-${pk}-lat`).value);
+    const lon = parseFloat(document.getElementById(`milan-${pk}-lon`).value);
+    const tzStr = document.getElementById(`milan-${pk}-tz`).value;
+    return {
+      name: (document.getElementById(`milan-${pk}-name`).value || '').trim() || (pk === 'p1' ? 'Partner A' : 'Partner B'),
+      year: adYear,
+      month: adMonth,
+      day: adDay,
+      hour: hr24,
+      minute: min,
+      second: 0,
+      lat: Number.isFinite(lat) ? lat : 27.7172,
+      lon: Number.isFinite(lon) ? lon : 85.3240,
+      tz: parseTzOffset(tzStr),
+      ayanamsaMode: state.birthInput.ayanamsaMode || 'lahiri',
+      trueNode: Boolean(state.birthInput.trueNode),
+      cityId: citySel ? citySel.value : 'kathmandu'
+    };
   }
 
   function computeNumerologyAndLalKitab() {
@@ -354,8 +511,12 @@
     if (advDetails && newMode === 'study') {
       advDetails.open = true;
     }
-    if (newMode === 'simple' && ['milan', 'varga', 'yogas', 'encyclopedia'].includes(state.activeTab)) {
+    if (newMode === 'simple' && ['milan', 'varga', 'yogas'].includes(state.activeTab)) {
       setActiveTab('kundali');
+    }
+    if (newMode === 'simple' && state.encyclopediaTab !== 'guides') {
+      state.encyclopediaTab = 'guides';
+      if (state.kundali) UI.renderEncyclopediaPanel(state);
     }
     saveProfileToStorage();
   }
@@ -455,6 +616,17 @@
       saveProfileToStorage();
     });
 
+    // A.D. / B.S. Calendar Mode Toggle on Birth Form
+    document.querySelectorAll('.cal-toggle [data-cal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextCal = btn.getAttribute('data-cal');
+        if (nextCal === state.calendarMode) return;
+        readFormIntoState();
+        state.calendarMode = nextCal;
+        writeStateIntoForm();
+      });
+    });
+
     // Auto-save any birth detail edits immediately (catches both main form and advanced details inputs)
     const birthBar = document.querySelector('.birth-bar');
     const birthForm = document.getElementById('birth-form');
@@ -468,6 +640,9 @@
       }
     });
     birthBar.addEventListener('change', (e) => {
+      if (e.target && (e.target.id === 'inp-dob-year' || e.target.id === 'inp-dob-month')) {
+        refreshDaysForCurrentPickerMonth();
+      }
       if (e.target && e.target.closest('input, select')) {
         readFormIntoState();
         saveProfileToStorage();
@@ -580,12 +755,64 @@
       UI.renderKundaliPanel(state);
     });
 
-    // Drawer close
+    // Drawer close & back
     document.getElementById('btn-close-drawer').addEventListener('click', UI.closeReferenceDrawer);
     document.getElementById('drawer-backdrop').addEventListener('click', UI.closeReferenceDrawer);
+    document.getElementById('btn-drawer-back').addEventListener('click', () => UI.drawerBack(state));
 
     // Global Click Delegation for Dynamic UI Elements
     document.addEventListener('click', async (ev) => {
+      // 0. Open In-Context "Read in Detail ->" Guide Drawer or Switch Guide Topic
+      const openGuideBtn = ev.target.closest('[data-open-guide]');
+      if (openGuideBtn) {
+        const topic = openGuideBtn.getAttribute('data-open-guide');
+        state.learnTopic = topic;
+        UI.openGuideDrawer(topic, state);
+        return;
+      }
+
+      const guideTopicBtn = ev.target.closest('[data-guide-topic]');
+      if (guideTopicBtn) {
+        const topic = guideTopicBtn.getAttribute('data-guide-topic');
+        const inDrawer = guideTopicBtn.getAttribute('data-in-drawer') === '1';
+        state.learnTopic = topic;
+        if (inDrawer) {
+          UI.openGuideDrawer(topic, state);
+        } else {
+          state.encyclopediaTab = 'guides';
+          UI.renderEncyclopediaPanel(state);
+        }
+        return;
+      }
+
+      const jumpLearnBtn = ev.target.closest('[data-jump-learn]');
+      if (jumpLearnBtn) {
+        state.learnTopic = jumpLearnBtn.getAttribute('data-jump-learn');
+        state.encyclopediaTab = 'guides';
+        UI.closeReferenceDrawer();
+        setActiveTab('encyclopedia');
+        UI.renderEncyclopediaPanel(state);
+        return;
+      }
+
+      if (ev.target.id === 'btn-drawer-done') {
+        UI.closeReferenceDrawer();
+        return;
+      }
+
+      // Milan A.D. / B.S. calendar toggle
+      const milanCalBtn = ev.target.closest('[data-milan-cal]');
+      if (milanCalBtn) {
+        const [pk, nextCal] = milanCalBtn.getAttribute('data-milan-cal').split(':');
+        if (state.milanCal[pk] !== nextCal) {
+          // Read both partners' current fields into state before re-rendering
+          state.milanPerson1 = readMilanPersonFromDom('p1');
+          state.milanPerson2 = readMilanPersonFromDom('p2');
+          state.milanCal[pk] = nextCal;
+          UI.renderMilanPanel(state);
+        }
+        return;
+      }
       // 1. Switch to Study Mode CTA inside any card
       const studyBtn = ev.target.closest('[data-action="switch-study"]');
       if (studyBtn) {
@@ -788,6 +1015,14 @@
         UI.renderNumerologyLoShuPanel(state);
         return;
       }
+      if (ev.target && (ev.target.id === 'milan-p1-year' || ev.target.id === 'milan-p1-month')) {
+        refreshMilanDays('p1');
+        return;
+      }
+      if (ev.target && (ev.target.id === 'milan-p2-year' || ev.target.id === 'milan-p2-month')) {
+        refreshMilanDays('p2');
+        return;
+      }
       if (ev.target && (ev.target.id === 'milan-p1-city' || ev.target.id === 'milan-p2-city')) {
         const prefix = ev.target.id === 'milan-p1-city' ? 'milan-p1' : 'milan-p2';
         const city = Eph.CITY_PRESETS.find((c) => c.id === ev.target.value);
@@ -846,29 +1081,8 @@
       }
       if (ev.target && ev.target.id === 'milan-form') {
         ev.preventDefault();
-        const readMilanPerson = (prefix) => {
-          const dStr = document.getElementById(`${prefix}-date`).value || '1990-12-15';
-          const tStr = document.getElementById(`${prefix}-time`).value || '12:00:00';
-          const [y, m, d] = dStr.split('-').map(Number);
-          const tp = tStr.split(':').map(Number);
-          return {
-            name: document.getElementById(`${prefix}-name`).value.trim() || prefix,
-            year: y || 1990,
-            month: m || 1,
-            day: d || 1,
-            hour: Number.isFinite(tp[0]) ? tp[0] : 12,
-            minute: Number.isFinite(tp[1]) ? tp[1] : 0,
-            second: Number.isFinite(tp[2]) ? tp[2] : 0,
-            lat: parseFloat(document.getElementById(`${prefix}-lat`).value) || 27.7172,
-            lon: parseFloat(document.getElementById(`${prefix}-lon`).value) || 85.3240,
-            tz: parseTzOffset(document.getElementById(`${prefix}-tz`).value),
-            ayanamsaMode: state.birthInput.ayanamsaMode || 'lahiri',
-            trueNode: state.birthInput.trueNode || false,
-            cityId: document.getElementById(`${prefix}-city`).value || 'custom'
-          };
-        };
-        state.milanPerson1 = readMilanPerson('milan-p1');
-        state.milanPerson2 = readMilanPerson('milan-p2');
+        state.milanPerson1 = readMilanPersonFromDom('p1');
+        state.milanPerson2 = readMilanPersonFromDom('p2');
         state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
         UI.renderMilanPanel(state);
 

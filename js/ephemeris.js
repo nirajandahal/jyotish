@@ -699,6 +699,53 @@
   }
 
   /**
+   * Inverse Bikram Sambat (B.S.) -> A.D. Converter using Sidereal Solar Sankranti
+   */
+  function findBsMonthStartJD(bsYear, bsMonth1to12) {
+    let jd = toJulianDayUTC(bsYear - 57, 4, 14, 12, 0, 0, 5.75) + (bsMonth1to12 - 1) * 30.44 + 14;
+    for (let iter = 0; iter < 15; iter++) {
+      const p = jdToDateParts(jd, 5.75);
+      const cur = adToBs(p.year, p.month, p.day);
+      const monthDiff = (bsYear - cur.year) * 12 + (bsMonth1to12 - cur.month);
+      if (monthDiff === 0) {
+        return jd - (cur.day - 1);
+      }
+      jd += monthDiff * 30.44 - (cur.day - 15);
+    }
+    return jd;
+  }
+
+  function getBsMonthDays(bsYear, bsMonth1to12) {
+    const startJD = findBsMonthStartJD(bsYear, bsMonth1to12);
+    let days = 28;
+    for (let d = 29; d <= 32; d++) {
+      const p = jdToDateParts(startJD + (d - 1), 5.75);
+      const check = adToBs(p.year, p.month, p.day);
+      if (check.year === bsYear && check.month === bsMonth1to12 && check.day === d) {
+        days = d;
+      } else {
+        break;
+      }
+    }
+    return days;
+  }
+
+  function bsToAd(bsYear, bsMonth1to12, bsDay) {
+    const startJD = findBsMonthStartJD(bsYear, bsMonth1to12);
+    const maxDays = getBsMonthDays(bsYear, bsMonth1to12);
+    const clampedDay = Math.max(1, Math.min(maxDays, Number(bsDay) || 1));
+    const targetJD = startJD + (clampedDay - 1);
+    const adParts = jdToDateParts(targetJD, 5.75);
+    return {
+      year: adParts.year,
+      month: adParts.month,
+      day: adParts.day,
+      clampedBsDay: clampedDay,
+      maxBsDays: maxDays
+    };
+  }
+
+  /**
    * City presets (Global + South Asia)
    */
   const CITY_PRESETS = [
@@ -735,6 +782,8 @@
     calculatePositions,
     calculatePanchang,
     adToBs,
+    bsToAd,
+    getBsMonthDays,
     BS_MONTHS,
     CITY_PRESETS,
     COMBUSTION_ORBS

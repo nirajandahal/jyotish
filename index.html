@@ -47,7 +47,7 @@
       <button type="button" class="nav-tab study-only" data-tab="milan">💞 Kundali Milan (36-Pt Match)</button>
       <button type="button" class="nav-tab study-only" data-tab="varga">◈ Shodashvarga (Divisional Charts)</button>
       <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
-      <button type="button" class="nav-tab study-only" data-tab="encyclopedia">📜 Jyotish Encyclopedia</button>
+      <button type="button" class="nav-tab" data-tab="encyclopedia">📚 Learn &amp; Guides</button>
       <button type="button" class="nav-tab" data-tab="news">📡 Cosmic News &amp; APIs</button>
     </nav>
   </header>
@@ -69,23 +69,45 @@
       </div>
 
       <div id="birth-editor-panel" class="birth-editor-panel" hidden>
-        <form id="birth-form" class="birth-grid">
+        <form id="birth-form" class="birth-grid birth-grid-simple">
           <div class="field">
             <label for="inp-name">Your Name</label>
             <input id="inp-name" type="text" value="Nirajan Dahal" placeholder="Your Name" />
           </div>
-          <div class="field">
-            <label for="inp-date">Birth Date</label>
-            <input id="inp-date" type="date" value="1990-12-15" required />
+
+          <div class="field dob-field">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <label for="inp-dob-year">Birth Date</label>
+              <div class="cal-toggle" role="group" aria-label="Calendar System">
+                <button type="button" class="cal-btn active" id="btn-cal-ad" data-cal="ad">A.D.</button>
+                <button type="button" class="cal-btn" id="btn-cal-bs" data-cal="bs">B.S. (नेपाली)</button>
+              </div>
+            </div>
+            <div class="triple-select">
+              <select id="inp-dob-year" aria-label="Birth Year"></select>
+              <select id="inp-dob-month" aria-label="Birth Month"></select>
+              <select id="inp-dob-day" aria-label="Birth Day"></select>
+            </div>
+            <div class="muted font-mono" id="dob-converted-hint" style="font-size:0.72rem; margin-top:2px;"></div>
           </div>
-          <div class="field">
-            <label for="inp-time">Birth Time (24h)</label>
-            <input id="inp-time" type="time" step="1" value="14:07:00" required />
+
+          <div class="field tob-field">
+            <label for="inp-tob-hour">Birth Time</label>
+            <div class="triple-select">
+              <select id="inp-tob-hour" aria-label="Birth Hour"></select>
+              <select id="inp-tob-min" aria-label="Birth Minute"></select>
+              <select id="inp-tob-ampm" aria-label="AM or PM">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </div>
           </div>
+
           <div class="field">
             <label for="inp-city">Birth City</label>
             <select id="inp-city"></select>
           </div>
+
           <div class="field">
             <button type="submit" class="btn-primary" style="width:100%;">✨ Compute Kundali</button>
           </div>
@@ -252,13 +274,16 @@
 
   <!-- Interconnected Jyotish Reference Slide-Over Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop"></div>
-  <aside id="ref-drawer" class="ref-drawer" aria-label="Jyotish Reference Drawer">
+  <aside id="ref-drawer" class="ref-drawer" aria-label="Jyotish Reference &amp; Study Drawer">
     <div class="ref-drawer-head">
       <div>
         <div id="drawer-kicker" class="muted" style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em;"></div>
         <h2 id="drawer-title" class="font-vedic" style="margin:2px 0 0; font-size:1.15rem;"></h2>
       </div>
-      <button type="button" class="btn-secondary" id="btn-close-drawer">✕ Close</button>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn-secondary" id="btn-drawer-back" style="display:none; padding:6px 10px; font-size:0.78rem;">← Back</button>
+        <button type="button" class="btn-secondary" id="btn-close-drawer">✕ Close</button>
+      </div>
     </div>
     <div id="drawer-body" class="ref-drawer-body"></div>
   </aside>
@@ -270,6 +295,7 @@
   <script src="js/jyotish-engine.js"></script>
   <script src="js/numerology-lalkitab.js"></script>
   <script src="js/swapna-shastra.js"></script>
+  <script src="js/learn-guides.js"></script>
   <script src="js/api-news.js"></script>
   <script src="js/chart-svg.js"></script>
   <script src="js/ui.js"></script>

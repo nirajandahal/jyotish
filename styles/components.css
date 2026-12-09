@@ -427,6 +427,8 @@ body[data-mode="study"] .simple-only {
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .badge-saffron { background: rgba(255, 107, 0, 0.16); color: var(--saffron); border: 1px solid rgba(255, 107, 0, 0.35); }
@@ -867,7 +869,7 @@ body[data-mode="study"] .simple-only {
   position: fixed;
   top: 0;
   right: 0;
-  width: min(540px, 95vw);
+  width: min(680px, 95vw);
   height: 100vh;
   background: var(--bg-surface);
   border-left: 1px solid var(--border-strong);
@@ -1403,4 +1405,97 @@ body[data-mode="study"] .simple-only {
   .field textarea {
     font-size: 16px;
   }
+  .birth-grid-simple {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   Simple Date/Time Pickers (A.D. / B.S. Toggle + Year-Month-Day) & Learn Guides
+   ========================================================================== */
+.birth-grid-simple {
+  grid-template-columns: minmax(140px, 1.1fr) minmax(240px, 1.7fr) minmax(195px, 1.3fr) minmax(155px, 1.1fr) auto;
+}
+
+@media (max-width: 1120px) {
+  .birth-grid-simple {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cal-toggle {
+  display: inline-flex;
+  border-radius: 999px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  padding: 2px;
+  gap: 2px;
+}
+
+.cal-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cal-btn.active {
+  background: var(--saffron);
+  color: #FFFFFF;
+}
+
+.triple-select {
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr 0.8fr;
+  gap: 6px;
+}
+
+.triple-select select {
+  padding: 8px 6px;
+}
+
+.btn-read-detail {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--marigold-bright);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.btn-read-detail:hover {
+  background: var(--marigold);
+  color: #181310;
+}
+
+.personal-signifies-box {
+  margin: 12px 0;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 107, 0, 0.14), rgba(245, 158, 11, 0.10));
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--saffron);
+}
+
+.house-map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 640px) {
+  .house-map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
