@@ -38,6 +38,8 @@
   }
 
   const PROFILE_STORAGE_KEY = 'jyotish_user_profile_v1';
+  const SAVED_PROFILES_KEY = 'jyotish_saved_profiles_v1';
+  const FEEDBACK_STORAGE_KEY = 'jyotish_beta_feedback_v1';
 
   const DEFAULT_BIRTH_INPUT = {
     name: 'Nirajan Dahal',
@@ -47,6 +49,7 @@
     hour: 14,
     minute: 7,
     second: 0,
+    unknownTime: false,
     lat: 27.7172,
     lon: 85.3240,
     tz: 5.75,
@@ -54,6 +57,33 @@
     trueNode: false,
     cityId: 'kathmandu'
   };
+
+  function loadSavedProfiles() {
+    try {
+      const raw = localStorage.getItem(SAVED_PROFILES_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (_) { return []; }
+  }
+
+  function saveProfilesList(list) {
+    try {
+      localStorage.setItem(SAVED_PROFILES_KEY, JSON.stringify(list.slice(0, 5)));
+    } catch (_) { /* ignore */ }
+  }
+
+  function loadFeedbackStore() {
+    try {
+      const raw = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : { votes: {}, notes: [] };
+    } catch (_) { return { votes: {}, notes: [] }; }
+  }
+
+  function saveFeedbackStore(store) {
+    try {
+      localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(store));
+    } catch (_) { /* ignore */ }
+  }
 
   function saveProfileToStorage() {
     try {
@@ -147,11 +177,90 @@
   }
 
   function populateCities() {
-    const sel = document.getElementById('inp-city');
-    sel.innerHTML = Eph.CITY_PRESETS.map((c) =>
-      `<option value="${c.id}">${c.name} (${c.tzLabel})</option>`
-    ).join('') + '<option value="custom">Custom Coordinates</option>';
-    sel.value = 'kathmandu';
+    const b = state.birthInput;
+    const city = Eph.CITY_PRESETS.find((c) => c.id === b.cityId);
+    const searchEl = document.getElementById('inp-city-search');
+    const hidEl = document.getElementById('inp-city');
+    if (searchEl) searchEl.value = city ? `${city.name} (${city.tzLabel})` : `${b.lat.toFixed(2)}, ${b.lon.toFixed(2)}`;
+    if (hidEl) hidEl.value = city ? city.id : 'custom';
+  }
+
+  function renderCitySuggestions(query) {
+    const box = document.getElementById('city-suggestions');
+    if (!box) return;
+    const q = String(query || '').trim().toLowerCase();
+    const matches = q
+      ? Eph.CITY_PRESETS.filter((c) => c.name.toLowerCase().includes(q) || c.tzLabel.includes(q))
+      : Eph.CITY_PRESETS.slice(0, 10);
+    if (!matches.length) {
+      box.innerHTML = `<div class="muted" style="padding:10px 12px; font-size:0.8rem;">No matching preset city — open <strong>Advanced Coordinates</strong> below to enter custom Lat/Lon.</div>`;
+    } else {
+      box.innerHTML = matches.slice(0, 10).map((c) => `
+        <button type="button" class="city-option" data-city-pick="${c.id}" role="option">
+          <span>${c.name}</span>
+          <span class="font-mono muted" style="font-size:0.75rem;">${c.tzLabel}</span>
+        </button>
+      `).join('');
+    }
+    box.classList.add('open');
+  }
+
+  function applyCitySelection(cityId) {
+    const city = Eph.CITY_PRESETS.find((c) => c.id === cityId);
+    const box = document.getElementById('city-suggestions');
+    if (box) box.classList.remove('open');
+    if (!city) return;
+    document.getElementById('inp-city').value = city.id;
+    document.getElementById('inp-city-search').value = `${city.name} (${city.tzLabel})`;
+    document.getElementById('inp-lat').value = city.lat;
+    document.getElementById('inp-lon').value = city.lon;
+    document.getElementById('inp-tz').value = city.tzLabel;
+    readFormIntoState();
+    saveProfileToStorage();
+  }
+
+  function renderSavedProfilesUI() {
+    const profiles = loadSavedProfiles();
+    const sel = document.getElementById('header-saved-profiles');
+    if (sel) {
+      const opts = [
+        `<option value="">Saved Charts (${profiles.length}/5)</option>`,
+        ...profiles.map((p) => `<option value="${p.id}">${p.label}</option>`)
+      ];
+      sel.innerHTML = opts.join('');
+    }
+    const bar = document.getElementById('saved-profiles-bar');
+    if (bar) {
+      if (!profiles.length) {
+        bar.innerHTML = `<span class="muted" style="font-size:0.78rem;">💡 Tip: Click <strong>💾 Save Chart</strong> anytime to store up to 5 birth charts locally on this device.</span>`;
+      } else {
+        bar.innerHTML = `<span class="muted" style="font-size:0.76rem; font-weight:700;">SAVED PROFILES:</span>` +
+          profiles.map((p) => `
+            <span class="pill-btn" style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px;">
+              <span data-load-profile="${p.id}" style="cursor:pointer;">${p.label}</span>
+              <button type="button" data-delete-profile="${p.id}" title="Delete saved chart" style="border:none; background:transparent; color:var(--text-muted); cursor:pointer; padding:0 2px; font-weight:700;">✕</button>
+            </span>
+          `).join('');
+      }
+    }
+  }
+
+  function saveCurrentProfileToList() {
+    readFormIntoState();
+    const b = state.birthInput;
+    const list = loadSavedProfiles();
+    const id = `prof_${Date.now()}`;
+    const label = `${b.name} (${b.year}-${String(b.month).padStart(2, '0')}-${String(b.day).padStart(2, '0')})`;
+    // Deduplicate same name+date if re-saving
+    const filtered = list.filter((p) => !(p.birthInput && p.birthInput.name === b.name && p.birthInput.year === b.year && p.birthInput.month === b.month && p.birthInput.day === b.day));
+    filtered.unshift({ id, label, birthInput: { ...b } });
+    saveProfilesList(filtered.slice(0, 5));
+    renderSavedProfilesUI();
+    const btn = document.getElementById('btn-save-profile');
+    if (btn) {
+      btn.textContent = '✓ Chart Saved!';
+      setTimeout(() => { btn.textContent = '💾 Save Chart'; }, 1800);
+    }
   }
 
   const AD_MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -240,11 +349,17 @@
       adMonth = conv.month;
       adDay = conv.day;
     }
-    const h12 = Number(document.getElementById('inp-tob-hour').value) || 12;
-    const min = Number(document.getElementById('inp-tob-min').value) || 0;
-    const ampm = document.getElementById('inp-tob-ampm').value || 'PM';
-    let hr24 = h12 % 12;
-    if (ampm === 'PM') hr24 += 12;
+    const unkEl = document.getElementById('chk-unknown-time');
+    const isUnknown = unkEl ? unkEl.checked : false;
+    let hr24 = 12;
+    let min = 0;
+    if (!isUnknown) {
+      const h12 = Number(document.getElementById('inp-tob-hour').value) || 12;
+      min = Number(document.getElementById('inp-tob-min').value) || 0;
+      const ampm = document.getElementById('inp-tob-ampm').value || 'PM';
+      hr24 = h12 % 12;
+      if (ampm === 'PM') hr24 += 12;
+    }
 
     const latNum = parseFloat(document.getElementById('inp-lat').value);
     const lonNum = parseFloat(document.getElementById('inp-lon').value);
@@ -256,6 +371,7 @@
       hour: hr24,
       minute: min,
       second: 0,
+      unknownTime: isUnknown,
       lat: Number.isFinite(latNum) ? latNum : 27.7172,
       lon: Number.isFinite(lonNum) ? lonNum : 85.3240,
       tz: parseTzOffset(document.getElementById('inp-tz').value),
@@ -275,7 +391,11 @@
     } else {
       populateDatePickers('ad', b.year, b.month, b.day);
     }
-    populateTimePickers(b.hour, b.minute);
+    populateTimePickers(b.unknownTime ? 12 : b.hour, b.unknownTime ? 0 : b.minute);
+    const unkEl = document.getElementById('chk-unknown-time');
+    const tobWrap = document.getElementById('tob-selects-wrap');
+    if (unkEl) unkEl.checked = Boolean(b.unknownTime);
+    if (tobWrap) tobWrap.classList.toggle('tob-selects-dimmed', Boolean(b.unknownTime));
     document.getElementById('btn-cal-ad').classList.toggle('active', state.calendarMode === 'ad');
     document.getElementById('btn-cal-bs').classList.toggle('active', state.calendarMode === 'bs');
 
@@ -284,11 +404,15 @@
     document.getElementById('inp-tz').value = formatTzOffset(b.tz);
     document.getElementById('inp-ayanamsa').value = b.ayanamsaMode;
     document.getElementById('inp-node').value = b.trueNode ? 'true' : 'mean';
-    const citySel = document.getElementById('inp-city');
-    if (b.cityId && Array.from(citySel.options).some((o) => o.value === b.cityId)) {
-      citySel.value = b.cityId;
+    const cityObj = Eph.CITY_PRESETS.find((c) => c.id === b.cityId);
+    const cityInput = document.getElementById('inp-city');
+    const citySearch = document.getElementById('inp-city-search');
+    if (cityObj) {
+      if (cityInput) cityInput.value = cityObj.id;
+      if (citySearch) citySearch.value = `${cityObj.name} (${cityObj.tzLabel})`;
     } else {
-      citySel.value = 'custom';
+      if (cityInput) cityInput.value = 'custom';
+      if (citySearch) citySearch.value = `${b.lat.toFixed(2)}, ${b.lon.toFixed(2)}`;
     }
   }
 
@@ -387,8 +511,12 @@
     const cityObj = Eph.CITY_PRESETS.find((c) => c.id === b.cityId);
     const cityLabel = cityObj ? cityObj.name.split(',')[0] : `${b.lat.toFixed(2)}, ${b.lon.toFixed(2)}`;
     document.getElementById('profile-summary-name').textContent = b.name;
+    const timeLabel = b.unknownTime ? 'Noon / Moon Chart' : `${pad(b.hour)}:${pad(b.minute)}`;
+    const lagnaLabel = b.unknownTime
+      ? `Chandra Moon Chart (${state.kundali.planets.Moon.rashi.id})`
+      : `${state.kundali.lagna.rashi.id} Lagna (Rising) · ${state.kundali.planets.Moon.rashi.id} Rashi (${state.kundali.planets.Moon.nakshatra.id})`;
     document.getElementById('active-profile-meta').textContent =
-      `${b.day} ${months[b.month - 1]} ${b.year} · ${pad(b.hour)}:${pad(b.minute)} · ${cityLabel} · ${state.kundali.lagna.rashi.id} Lagna (Rising) · ${state.kundali.planets.Moon.rashi.id} Rashi (${state.kundali.planets.Moon.nakshatra.id})`;
+      `${b.day} ${months[b.month - 1]} ${b.year} · ${timeLabel} · ${cityLabel} · ${lagnaLabel}`;
 
     renderAllPanels();
   }
@@ -518,6 +646,7 @@
       state.encyclopediaTab = 'guides';
       if (state.kundali) UI.renderEncyclopediaPanel(state);
     }
+    if (state.kundali) UI.renderDreamPanel(state);
     saveProfileToStorage();
   }
 
@@ -541,7 +670,7 @@
       label.textContent = 'Temple Night';
     } else {
       icon.textContent = '☀️';
-      label.textContent = 'Bhojpatra Light';
+      label.textContent = 'Parchment Light';
     }
     saveProfileToStorage();
   }
@@ -602,19 +731,71 @@
       setBirthEditorOpen(panel.hidden);
     });
 
-    // City Preset Selector
-    document.getElementById('inp-city').addEventListener('change', (e) => {
-      const city = Eph.CITY_PRESETS.find((c) => c.id === e.target.value);
-      if (city) {
-        document.getElementById('inp-lat').value = city.lat;
-        document.getElementById('inp-lon').value = city.lon;
-        document.getElementById('inp-tz').value = city.tzLabel;
-      } else if (e.target.value === 'custom') {
-        document.getElementById('advanced-coords-details').open = true;
-      }
-      readFormIntoState();
-      saveProfileToStorage();
-    });
+    // City Search Autocomplete
+    const citySearchInput = document.getElementById('inp-city-search');
+    if (citySearchInput) {
+      citySearchInput.addEventListener('focus', () => {
+        citySearchInput.select();
+        renderCitySuggestions('');
+      });
+      citySearchInput.addEventListener('input', (e) => {
+        renderCitySuggestions(e.target.value);
+      });
+      citySearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const first = document.querySelector('#city-suggestions [data-city-pick]');
+          if (first && document.getElementById('city-suggestions').classList.contains('open')) {
+            e.preventDefault();
+            applyCitySelection(first.getAttribute('data-city-pick'));
+          }
+        }
+      });
+    }
+
+    // Unknown Birth Time ("Use noon & Moon chart") toggle
+    const chkUnknownTime = document.getElementById('chk-unknown-time');
+    if (chkUnknownTime) {
+      chkUnknownTime.addEventListener('change', (e) => {
+        const isUnknown = e.target.checked;
+        if (isUnknown) {
+          populateTimePickers(12, 0);
+          state.activeChartVarga = 'Chandra';
+        } else {
+          state.activeChartVarga = 'D1';
+        }
+        const wrap = document.getElementById('tob-selects-wrap');
+        if (wrap) wrap.classList.toggle('tob-selects-dimmed', isUnknown);
+        readFormIntoState();
+        saveProfileToStorage();
+        recomputeAll(false);
+      });
+    }
+
+    // Saved Profiles: Save Button + Header Dropdown Switcher
+    const btnSaveProf = document.getElementById('btn-save-profile');
+    if (btnSaveProf) {
+      btnSaveProf.addEventListener('click', saveCurrentProfileToList);
+    }
+    const headerProfSel = document.getElementById('header-saved-profiles');
+    if (headerProfSel) {
+      headerProfSel.addEventListener('change', (e) => {
+        const id = e.target.value;
+        if (!id) return;
+        const found = loadSavedProfiles().find((p) => p.id === id);
+        if (found && found.birthInput) {
+          state.birthInput = { ...DEFAULT_BIRTH_INPUT, ...found.birthInput };
+          state.activeChartVarga = state.birthInput.unknownTime ? 'Chandra' : 'D1';
+          state.nameNumInput = undefined;
+          state.dashaPath = [];
+          state.inspectedDashaKey = null;
+          state.lockedHouse = null;
+          writeStateIntoForm();
+          saveProfileToStorage();
+          recomputeAll(true);
+        }
+        e.target.value = '';
+      });
+    }
 
     // A.D. / B.S. Calendar Mode Toggle on Birth Form
     document.querySelectorAll('.cal-toggle [data-cal]').forEach((btn) => {
@@ -633,8 +814,10 @@
     birthBar.addEventListener('input', (e) => {
       if (e.target && (e.target.id === 'inp-lat' || e.target.id === 'inp-lon' || e.target.id === 'inp-tz')) {
         document.getElementById('inp-city').value = 'custom';
+        const cs = document.getElementById('inp-city-search');
+        if (cs) cs.value = 'Custom Coordinates';
       }
-      if (e.target && e.target.closest('input, select')) {
+      if (e.target && e.target.id !== 'inp-city-search' && e.target.closest('input, select')) {
         readFormIntoState();
         saveProfileToStorage();
       }
@@ -697,8 +880,8 @@
       recomputeAll(true);
     });
 
-    // Load Classic Sample Chart (Karkataka/Simha Example with rich Yogas & Conjunctions)
-    document.getElementById('btn-sample-chart').addEventListener('click', () => {
+    // Load Classic Sample Chart (used by both inline Try Sample Chart & Advanced Coords button)
+    function loadSampleChartAndRender() {
       state.birthInput = {
         name: 'Sample Scholar Chart',
         year: 1990,
@@ -707,6 +890,7 @@
         hour: 9,
         minute: 15,
         second: 0,
+        unknownTime: false,
         lat: 28.6139,
         lon: 77.2090,
         tz: 5.5,
@@ -714,13 +898,20 @@
         trueNode: false,
         cityId: 'new_delhi'
       };
+      state.activeChartVarga = 'D1';
       writeStateIntoForm();
       saveProfileToStorage();
       state.nameNumInput = undefined;
       state.dashaPath = [];
       state.inspectedDashaKey = null;
+      state.lockedHouse = null;
       recomputeAll(true);
-    });
+      setBirthEditorOpen(false);
+    }
+
+    document.getElementById('btn-sample-chart').addEventListener('click', loadSampleChartAndRender);
+    const btnSampleInline = document.getElementById('btn-sample-chart-inline');
+    if (btnSampleInline) btnSampleInline.addEventListener('click', loadSampleChartAndRender);
 
     // Reset to Default Profile
     document.getElementById('btn-reset-default').addEventListener('click', () => {
@@ -755,13 +946,137 @@
       UI.renderKundaliPanel(state);
     });
 
-    // Drawer close & back
+    // Drawer close & back + Mobile Bottom Sheet + Feedback Modal
     document.getElementById('btn-close-drawer').addEventListener('click', UI.closeReferenceDrawer);
     document.getElementById('drawer-backdrop').addEventListener('click', UI.closeReferenceDrawer);
     document.getElementById('btn-drawer-back').addEventListener('click', () => UI.drawerBack(state));
+    const sheetBackdrop = document.getElementById('mobile-sheet-backdrop');
+    if (sheetBackdrop) sheetBackdrop.addEventListener('click', UI.closeMobileHouseSheet);
+
+    let pendingFeedbackCardKey = '';
+    const closeFbModal = () => {
+      const m = document.getElementById('feedback-note-modal');
+      if (m) m.classList.remove('open');
+    };
+    const btnCloseFb = document.getElementById('btn-close-feedback-modal');
+    const btnCancelFb = document.getElementById('btn-cancel-feedback-modal');
+    const btnSubmitFb = document.getElementById('btn-submit-feedback-modal');
+    if (btnCloseFb) btnCloseFb.addEventListener('click', closeFbModal);
+    if (btnCancelFb) btnCancelFb.addEventListener('click', closeFbModal);
+    if (btnSubmitFb) {
+      btnSubmitFb.addEventListener('click', () => {
+        const noteEl = document.getElementById('inp-feedback-note');
+        const noteText = (noteEl && noteEl.value || '').trim();
+        const store = loadFeedbackStore();
+        store.notes = store.notes || [];
+        if (noteText) {
+          store.notes.unshift({ card: pendingFeedbackCardKey, note: noteText, at: new Date().toISOString() });
+          store.notes = store.notes.slice(0, 40);
+          saveFeedbackStore(store);
+        }
+        if (noteEl) noteEl.value = '';
+        closeFbModal();
+      });
+    }
+
+    // Inline Jargon Glossary Popover (Study Mode hover/focus/tap)
+    document.addEventListener('mouseover', (ev) => {
+      const term = ev.target && ev.target.closest && ev.target.closest('.jargon-term');
+      if (term) UI.showGlossaryPopover(term, ev);
+    });
+    document.addEventListener('mouseout', (ev) => {
+      const term = ev.target && ev.target.closest && ev.target.closest('.jargon-term');
+      if (term) UI.hideGlossaryPopover();
+    });
+    document.addEventListener('focusin', (ev) => {
+      const term = ev.target && ev.target.closest && ev.target.closest('.jargon-term');
+      if (term) UI.showGlossaryPopover(term, ev);
+    });
+    document.addEventListener('focusout', (ev) => {
+      const term = ev.target && ev.target.closest && ev.target.closest('.jargon-term');
+      if (term) UI.hideGlossaryPopover();
+    });
 
     // Global Click Delegation for Dynamic UI Elements
     document.addEventListener('click', async (ev) => {
+      // City autocomplete pick / outside click dismissal
+      const cityPick = ev.target.closest('[data-city-pick]');
+      if (cityPick) {
+        applyCitySelection(cityPick.getAttribute('data-city-pick'));
+        return;
+      }
+      if (!ev.target.closest('.city-autocomplete-wrap')) {
+        const sugBox = document.getElementById('city-suggestions');
+        if (sugBox) sugBox.classList.remove('open');
+      }
+
+      // Glossary popover tap for mobile/touch users
+      const glossaryTerm = ev.target.closest('.jargon-term');
+      if (glossaryTerm) {
+        ev.stopPropagation();
+        UI.showGlossaryPopover(glossaryTerm, ev);
+        return;
+      } else {
+        UI.hideGlossaryPopover();
+      }
+
+      // Close mobile bottom sheet button
+      if (ev.target.closest('[data-close-sheet]')) {
+        UI.closeMobileHouseSheet();
+        return;
+      }
+
+      // Saved Profile pill click / delete
+      const loadProfBtn = ev.target.closest('[data-load-profile]');
+      if (loadProfBtn) {
+        const id = loadProfBtn.getAttribute('data-load-profile');
+        const found = loadSavedProfiles().find((p) => p.id === id);
+        if (found && found.birthInput) {
+          state.birthInput = { ...DEFAULT_BIRTH_INPUT, ...found.birthInput };
+          state.activeChartVarga = state.birthInput.unknownTime ? 'Chandra' : 'D1';
+          state.nameNumInput = undefined;
+          state.dashaPath = [];
+          state.inspectedDashaKey = null;
+          state.lockedHouse = null;
+          writeStateIntoForm();
+          saveProfileToStorage();
+          recomputeAll(true);
+        }
+        return;
+      }
+      const delProfBtn = ev.target.closest('[data-delete-profile]');
+      if (delProfBtn) {
+        const id = delProfBtn.getAttribute('data-delete-profile');
+        const nextList = loadSavedProfiles().filter((p) => p.id !== id);
+        saveProfilesList(nextList);
+        renderSavedProfilesUI();
+        return;
+      }
+
+      // Per-Card Micro-Feedback Bar
+      const fbBtn = ev.target.closest('[data-feedback-vote]');
+      if (fbBtn) {
+        const vote = fbBtn.getAttribute('data-feedback-vote');
+        const cardKey = fbBtn.getAttribute('data-feedback-card') || 'general';
+        const store = loadFeedbackStore();
+        store.votes = store.votes || {};
+        store.votes[cardKey] = vote;
+        saveFeedbackStore(store);
+        const bar = fbBtn.closest('.feedback-bar');
+        if (bar) {
+          bar.querySelectorAll('[data-feedback-vote]').forEach((b) => {
+            b.classList.toggle('voted', b === fbBtn);
+          });
+          const status = bar.querySelector('.feedback-status');
+          if (status) status.textContent = vote === 'up' ? 'Thanks for confirming!' : 'Noted — feedback recorded.';
+        }
+        if (vote === 'unclear') {
+          pendingFeedbackCardKey = cardKey;
+          const modal = document.getElementById('feedback-note-modal');
+          if (modal) modal.classList.add('open');
+        }
+        return;
+      }
       // 0. Open In-Context "Read in Detail ->" Guide Drawer or Switch Guide Topic
       const openGuideBtn = ev.target.closest('[data-open-guide]');
       if (openGuideBtn) {
@@ -1128,7 +1443,9 @@
     state.dreamForm.name = state.birthInput.name || '';
     state.milanPerson1 = { ...state.birthInput };
     state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
+    if (state.birthInput.unknownTime) state.activeChartVarga = 'Chandra';
     writeStateIntoForm();
+    renderSavedProfilesUI();
     bindEvents();
     recomputeAll(true);
     refreshCosmicNews();

@@ -1239,6 +1239,16 @@
    * Beginner-Friendly Simple Mode: "About You" Personality Narrative,
    * Topic Tab Readings (Career, Love, Health, Upaya), and Shareable Vibe Card Data.
    */
+  function ord(n) {
+    const mod100 = n % 100;
+    if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+    const mod10 = n % 10;
+    if (mod10 === 1) return `${n}st`;
+    if (mod10 === 2) return `${n}nd`;
+    if (mod10 === 3) return `${n}rd`;
+    return `${n}th`;
+  }
+
   function buildSimpleProfileContent(kundali, activeMD, activeAD) {
     const lagnaR = kundali.lagna.rashi;
     const lagnaLord = kundali.planets[kundali.lagna.lordId];
@@ -1248,6 +1258,7 @@
     const jupP = kundali.planets.Jupiter;
     const satP = kundali.planets.Saturn;
     const marsP = kundali.planets.Mars;
+    const isUnknownTime = Boolean(kundali.birthInput && kundali.birthInput.unknownTime);
 
     const h10 = kundali.houses[9];
     const h10Lord = kundali.planets[h10.lordId];
@@ -1255,32 +1266,41 @@
     const h7Lord = kundali.planets[h7.lordId];
     const h6 = kundali.houses[5];
 
-    const aboutParagraph1 = `Your public style and life instinct are shaped by ${lagnaR.id} (${lagnaR.english}) rising—making you naturally ${lagnaR.traits.toLowerCase()}. Because your rising ruler ${lagnaLord.id} sits in your ${lagnaLord.d1House}th house (${HOUSE_PLAIN_DOMAINS[lagnaLord.d1House].split(',')[0]}), your personal growth revolves heavily around ${HOUSE_PLAIN_DOMAINS[lagnaLord.d1House]}.`;
+    const aboutParagraph1 = isUnknownTime
+      ? `Because your exact birth time is unknown, your reading centers on your emotional Moon Sign (${moonP.rashi.english}) and Sun Sign (${sunP.rashi.english}). Your inner nature is grounded and intuitive, with a core focus on emotional authenticity and steady personal growth.`
+      : `First impressions & daily vibe: With ${lagnaR.english} rising, you naturally come across as ${lagnaR.traits.toLowerCase()}. Your main life momentum leans heavily toward ${HOUSE_PLAIN_DOMAINS[lagnaLord.d1House]}, shaping what fulfills you most over time.`;
 
-    const aboutParagraph2 = `Inside, your mind and emotional rhythm flow through ${moonP.rashi.id} (${moonP.rashi.english}) in ${moonP.nakshatra.id} Nakshatra (Pada ${moonP.pada}, birth syllable "${kundali.avakahada.namakshar.latin}" / ${kundali.avakahada.namakshar.devanagari}). ${moonP.nakshatra.phal} Meanwhile, ${sunP.id} in ${sunP.rashi.id} (House ${sunP.d1House}) fuels your core motivation and sense of purpose.`;
+    const aboutParagraph2 = `Emotional world & core drive: Inside, your feelings and instincts are guided by a ${moonP.rashi.english} Moon (${moonP.nakshatra.phal.split('.')[0].toLowerCase()}). Meanwhile, your ${sunP.rashi.english} Sun fuels quiet determination and what makes you feel proud of your work.`;
 
-    const careerText = [
-      `Your 10th house of career carries ${h10.rashi.id} energy, guided by ${h10Lord.id} placed in House ${h10Lord.d1House} (${h10Lord.dignity}).`,
-      h10.residents.length
-        ? `With ${h10.residents.map((r) => r.id).join(' & ')} directly inside your career house, you naturally bring ${h10.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ')}`
-        : `Because your 10th house has no crowded planets, your career path unfolds smoothly through ${h10Lord.id}'s placement in House ${h10Lord.d1House} and your natural ${moonP.nakshatra.careers.split(',')[0].toLowerCase()} strengths.`,
-      `Suggested paths aligned with your Birth Star (${moonP.nakshatra.id}): ${moonP.nakshatra.careers}.`,
-      `Wealth & Stability: Jupiter in House ${jupP.d1House} (${jupP.rashi.id}) and Saturn in House ${satP.d1House} (${satP.rashi.id}) reward steady long-term compounding over impulsive shortcuts.`
-    ];
+    const careerText = isUnknownTime
+      ? [
+          `Natural Work Strengths: With Saturn in ${satP.rashi.english} and Jupiter in ${jupP.rashi.english}, you thrive in roles combining structured long-term planning with real mentoring or advisory impact.`,
+          `Aligned Career Fields: ${moonP.nakshatra.careers}.`,
+          `Money & Growth Tip: Your chart favors steady, trust-based wealth building over impulsive shortcuts—consistency rewards you richly.`
+        ]
+      : [
+          `Career Style (${ord(10)} House — ${h10.rashi.english}): ${h10.residents.length ? h10.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ') : `Your career grows steadily through ${HOUSE_PLAIN_DOMAINS[h10Lord.d1House].split(',')[0]} and thoughtful skill-building rather than rushed leaps.`}`,
+          `Best-Fit Paths: ${moonP.nakshatra.careers}.`,
+          `Wealth & Practical Next Step: Focus on compounding skills and reliable partnerships; steady discipline beats overnight risk.`
+        ];
 
-    const loveText = [
-      `Your 7th house of marriage & deep partnership sits in ${h7.rashi.id}, led by ${h7Lord.id} in House ${h7Lord.d1House} (${h7Lord.dignity}).`,
-      h7.residents.length
-        ? `With ${h7.residents.map((r) => r.id).join(' & ')} occupying your 7th house: ${h7.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ')}`
-        : `You value genuine alignment and shared values in close partnerships; ${h7Lord.id} in House ${h7Lord.d1House} draws partners through ${HOUSE_PLAIN_DOMAINS[h7Lord.d1House]}.`,
-      `Venus (Planet of Love & Harmony) sits in House ${venP.d1House} (${venP.rashi.id}): ${kundali.deductions.Venus.matrixEntry.simpleSummary}`,
-      `Partnership Tip: Clear emotional honesty helps bridge ${moonP.rashi.id} sensitivity with ${marsP.rashi.id} passion.`
-    ];
+    const loveText = isUnknownTime
+      ? [
+          `Love & Relationships (Moon & Venus): Your ${moonP.rashi.english} Moon seeks deep loyalty and emotional safety, while Venus in ${venP.rashi.english} brings warmth, curiosity, and meaningful shared values.`,
+          `Practical Next Step: Speak openly about boundaries and feelings instead of expecting partners to guess.`
+        ]
+      : [
+          `Partnership Vibe: ${h7.residents.length ? h7.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ') : `You look for genuine loyalty and shared life direction, often meeting key partners around themes of ${HOUSE_PLAIN_DOMAINS[h7Lord.d1House].split(',')[0]}.`}`,
+          `Romance & Harmony: With Venus in ${venP.rashi.english}, ${kundali.deductions.Venus.matrixEntry.simpleSummary}`,
+          `Practical Next Step: Honest, calm conversation bridges emotional sensitivity (${moonP.rashi.english}) with passionate drive (${marsP.rashi.english}).`
+        ];
 
     const healthText = [
-      `Rising Element (${lagnaR.element}) & Vitality: ${lagnaR.id} Lagna governs the ${lagnaR.bodyParts.toLowerCase()}, so balancing stress and rest keeps your physical baseline strong.`,
-      `Mind & Nervous System: With Moon in ${moonP.rashi.id} (House ${moonP.d1House}), emotional calm directly supports sleep and physical energy.`,
-      `Daily Resilience (6th House in ${h6.rashi.id}): ${h6.residents.length ? h6.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ') : 'Keep a consistent movement and hydration rhythm to prevent stress build-up.'}`
+      isUnknownTime
+        ? `Energy & Mind Balance: A ${moonP.rashi.english} Moon means your physical energy responds quickly to sleep quality and stress levels.`
+        : `Mind-Body Connection: Your ${lagnaR.english} vitality points to caring for your ${lagnaR.bodyParts.toLowerCase()}, especially when schedules get intense.`,
+      `Emotional Reset: Your calmest focus comes when you protect quiet downtime away from noise and overwork.`,
+      `Daily Routine Tip: ${(!isUnknownTime && h6.residents.length) ? h6.residents.map((r) => kundali.deductions[r.id].matrixEntry.simpleSummary).join(' ') : 'Keep a regular sleep schedule, steady hydration, and gentle daily movement to prevent stress build-up.'}`
     ];
 
     const auraKeywords = [

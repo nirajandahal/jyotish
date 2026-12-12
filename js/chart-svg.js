@@ -116,24 +116,33 @@
       // Subtle Bhava number in study mode / corner
       svg += `<text class="chart-house-num" x="${g.housePos[0]}" y="${g.housePos[1]}" text-anchor="middle" dominant-baseline="middle">H${h}</text>`;
 
-      // Resident planets wrapped into tidy rows inside the house centroid
+      // Resident planets wrapped into tidy rows inside the house centroid (mobile-safe padding)
       const res = housePlanets[h];
       if (res.length) {
-        const perRow = (h === 1 || h === 4 || h === 7 || h === 10) ? 3 : 2;
+        const isKendra = (h === 1 || h === 4 || h === 7 || h === 10);
+        const perRow = isKendra ? 3 : 2;
         const rows = [];
         for (let i = 0; i < res.length; i += perRow) {
           rows.push(res.slice(i, i + perRow));
         }
-        const startY = g.cy - ((rows.length - 1) * 14) / 2;
+        const rowStep = (!isKendra && rows.length >= 2) ? 13 : 15;
+        const chipSize = (!isKendra && res.length >= 3) ? 'font-size="10"' : 'font-size="11.5"';
+        const startY = g.cy - ((rows.length - 1) * rowStep) / 2;
+        const semanticPlanetColor = (p) => {
+          if (['Jupiter', 'Venus', 'Mercury'].includes(p.id)) return p.id === 'Jupiter' ? '#FBBF24' : '#10B981';
+          if (p.id === 'Moon') return '#34D399';
+          if (p.id === 'Saturn' || p.id === 'Sun') return '#F59E0B';
+          return '#FB7185';
+        };
         rows.forEach((row, rIdx) => {
-          const y = startY + rIdx * 15;
+          const y = startY + rIdx * rowStep;
           const span = row.map((p) => {
             const tags = [];
             if (p.retrograde && p.id !== 'Rahu' && p.id !== 'Ketu') tags.push('R');
             if (p.combust) tags.push('C');
             const suffix = tags.length ? `(${tags.join('')})` : '';
-            return `<tspan fill="${p.info.color}" class="chart-planet-chip" data-planet="${p.id}">${p.info.abbr}${suffix}</tspan>`;
-          }).join('  ');
+            return `<tspan fill="${semanticPlanetColor(p)}" ${chipSize} class="chart-planet-chip" data-planet="${p.id}" data-house="${h}">${p.info.abbr}${suffix}</tspan>`;
+          }).join(' ');
           svg += `<text x="${g.cx}" y="${y}" text-anchor="middle" dominant-baseline="middle">${span}</text>`;
         });
       }
@@ -187,7 +196,9 @@
       poly.addEventListener('mousemove', (ev) => {
         if (opts.onHouseMove) opts.onHouseMove(ev);
       });
-      poly.addEventListener('mouseleave', () => {
+      poly.addEventListener('mouseleave', (ev) => {
+        const rel = ev.relatedTarget;
+        if (rel && rel.closest && rel.closest('[data-planet]')) return;
         if (opts.onHouseLeave) opts.onHouseLeave();
       });
       poly.addEventListener('click', () => {
@@ -195,11 +206,27 @@
       });
     });
 
-    // Attach planet click-to-drawer handlers
+    // Attach planet hover + click-to-drawer handlers
     container.querySelectorAll('[data-planet]').forEach((el) => {
+      const pid = el.getAttribute('data-planet');
+      const hNum = Number(el.getAttribute('data-house'));
+      el.addEventListener('mouseenter', (ev) => {
+        if (opts.onPlanetHover) opts.onPlanetHover(pid, hNum, ev, vargaKey);
+      });
+      el.addEventListener('mousemove', (ev) => {
+        if (opts.onHouseMove) opts.onHouseMove(ev);
+      });
+      el.addEventListener('mouseleave', (ev) => {
+        const rel = ev.relatedTarget;
+        if (rel && rel.closest && rel.closest('.house-poly')) {
+          const destH = Number(rel.closest('.house-poly').getAttribute('data-house'));
+          if (opts.onHouseHover && destH) opts.onHouseHover(destH, ev, vargaKey);
+          return;
+        }
+        if (opts.onHouseLeave) opts.onHouseLeave();
+      });
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        const pid = el.getAttribute('data-planet');
         if (opts.onPlanetClick) opts.onPlanetClick(pid);
       });
     });

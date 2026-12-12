@@ -750,22 +750,38 @@
    */
   const CITY_PRESETS = [
     { id: 'kathmandu', name: 'Kathmandu, Nepal', lat: 27.7172, lon: 85.3240, tz: 5.75, tzLabel: '+05:45' },
+    { id: 'pokhara', name: 'Pokhara, Nepal', lat: 28.2096, lon: 83.9856, tz: 5.75, tzLabel: '+05:45' },
+    { id: 'lalitpur', name: 'Lalitpur (Patan), Nepal', lat: 27.6588, lon: 85.3247, tz: 5.75, tzLabel: '+05:45' },
+    { id: 'bhaktapur', name: 'Bhaktapur, Nepal', lat: 27.6710, lon: 85.4298, tz: 5.75, tzLabel: '+05:45' },
+    { id: 'biratnagar', name: 'Biratnagar, Nepal', lat: 26.4525, lon: 87.2718, tz: 5.75, tzLabel: '+05:45' },
+    { id: 'chitwan', name: 'Bharatpur (Chitwan), Nepal', lat: 27.6833, lon: 84.4333, tz: 5.75, tzLabel: '+05:45' },
+    { id: 'janakpur', name: 'Janakpur, Nepal', lat: 26.7271, lon: 85.9407, tz: 5.75, tzLabel: '+05:45' },
     { id: 'new_delhi', name: 'New Delhi, India', lat: 28.6139, lon: 77.2090, tz: 5.5, tzLabel: '+05:30' },
     { id: 'varanasi', name: 'Varanasi (Kashi), India', lat: 25.3176, lon: 82.9739, tz: 5.5, tzLabel: '+05:30' },
     { id: 'mumbai', name: 'Mumbai, India', lat: 19.0760, lon: 72.8777, tz: 5.5, tzLabel: '+05:30' },
     { id: 'bengaluru', name: 'Bengaluru, India', lat: 12.9716, lon: 77.5946, tz: 5.5, tzLabel: '+05:30' },
     { id: 'kolkata', name: 'Kolkata, India', lat: 22.5726, lon: 88.3639, tz: 5.5, tzLabel: '+05:30' },
     { id: 'chennai', name: 'Chennai, India', lat: 13.0827, lon: 80.2707, tz: 5.5, tzLabel: '+05:30' },
-    { id: 'pokhara', name: 'Pokhara, Nepal', lat: 28.2096, lon: 83.9856, tz: 5.75, tzLabel: '+05:45' },
+    { id: 'hyderabad', name: 'Hyderabad, India', lat: 17.3850, lon: 78.4867, tz: 5.5, tzLabel: '+05:30' },
+    { id: 'pune', name: 'Pune, India', lat: 18.5204, lon: 73.8567, tz: 5.5, tzLabel: '+05:30' },
+    { id: 'jaipur', name: 'Jaipur, India', lat: 26.9124, lon: 75.7873, tz: 5.5, tzLabel: '+05:30' },
+    { id: 'ahmedabad', name: 'Ahmedabad, India', lat: 23.0225, lon: 72.5714, tz: 5.5, tzLabel: '+05:30' },
+    { id: 'lucknow', name: 'Lucknow, India', lat: 26.8467, lon: 80.9462, tz: 5.5, tzLabel: '+05:30' },
+    { id: 'patna', name: 'Patna, India', lat: 25.5941, lon: 85.1376, tz: 5.5, tzLabel: '+05:30' },
     { id: 'dhaka', name: 'Dhaka, Bangladesh', lat: 23.8103, lon: 90.4125, tz: 6.0, tzLabel: '+06:00' },
     { id: 'colombo', name: 'Colombo, Sri Lanka', lat: 6.9271, lon: 79.8612, tz: 5.5, tzLabel: '+05:30' },
     { id: 'dubai', name: 'Dubai, UAE', lat: 25.2048, lon: 55.2708, tz: 4.0, tzLabel: '+04:00' },
     { id: 'london', name: 'London, UK', lat: 51.5074, lon: -0.1278, tz: 0.0, tzLabel: '+00:00' },
+    { id: 'berlin', name: 'Berlin, Germany', lat: 52.5200, lon: 13.4050, tz: 1.0, tzLabel: '+01:00' },
+    { id: 'paris', name: 'Paris, France', lat: 48.8566, lon: 2.3522, tz: 1.0, tzLabel: '+01:00' },
     { id: 'new_york', name: 'New York, USA', lat: 40.7128, lon: -74.0060, tz: -5.0, tzLabel: '-05:00' },
+    { id: 'toronto', name: 'Toronto, Canada', lat: 43.6532, lon: -79.3832, tz: -5.0, tzLabel: '-05:00' },
     { id: 'san_francisco', name: 'San Francisco, USA', lat: 37.7749, lon: -122.4194, tz: -8.0, tzLabel: '-08:00' },
+    { id: 'bangkok', name: 'Bangkok, Thailand', lat: 13.7563, lon: 100.5018, tz: 7.0, tzLabel: '+07:00' },
     { id: 'singapore', name: 'Singapore', lat: 1.3521, lon: 103.8198, tz: 8.0, tzLabel: '+08:00' },
     { id: 'tokyo', name: 'Tokyo, Japan', lat: 35.6762, lon: 139.6503, tz: 9.0, tzLabel: '+09:00' },
-    { id: 'sydney', name: 'Sydney, Australia', lat: -33.8688, lon: 151.2093, tz: 10.0, tzLabel: '+10:00' }
+    { id: 'sydney', name: 'Sydney, Australia', lat: -33.8688, lon: 151.2093, tz: 10.0, tzLabel: '+10:00' },
+    { id: 'melbourne', name: 'Melbourne, Australia', lat: -37.8136, lon: 144.9631, tz: 10.0, tzLabel: '+10:00' }
   ];
 
   global.JyotishEphemeris = {

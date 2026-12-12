@@ -25,30 +25,71 @@
   const PRAHAR_OPTIONS = [
     {
       value: 'Brahma Muhurta (3 AM – Sunrise)',
+      simpleLabel: 'Early Morning (3 AM – Sunrise · Before waking)',
       timing: 'Highest significance — near-term fruition (days to ~1 month)',
+      simpleNote: 'Early-morning dreams happen right before waking, so they feel extra clear and usually reflect thoughts or shifts playing out over the next few days to weeks.',
       classical: 'According to Swapna Shastra, dreams seen during Brahma Muhurta carry the clearest sattvic signal and tend to manifest swiftly.'
     },
     {
       value: 'Third Prahar (12 AM – 3 AM)',
+      simpleLabel: 'Late Night (12 AM – 3 AM · Deep sleep)',
       timing: 'Result within ~1–3 months',
+      simpleNote: 'Late-night dreams come from deeper feelings you have been holding onto—they often connect to themes unfolding gradually over the next 1 to 3 months.',
       classical: 'Third Prahar dreams reflect deep subconscious currents and classically unfold within one to three lunar cycles.'
     },
     {
       value: 'Second Prahar (9 PM – 12 AM)',
+      simpleLabel: 'Night (9 PM – 12 AM · Early deep sleep)',
       timing: 'Result within ~6–8 months',
+      simpleNote: 'Nighttime dreams blend everyday emotions with bigger background goals that tend to take shape over several months.',
       classical: 'Second Prahar dreams blend emotional processing with longer-term karmic themes maturing over half a year.'
     },
     {
       value: 'First Prahar (6 PM – 9 PM)',
+      simpleLabel: 'Evening / Early Sleep (6 PM – 9 PM)',
       timing: 'Result within ~1 year (or daytime impression)',
+      simpleNote: 'Early-sleep dreams are usually echoes of conversations, screens, or events from your day rather than a major long-term sign.',
       classical: 'First Prahar dreams are often echoes of waking thoughts and daily Vata/Pitta activity, with slower or symbolic fruition.'
     },
     {
       value: 'Not Sure',
+      simpleLabel: 'Not Sure / Don’t Remember Time',
       timing: 'Timing open — read as a present-moment mirror',
+      simpleNote: 'When you are not sure of the time, focus on how the dream made you feel—it acts as an honest mirror of your current mindset.',
       classical: 'When the exact Prahar is unknown, Swapna Shastra prioritizes the emotional tone and dominant planetary archetype.'
     }
   ];
+
+  const PLANET_LAYMAN_THEMES = {
+    Sun: 'confidence, personal identity, and direction',
+    Moon: 'emotions, comfort, family feelings, and rest',
+    Mars: 'energy, courage, stress release, and boundaries',
+    Mercury: 'thoughts, overthinking, communication, and decisions',
+    Jupiter: 'wisdom, hope, growth, and finding guidance',
+    Venus: 'relationships, love, creativity, and comfort',
+    Saturn: 'work pressure, responsibility, and patience',
+    Rahu: 'big ambitions, curiosity, and adapting to sudden change',
+    Ketu: 'deep intuition, reflection, and letting go of old baggage'
+  };
+
+  function toPlainTitle(title) {
+    return String(title || '')
+      .replace(/\s*\([^)]*\)/g, '')
+      .replace(/\s*\/\s*/g, ', ')
+      .trim();
+  }
+
+  function toLaymanStep(upay) {
+    return String(upay || '')
+      .replace(/offer milk or water calmly at a Shiva temple on Mondays\/Saturdays, or chant "Om Namah Shivaya" 11 times/i, 'take 5 quiet minutes to breathe deeply and clear clutter around your desk or bed')
+      .replace(/offer morning Arghya to the Sun or practice cooling pranayama/i, 'step outside for 5 minutes of morning fresh air and slow breathing')
+      .replace(/Offer morning Arghya to the Sun\.?/i, 'Get a little natural morning light and take a slow breath.')
+      .replace(/Step into gentle morning sunlight and offer Surya Arghya\./i, 'Get a few minutes of morning sunlight to reset your energy.')
+      .replace(/Offer clean water with gratitude in memory of ancestors, donate food or sesame\/grains to elders or birds/i, 'Take a moment to appreciate loved ones or elders, share a kind gesture')
+      .replace(/donate white rice or milk gently if uneasy/i, 'share something warm or kind with someone close to you')
+      .replace(/simple charity of sesame oil calms Shani/i, 'slow down and handle chores steadily without rushing')
+      .replace(/washes away Swapna-dosha and restores vitality/i, 'helps you feel refreshed and calm');
+  }
 
   const TONE_OPTIONS = [
     'Peaceful / Auspicious',
@@ -114,7 +155,7 @@
     },
     {
       id: 'pitru', chip: 'Deceased Relative / Pitru', title: 'Deceased Relative / Ancestors (Pitru Darshan)',
-      stems: ['ancestor', 'pitru', 'deceased', 'late ', 'grandfather', 'grandmother', 'grandpa', 'grandma', 'dead relative', 'passed away', 'ghost', 'spirit'],
+      stems: ['ancestor', 'pitru', 'deceased', 'late father', 'late mother', 'late grandfather', 'late grandmother', 'late relative', 'grandfather', 'grandmother', 'grandpa', 'grandma', 'dead relative', 'passed away', 'ghost', 'spirit'],
       grahas: ['Sun', 'Ketu', 'Saturn'], dosha: 'Pitru Smarana (Ancestral Memory)',
       simplePeaceful: 'Seeing a departed loved one looking calm or smiling brings comfort, emotional closure, and a gentle reminder of the values they shared with you.',
       simpleAnxious: 'An uneasy dream of departed elders often surfaces when you are carrying family guilt, unfinished grief, or major life crossroads.',
@@ -492,8 +533,9 @@
     const praharObj = PRAHAR_OPTIONS.find((p) => p.value === prahar) || PRAHAR_OPTIONS[4];
     const isAnxious = tone === 'Anxious / Scary';
 
-    // Chart Context Link (if Kundali is computed)
+    // Chart Context Link (both layman Simple Mode and classical Pandit Mode)
     let chartContextNote = '';
+    let simpleChartNote = '';
     if (kundali) {
       const moonP = kundali.planets.Moon;
       const md = activeChain && activeChain[0] ? activeChain[0].planet : null;
@@ -513,16 +555,38 @@
         parts.push(`Chart Link: The dream's primary planet ${primaryG} sits in House ${gp.d1House} (${gp.rashi.id}, ${gp.dignity}) in your Kundali, coloring themes of ${kundali.houses[gp.d1House - 1].plainDomain.split(',')[0]}.`);
       }
       chartContextNote = parts.join(' ');
+
+      const mdTheme = PLANET_LAYMAN_THEMES[md] || 'personal growth';
+      const adTheme = PLANET_LAYMAN_THEMES[ad] || 'daily focus';
+      const chapterLine = md
+        ? `Right now in your life cycle, your main focus is around ${mdTheme}${ad && ad !== md ? ` mixed with ${adTheme}` : ''}. `
+        : '';
+      simpleChartNote = `${chapterLine}With your birth Moon in ${moonP.rashi.english} (your emotional side naturally reacts strongly to life changes), your dream is simply helping your mind process what matters most to you right now.`;
     }
 
+    const formatPlainList = (arr) => {
+      if (arr.length <= 1) return arr[0] || '';
+      if (arr.length === 2) return `${arr[0]} and ${arr[1]}`;
+      return `${arr.slice(0, -1).join(', ')}, and ${arr[arr.length - 1]}`;
+    };
     const leadTitles = matchedEntries.slice(0, 3).map((e) => e.title.split(' (')[0]).join(', ');
+    const plainLeadTitles = formatPlainList(matchedEntries.slice(0, 3).map((e) => toPlainTitle(e.title)));
+    const themePhrases = formatPlainList(rulingGrahas.slice(0, 2).map((g) => PLANET_LAYMAN_THEMES[g] || 'personal balance'));
+
     const verdictSummary = isAnxious
       ? `Your dream highlights ${leadTitles} with an anxious tone—signaling inner tension asking for calm grounding, guided by ${rulingGrahas.slice(0, 2).join(' & ')}.`
       : `Your dream weaves ${leadTitles} under ${rulingGrahas.slice(0, 2).join(' & ')} energy—pointing toward inner clarity, transition, and mindful growth.`;
 
+    const simpleVerdict = isAnxious
+      ? `Dreams about ${plainLeadTitles} happen to almost everyone when your mind is tired, stressed, or adjusting to a change. In everyday terms, this is NOT a bad omen—it is your brain letting off steam around ${themePhrases} and nudging you to take things calmly.`
+      : `Seeing ${plainLeadTitles} in a dream is a healthy sign of your mind sorting out feelings, new ideas, and personal growth—especially around ${themePhrases}.`;
+
     const simpleReadings = matchedEntries.map((e) => ({
       title: e.title,
+      plainTitle: toPlainTitle(e.title),
       text: isAnxious ? e.simpleAnxious : e.simplePeaceful,
+      simpleStep: toLaymanStep(e.upay),
+      simpleTheme: (e.grahas || []).map((g) => (PLANET_LAYMAN_THEMES[g] || '').split(',')[0]).filter(Boolean).slice(0, 2).join(' · '),
       grahas: e.grahas
     }));
 
@@ -535,8 +599,10 @@
     }));
 
     const uniqueRemedies = [...new Set(matchedEntries.map((e) => e.upay))];
+    const simpleRemedies = [...new Set(matchedEntries.map((e) => toLaymanStep(e.upay)))];
     if (isAnxious) {
       uniqueRemedies.unshift('Upon waking from an unsettling dream, wash your face with cool water, take 5 slow breaths, and remind yourself a dream is a mirror, not a fixed sentence.');
+      simpleRemedies.unshift('First, take a breath—an unsettling dream does not predict bad luck. Drink a glass of water, stretch, and focus on one simple thing you can control today.');
     }
 
     return {
@@ -545,13 +611,17 @@
       rulingGrahas,
       prahar,
       praharTiming: praharObj.timing,
+      simplePraharNote: praharObj.simpleNote,
       praharClassical: praharObj.classical,
       tone,
       verdictSummary,
+      simpleVerdict,
       simpleReadings,
       panditReadings,
       chartContextNote,
-      remedies: uniqueRemedies.slice(0, 5)
+      simpleChartNote,
+      remedies: uniqueRemedies.slice(0, 5),
+      simpleRemedies: simpleRemedies.slice(0, 4)
     };
   }
 
