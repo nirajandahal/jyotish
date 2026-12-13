@@ -40,9 +40,10 @@
   const PROFILE_STORAGE_KEY = 'jyotish_user_profile_v1';
   const SAVED_PROFILES_KEY = 'jyotish_saved_profiles_v1';
   const FEEDBACK_STORAGE_KEY = 'jyotish_beta_feedback_v1';
+  const PINNED_STORAGE_KEY = 'jyotish_pinned_insights_v1';
 
   const DEFAULT_BIRTH_INPUT = {
-    name: 'Nirajan Dahal',
+    name: 'Nirash',
     year: 1990,
     month: 12,
     day: 15,
@@ -57,6 +58,20 @@
     trueNode: false,
     cityId: 'kathmandu'
   };
+
+  function loadPinnedInsights() {
+    try {
+      const raw = localStorage.getItem(PINNED_STORAGE_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (_) { return []; }
+  }
+
+  function savePinnedInsights(list) {
+    try {
+      localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+    } catch (_) { /* ignore */ }
+  }
 
   function loadSavedProfiles() {
     try {
@@ -115,32 +130,17 @@
     const row = document.getElementById('recent-charts-row');
     if (!row) return;
     const list = loadRecentCharts();
-    if (!list.length) {
-      row.innerHTML = '';
-      return;
-    }
     row.innerHTML = `<span class="muted" style="font-size:0.74rem; font-weight:700;">Recent:</span>` +
-      list.map((r) => `<button type="button" class="recent-chip" data-recent-pick="${r.id}">${r.label}</button>`).join('') +
-      `<button type="button" class="recent-chip" id="btn-clear-recent" style="color:var(--text-muted);" title="Clear recent list">✕ Clear</button>`;
+      (list.length
+        ? list.map((r) => `<button type="button" class="recent-chip" data-recent-pick="${r.id}">${r.label}</button>`).join('')
+        : `<button type="button" class="recent-chip" id="btn-recent-nirash">${DEFAULT_BIRTH_INPUT.name} (1990-12-15)</button>`) +
+      `<button type="button" class="recent-chip" id="btn-add-chart-chip" style="border-color:var(--saffron); color:var(--saffron);">+ Add Chart</button>` +
+      (list.length ? `<button type="button" class="recent-chip" id="btn-clear-recent" style="color:var(--text-muted);" title="Clear recent list">✕ Clear</button>` : '');
   }
 
   function syncLandingVsProfileVisibility() {
     const bar = document.getElementById('janma-profile-bar');
-    const landingCard = document.getElementById('landing-kundali-split');
-    const formShell = document.getElementById('birth-form-shell');
-    const landingSlot = document.getElementById('landing-form-slot');
-    const editorSlot = document.getElementById('editor-form-slot');
-    const isCleanLanding = !state.hasSubmittedChart && state.mode === 'simple' && state.activeTab === 'daily';
-
-    if (bar) bar.hidden = isCleanLanding;
-    if (landingCard) landingCard.style.display = isCleanLanding ? '' : 'none';
-    if (formShell) {
-      if (isCleanLanding && landingSlot && formShell.parentElement !== landingSlot) {
-        landingSlot.appendChild(formShell);
-      } else if (!isCleanLanding && editorSlot && formShell.parentElement !== editorSlot) {
-        editorSlot.appendChild(formShell);
-      }
-    }
+    if (bar) bar.hidden = false;
   }
 
   function saveProfileToStorage() {
@@ -169,11 +169,14 @@
   const state = {
     mode: 'simple',
     theme: 'parchment',
-    hasSubmittedChart: false,
+    hasSubmittedChart: true,
     milanSubmitted: false,
     selectedLifeQuestion: 'career',
     selectedLookup: { nakshatras: 0, planets: 'Sun', rashis: 0, bhavas: 1 },
-    activeTab: 'daily',
+    aspectFilters: { supportive: true, karmic: true, friction: true, shadow: true },
+    aspectDisplayMode: 'selected',
+    houseNavHistory: [],
+    activeTab: 'kundali',
     simpleTopicTab: 'overview',
     selectedDailyRashi: 0,
     activeChartVarga: 'D1',
@@ -601,6 +604,7 @@
     UI.renderYogasSavJaiminiPanel(state);
     UI.renderEncyclopediaPanel(state);
     UI.renderNewsAndApiPanel(state);
+    UI.renderBirthEditorPreview(state);
   }
 
   function buildKundaliSummaryPayload() {
@@ -725,7 +729,7 @@
     if (!panel || !btn) return;
     panel.hidden = !isOpen;
     btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    btn.textContent = isOpen ? '▲ Hide Birth Form' : '✏️ Edit Birth Details';
+    btn.textContent = isOpen ? '▲ Hide Birth Form' : '✏️ Enter Your Birth Details';
   }
 
   function setTheme(newTheme) {
@@ -1026,8 +1030,27 @@
 
     document.getElementById('btn-clear-lock').addEventListener('click', () => {
       state.lockedHouse = null;
+      state.houseNavHistory = [];
+      UI.closeMobileHouseSheet();
       UI.renderKundaliPanel(state);
     });
+
+    // Pinned Insights Drawer Controls
+    const btnOpenPinned = document.getElementById('btn-open-pinned');
+    const btnClosePinned = document.getElementById('btn-close-pinned');
+    const pinnedBd = document.getElementById('pinned-backdrop');
+    const btnClearPins = document.getElementById('btn-clear-pins');
+    if (btnOpenPinned) btnOpenPinned.addEventListener('click', () => UI.openPinnedDrawer(state));
+    if (btnClosePinned) btnClosePinned.addEventListener('click', UI.closePinnedDrawer);
+    if (pinnedBd) pinnedBd.addEventListener('click', UI.closePinnedDrawer);
+    if (btnClearPins) {
+      btnClearPins.addEventListener('click', () => {
+        savePinnedInsights([]);
+        UI.renderPinnedDrawer(state);
+        UI.renderKundaliPanel(state);
+        UI.renderDashaPanel(state);
+      });
+    }
 
     // Drawer close & back + Mobile Bottom Sheet + Feedback Modal
     document.getElementById('btn-close-drawer').addEventListener('click', UI.closeReferenceDrawer);
@@ -1341,6 +1364,88 @@
         renderRecentChipsUI();
         return;
       }
+      if (ev.target.id === 'btn-add-chart-chip') {
+        setBirthEditorOpen(true);
+        const nameInp = document.getElementById('inp-name');
+        if (nameInp) { nameInp.value = ''; nameInp.focus(); }
+        return;
+      }
+      if (ev.target.id === 'btn-recent-nirash') {
+        state.birthInput = { ...DEFAULT_BIRTH_INPUT };
+        state.activeChartVarga = 'D1';
+        writeStateIntoForm();
+        saveProfileToStorage();
+        recomputeAll(true);
+        setBirthEditorOpen(false);
+        setActiveTab('kundali');
+        return;
+      }
+
+      // 4-Color Aspect Legend Filters & Selected/All Mode
+      const aspectFilterBtn = ev.target.closest('[data-aspect-filter]');
+      if (aspectFilterBtn) {
+        const key = aspectFilterBtn.getAttribute('data-aspect-filter');
+        state.aspectFilters[key] = state.aspectFilters[key] === false ? true : false;
+        UI.renderKundaliPanel(state);
+        return;
+      }
+      const aspectModeBtn = ev.target.closest('[data-aspect-mode]');
+      if (aspectModeBtn) {
+        state.aspectDisplayMode = aspectModeBtn.getAttribute('data-aspect-mode');
+        UI.renderKundaliPanel(state);
+        return;
+      }
+
+      // Jump to House (from Top 3 Takeaways or Empty House "Jump to House Lord ->") & House Back Breadcrumb
+      const jumpHouseBtn = ev.target.closest('[data-jump-house]');
+      if (jumpHouseBtn) {
+        const targetH = Number(jumpHouseBtn.getAttribute('data-jump-house'));
+        if (targetH >= 1 && targetH <= 12) {
+          if (state.lockedHouse && state.lockedHouse !== targetH) {
+            state.houseNavHistory = [...(state.houseNavHistory || []).slice(-5), state.lockedHouse];
+          }
+          state.lockedHouse = targetH;
+          setActiveTab('kundali');
+          UI.renderKundaliPanel(state);
+          const lockEl = document.getElementById('house-lock-inspector');
+          if (lockEl) lockEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        return;
+      }
+      if (ev.target.id === 'btn-house-back') {
+        const hist = state.houseNavHistory || [];
+        if (hist.length) {
+          state.lockedHouse = hist.pop();
+          state.houseNavHistory = hist;
+          UI.renderKundaliPanel(state);
+        }
+        return;
+      }
+
+      // Pin / Unpin Insights & Delete Pin
+      const pinBtn = ev.target.closest('[data-pin-insight]');
+      if (pinBtn) {
+        const id = pinBtn.getAttribute('data-pin-insight');
+        const title = pinBtn.getAttribute('data-pin-title') || 'Saved Insight';
+        const summary = pinBtn.getAttribute('data-pin-summary') || '';
+        const list = loadPinnedInsights();
+        const exists = list.some((p) => p.id === id);
+        const next = exists ? list.filter((p) => p.id !== id) : [{ id, title, summary, note: '' }, ...list];
+        savePinnedInsights(next);
+        UI.renderPinnedDrawer(state);
+        UI.renderKundaliPanel(state);
+        UI.renderDashaPanel(state);
+        return;
+      }
+      const delPinBtn = ev.target.closest('[data-delete-pin]');
+      if (delPinBtn) {
+        const id = delPinBtn.getAttribute('data-delete-pin');
+        savePinnedInsights(loadPinnedInsights().filter((p) => p.id !== id));
+        UI.renderPinnedDrawer(state);
+        UI.renderKundaliPanel(state);
+        UI.renderDashaPanel(state);
+        return;
+      }
 
       // Empty-State Sample Preview Buttons (Dream & Milan Splits)
       if (ev.target.id === 'btn-preview-sample-dream') {
@@ -1461,6 +1566,12 @@
 
     // Live Name Numerology Tester + Dream Form Field Sync + Lo Shu Drivers Toggle + Milan City Auto-Fill
     document.addEventListener('input', (ev) => {
+      if (ev.target && ev.target.hasAttribute('data-pin-note')) {
+        const id = ev.target.getAttribute('data-pin-note');
+        const list = loadPinnedInsights().map((p) => p.id === id ? { ...p, note: ev.target.value } : p);
+        savePinnedInsights(list);
+        return;
+      }
       if (ev.target && (ev.target.id === 'inp-num-name' || ev.target.id === 'inp-num-variant')) {
         if (ev.target.id === 'inp-num-name') state.nameNumInput = ev.target.value;
         else state.nameNumVariant = ev.target.value;
@@ -1610,9 +1721,11 @@
     writeStateIntoForm();
     renderSavedProfilesUI();
     renderRecentChipsUI();
+    UI.renderPinnedDrawer(state);
     syncLandingVsProfileVisibility();
     bindEvents();
     recomputeAll(true);
+    setActiveTab(state.activeTab || 'kundali');
     refreshCosmicNews();
     startNewsAutoRefreshTimer();
   }

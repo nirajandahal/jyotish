@@ -50,11 +50,137 @@
     Ketu: 'Intuition, Spirituality & Letting Go'
   };
 
-  function semanticPlanetDot(pid) {
-    if (['Jupiter', 'Venus', 'Mercury'].includes(pid)) return pid === 'Jupiter' ? '#FBBF24' : '#10B981';
-    if (pid === 'Moon') return '#34D399';
-    if (pid === 'Saturn' || pid === 'Sun') return '#F59E0B';
-    return '#FB7185';
+  function semanticPlanetDot(pid, kundali) {
+    if (kundali && kundali.planets && kundali.planets[pid] && kundali.planets[pid].aspectColor) {
+      return kundali.planets[pid].aspectColor;
+    }
+    if (pid === 'Jupiter' || pid === 'Venus' || pid === 'Mercury') return '#10B981';
+    if (pid === 'Saturn' || pid === 'Moon') return '#7C3AED';
+    if (pid === 'Mars' || pid === 'Sun') return '#DC2626';
+    return '#0891B2';
+  }
+
+  function isInsightPinned(pinId) {
+    try {
+      const list = JSON.parse(localStorage.getItem('jyotish_pinned_insights_v1') || '[]');
+      return Array.isArray(list) && list.some((p) => p.id === pinId);
+    } catch (_) { return false; }
+  }
+
+  function pinBtnHtml(pinId, title, summary) {
+    const pinned = isInsightPinned(pinId);
+    return `<button type="button" class="btn-pin-insight ${pinned ? 'pinned' : ''}" data-pin-insight="${esc(pinId)}" data-pin-title="${esc(title)}" data-pin-summary="${esc(summary)}">${pinned ? '📌 Pinned' : '📌 Pin'}</button>`;
+  }
+
+  function computeTopTakeaways(kundali, activeChain) {
+    const md = activeChain[0];
+    const ad = activeChain[1] || md;
+    const savList = (kundali.sav && kundali.sav.savByHouse) ? [...kundali.sav.savByHouse] : [];
+    const topSav = savList.sort((a, b) => b.bindus - a.bindus)[0] || { house: 10, bindus: 30 };
+    const topHouseObj = kundali.houses[topSav.house - 1];
+    const watchPlanet = Lore.PLANET_ORDER.map((pid) => kundali.planets[pid]).sort((a, b) => a.dignityScore - b.dignityScore)[0];
+    const dashaPlanet = kundali.planets[md.planet];
+    return [
+      {
+        kicker: '1. Strongest Life Area',
+        main: `${topHouseObj.plainDomain.split(',')[0].replace(/^./, (c) => c.toUpperCase())} (House ${topSav.house})`,
+        sub: `Highest natural momentum (${topSav.bindus} support points) — tap to inspect`,
+        actionAttr: `data-jump-house="${topSav.house}"`,
+        color: '#10B981'
+      },
+      {
+        kicker: '2. Current Life Chapter',
+        main: `${md.planet} – ${ad.planet} Cycle`,
+        sub: `Focus: ${(PLANET_PLAIN_SIGNIF[ad.planet] || '').split(',')[0]} (via House ${dashaPlanet.d1House}) — tap to inspect`,
+        actionAttr: `data-jump-house="${dashaPlanet.d1House}"`,
+        color: '#EA580C'
+      },
+      {
+        kicker: '3. Key Watchout',
+        main: `${(PLANET_PLAIN_SIGNIF[watchPlanet.id] || '').split(',')[0]} (${Engine.HOUSE_PLAIN_DOMAINS[watchPlanet.d1House].split(',')[0]})`,
+        sub: `Needs steady awareness in House ${watchPlanet.d1House} — tap to inspect`,
+        actionAttr: `data-jump-house="${watchPlanet.d1House}"`,
+        color: '#D97706'
+      }
+    ];
+  }
+
+  function renderBirthEditorPreview(state) {
+    const el = document.getElementById('birth-editor-live-preview');
+    if (!el || !state.kundali) return;
+    const k = state.kundali;
+    const b = state.birthInput;
+    const moonP = k.planets.Moon;
+    const nowJD = Eph.toJulianDayUTC(
+      new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate(),
+      new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
+    );
+    const chain = Engine.findActiveDashaChain(k.dashaRoot, nowJD);
+    const md = chain[0];
+    const ad = chain[1] || md;
+    el.innerHTML = `
+      <div class="badge badge-gold" style="margin-bottom:8px;">Live Loaded Profile Snapshot</div>
+      <h3 class="font-vedic" style="margin:2px 0 6px; font-size:1.08rem;">${esc(b.name)}</h3>
+      <div class="muted font-mono" style="font-size:0.78rem; margin-bottom:10px;">
+        ${b.year}-${String(b.month).padStart(2, '0')}-${String(b.day).padStart(2, '0')} (${esc(k.bsDate.formatted)})
+      </div>
+      <ul class="empty-preview-list" style="margin:0 0 10px;">
+        <li><strong>Outer Vibe:</strong> ${esc(b.unknownTime ? `${k.planets.Sun.rashi.english} Core (Noon / Moon Mode)` : `${k.lagna.rashi.english} Rising (${k.lagna.rashi.id})`)}</li>
+        <li><strong>Emotional Mind:</strong> ${esc(moonP.rashi.english)} Moon · ${esc(moonP.nakshatra.id)} Star</li>
+        <li><strong>Active Chapter:</strong> ${esc(md.planet)} – ${esc(ad.planet)} (until ${esc(ad.endLabel)})</li>
+      </ul>
+      <div class="muted" style="font-size:0.78rem;">Edit any detail on the left and click <strong>Compute Kundali</strong> to update every reading, chart aspect, and Dasha timer live.</div>
+    `;
+  }
+
+  function renderPinnedDrawer(state) {
+    const body = document.getElementById('pinned-drawer-body');
+    const badge = document.getElementById('pinned-count-label');
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem('jyotish_pinned_insights_v1') || '[]');
+      if (!Array.isArray(list)) list = [];
+    } catch (_) { list = []; }
+    if (badge) badge.textContent = `Pinned (${list.length})`;
+    if (!body) return;
+    if (!list.length) {
+      body.innerHTML = `
+        <div class="empty-preview-card" style="text-align:center;">
+          <div style="font-size:1.8rem; margin-bottom:6px;">📌</div>
+          <strong>No Pinned Insights Yet</strong>
+          <p class="muted" style="margin:6px 0 0;">Click <strong>📌 Pin</strong> on any House, Conjunction, Yoga, or Dasha card to save personal study notes here in your browser.</p>
+        </div>
+      `;
+      return;
+    }
+    body.innerHTML = list.map((item) => `
+      <div class="step-box" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <strong>${esc(item.title)}</strong>
+          <button type="button" class="btn-secondary" data-delete-pin="${esc(item.id)}" style="padding:2px 8px; font-size:0.72rem;">✕</button>
+        </div>
+        <div class="muted" style="font-size:0.82rem; margin:5px 0 8px;">${esc(item.summary)}</div>
+        <div class="field">
+          <label style="font-size:0.68rem;">Your Personal Note</label>
+          <textarea rows="2" data-pin-note="${esc(item.id)}" placeholder="Write a reflection or reminder...">${esc(item.note || '')}</textarea>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openPinnedDrawer(state) {
+    renderPinnedDrawer(state);
+    const bd = document.getElementById('pinned-backdrop');
+    const dr = document.getElementById('pinned-drawer');
+    if (bd) bd.classList.add('open');
+    if (dr) dr.classList.add('open');
+  }
+
+  function closePinnedDrawer() {
+    const bd = document.getElementById('pinned-backdrop');
+    const dr = document.getElementById('pinned-drawer');
+    if (bd) bd.classList.remove('open');
+    if (dr) dr.classList.remove('open');
   }
 
   function signalPillHtml(tone, customLabel) {
@@ -322,6 +448,24 @@
    */
   function renderKundaliPanel(state) {
     const { kundali, activeChartVarga, lockedHouse, showGochar, gocharData } = state;
+    const nowJD = Eph.toJulianDayUTC(
+      new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate(),
+      new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
+    );
+    const activeChain = Engine.findActiveDashaChain(kundali.dashaRoot, nowJD);
+
+    // Top 3 Takeaways Strip (Guided Starting Point)
+    const takeawaysEl = document.getElementById('top-takeaways-strip');
+    if (takeawaysEl) {
+      const tks = computeTopTakeaways(kundali, activeChain);
+      takeawaysEl.innerHTML = tks.map((tk) => `
+        <button type="button" class="takeaway-pill" style="border-left-color:${tk.color};" ${tk.actionAttr}>
+          <div class="tk-kicker">${esc(tk.kicker)}</div>
+          <div class="tk-main">${esc(tk.main)}</div>
+          <div class="muted" style="font-size:0.74rem; margin-top:2px;">${esc(tk.sub)}</div>
+        </button>
+      `).join('');
+    }
 
     const vargaLabels = {
       D1: 'D1 Lagna', Chandra: 'Chandra', D9: 'D9 Navamsa', D10: 'D10 Dasamsa',
@@ -340,18 +484,55 @@
     const gocharBtn = document.getElementById('btn-toggle-gochar');
     gocharBtn.classList.toggle('active', showGochar);
 
+    const aspectFilters = state.aspectFilters || { supportive: true, karmic: true, friction: true, shadow: true };
+    const aspectDisplayMode = state.aspectDisplayMode || 'selected';
+
+    // Interactive 4-Color Aspect Legend Bar
+    const legendBar = document.getElementById('aspect-legend-bar');
+    if (legendBar) {
+      legendBar.innerHTML = `
+        <div class="aspect-legend-pills">
+          <button type="button" class="aspect-filter-pill ${aspectFilters.supportive !== false ? 'active' : ''}" data-aspect-filter="supportive">
+            <span class="aspect-swatch" style="background:#10B981;"></span> Supportive (Ju/Ve/Me/Mo+)
+          </button>
+          <button type="button" class="aspect-filter-pill ${aspectFilters.karmic !== false ? 'active' : ''}" data-aspect-filter="karmic">
+            <span class="aspect-swatch" style="background:#7C3AED;"></span> Karmic (Sa/Mo-)
+          </button>
+          <button type="button" class="aspect-filter-pill ${aspectFilters.friction !== false ? 'active' : ''}" data-aspect-filter="friction">
+            <span class="aspect-swatch" style="background:#DC2626;"></span> Friction (Ma/Su)
+          </button>
+          <button type="button" class="aspect-filter-pill ${aspectFilters.shadow !== false ? 'active' : ''}" data-aspect-filter="shadow">
+            <span class="aspect-swatch dashed"></span> Shadow (Ra/Ke)
+          </button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="pill-row">
+            <button type="button" class="pill-btn ${aspectDisplayMode === 'selected' ? 'active' : ''}" data-aspect-mode="selected">Selected House Only</button>
+            <button type="button" class="pill-btn ${aspectDisplayMode === 'all' ? 'active' : ''}" data-aspect-mode="all">Show All Aspects</button>
+          </div>
+          <span class="muted" style="font-size:0.74rem;">Tap any house to trace aspects · Tap planet for details</span>
+        </div>
+      `;
+    }
+
     ChartSVG.renderNorthIndianChart(document.getElementById('kundali-svg-container'), kundali, {
       vargaKey: activeChartVarga,
       lockedHouse,
       showGochar,
       gocharData,
+      aspectFilters,
+      aspectDisplayMode,
       onHouseHover: (hNum, ev, vk) => showHouseTooltip(hNum, ev, vk, kundali),
       onPlanetHover: (pid, hNum, ev, vk) => showPlanetTooltip(pid, hNum, ev, vk, kundali),
       onHouseMove: (ev) => moveHouseTooltip(ev),
       onHouseLeave: hideHouseTooltip,
       onHouseClick: (hNum) => {
         hideHouseTooltip();
+        if (state.lockedHouse && state.lockedHouse !== hNum) {
+          state.houseNavHistory = [...(state.houseNavHistory || []).slice(-5), state.lockedHouse];
+        }
         state.lockedHouse = (state.lockedHouse === hNum) ? null : hNum;
+        if (!state.lockedHouse) state.houseNavHistory = [];
         renderKundaliPanel(state);
         const isTouchOrMobile = window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(hover: none)').matches);
         if (isTouchOrMobile && state.lockedHouse) {
@@ -364,63 +545,92 @@
       onPlanetClick: (pid) => openReferenceDrawer('planet', pid, kundali)
     });
 
-    // House Click-Lock Inspector (Visible in Both Simple & Study Modes with Yuti + Drishti + Empty-House Readings)
+    // House Click-Lock Inspector (Plain-English Structure + "See Why & How" Accordion + Empty House Reassurance + Jump/Back)
     const lockEl = document.getElementById('house-lock-inspector');
     if (lockedHouse) {
       const hObj = kundali.houses[lockedHouse - 1];
       const lordTargetDomain = kundali.houses[hObj.lordPlacedHouse - 1].plainDomain.split(',')[0];
+      const navHist = state.houseNavHistory || [];
+      const backBtnHtml = navHist.length
+        ? `<button type="button" class="btn-secondary" id="btn-house-back" style="padding:4px 10px; font-size:0.75rem; margin-bottom:8px;">← Back to House ${navHist[navHist.length - 1]}</button>`
+        : '';
+
+      const housePlainMeaning = hObj.residents.length
+        ? hObj.residents.map((r) => {
+            const ded = kundali.deductions && kundali.deductions[r.id];
+            return (ded && ded.matrixEntry && ded.matrixEntry.simpleSummary) || '';
+          }).filter(Boolean).join(' ')
+        : `Even with no planets inside, your ${hObj.plainDomain} stays active through ${hObj.lordId}'s position in House ${hObj.lordPlacedHouse} (${lordTargetDomain})${hObj.incomingAspects.length ? ` and incoming gazes from ${hObj.incomingAspects.map((a) => a.fromPlanet).join(' & ')}` : ''}.`;
+
+      const practicalTakeaway = hObj.residents.length
+        ? (kundali.deductions[hObj.residents[0].id] && kundali.deductions[hObj.residents[0].id].matrixEntry.upaya) || hObj.residents[0].info.upaya
+        : hObj.lordPlanet.info.upaya;
+
       const residentsBreakdownHtml = hObj.residents.length
         ? hObj.residents.map((r) => {
             const ded = kundali.deductions && kundali.deductions[r.id];
             const summary = (ded && ded.matrixEntry && ded.matrixEntry.simpleSummary) || (PLANET_PLAIN_SIGNIF[r.id] || '');
             return `
             <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border-subtle);">
-              <div>
-                <strong>${entityLink('planet', r.id, `${r.info.symbol} ${r.id}`)}</strong>
-                <span class="badge badge-neutral" style="margin-left:4px;">${esc(PLANET_PLAIN_SIGNIF[r.id] || '')}</span>
-                <span class="muted font-mono" style="font-size:0.75rem; margin-left:4px;">${esc(r.dms)} · ${esc(r.dignity)}</span>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+                <span>
+                  <span style="color:${r.aspectColor}; font-weight:700;">●</span>
+                  <strong>${entityLink('planet', r.id, `${r.info.symbol} ${r.id}`)}</strong>
+                  <span class="badge badge-neutral" style="margin-left:4px;">${esc(PLANET_PLAIN_SIGNIF[r.id] || '')}</span>
+                </span>
+                <span class="muted font-mono" style="font-size:0.74rem;">${esc(r.dms)} · ${esc(r.dignity)}</span>
               </div>
               <div style="margin-top:3px; font-size:0.84rem;">${esc(summary)}</div>
             </div>
           `;
           }).join('')
         : `
-          <div style="margin-top:6px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.08); border-left:3px solid var(--marigold);">
-            <strong>Empty House — What Does This Mean?</strong>
-            <div style="margin-top:3px; font-size:0.84rem;">An empty house is <strong>never a bad sign</strong>—it simply means there are no crowded planets creating extra push-pull here. Instead, this life area flows naturally through its House Ruler <strong>${entityLink('planet', hObj.lordId, hObj.lordId)}</strong> (planet of ${esc(PLANET_PLAIN_SIGNIF[hObj.lordId].toLowerCase())}), which sits in <strong>House ${hObj.lordPlacedHouse}</strong> (${esc(lordTargetDomain)}), plus any Drishti (gazes) listed below.</div>
+          <div style="margin-top:6px; padding:10px 12px; border-radius:10px; background:var(--saffron-soft); border-left:3px solid var(--marigold);">
+            <strong>An empty house does not mean an empty area of life.</strong>
+            <div style="margin-top:4px; font-size:0.84rem; line-height:1.5;">
+              Think of a clean room with the lights smoothly controlled by two switches: <strong>(a) its ruling planet ${entityLink('planet', hObj.lordId, hObj.lordId)}</strong> (currently working from House ${hObj.lordPlacedHouse} — ${esc(lordTargetDomain)}) and <strong>(b) the incoming planetary gazes</strong> shown below.
+            </div>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn-secondary" data-jump-house="${hObj.lordPlacedHouse}" style="padding:5px 11px; font-size:0.78rem;">Jump to House Lord (${esc(hObj.lordId)} in House ${hObj.lordPlacedHouse}) →</button>
+            </div>
           </div>
         `;
+
       const yutiBlock = hObj.conjunction ? `
         <div class="cancellation-box partial" style="margin-top:10px;">
-          <div class="step-box-label">✦ Yuti (Planet Pairing) in House ${hObj.house}: ${esc(hObj.conjunction.primary.pairData.name)} (Orb ${hObj.conjunction.primary.orb.toFixed(1)}°)</div>
-          <p style="margin:4px 0;"><strong>Gift / Strength:</strong> ${esc(hObj.conjunction.primary.pairData.mastery)}</p>
-          <p style="margin:4px 0; color:var(--text-secondary);"><strong>Watch Out For:</strong> ${esc(hObj.conjunction.primary.pairData.shadow)}</p>
-          <p class="study-only" style="margin:4px 0 0; font-size:0.8rem;"><strong>Planetary Chemistry:</strong> ${esc(hObj.conjunction.primary.pairData.chemistry)}</p>
+          <div class="step-box-label">✦ Planet Pairing in House ${hObj.house}: ${esc(hObj.conjunction.primary.pairData.name)} (${hObj.conjunction.primary.orb.toFixed(1)}°)</div>
+          <p style="margin:4px 0;"><strong>Strength:</strong> ${esc(hObj.conjunction.primary.pairData.mastery)}</p>
+          <p style="margin:4px 0; color:var(--text-secondary);"><strong>Awareness point:</strong> ${esc(hObj.conjunction.primary.pairData.shadow)}</p>
         </div>
       ` : '';
 
       const incomingHtml = hObj.incomingAspects.length
         ? hObj.incomingAspects.map((a) => `
-            <div class="drishti-item ${a.type === 'malefic' ? 'malefic' : ''}">
+            <div class="drishti-item" style="border-left-color:${a.aspectColor};">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <strong>${entityLink('planet', a.fromPlanet, a.fromPlanet)} from H${a.fromHouse} → House ${hObj.house}</strong>
-                <span class="badge ${a.type === 'benefic' ? 'badge-gold' : 'badge-malefic'}">${esc(a.offsetLabel)}</span>
+                <span><span style="color:${a.aspectColor}; font-weight:700;">●</span> <strong>${entityLink('planet', a.fromPlanet, a.fromPlanet)} from H${a.fromHouse} → House ${hObj.house}</strong></span>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <span class="chemistry-badge">${esc(a.chemistryBadge)}</span>
+                  <span class="badge" style="background:transparent; border:1px solid ${a.aspectColor}; color:${a.aspectColor};">${esc(a.offsetShort)} Aspect</span>
+                </div>
               </div>
               <div style="margin-top:4px;">${esc(a.plainReading)}</div>
-              <div class="study-only muted" style="margin-top:4px; font-size:0.78rem;">${esc(a.studyReading)}</div>
             </div>
           `).join('')
-        : `<div class="muted" style="margin-top:4px;">No external planets cast a direct Drishti (Aspect) onto this house—its energy flows primarily through its resident(s) and House Lord ${entityLink('planet', hObj.lordId, hObj.lordId)}.</div>`;
+        : `<div class="muted" style="margin-top:4px;">No outside planets cast an aspect into this house—its energy flows purely through its ruler ${entityLink('planet', hObj.lordId, hObj.lordId)}.</div>`;
 
       const outgoingHtml = hObj.outgoingAspects.length
         ? `
           <div style="margin-top:12px;">
-            <div class="step-box-label">🏹 Outgoing Drishti (Gaze Cast From House ${hObj.house})</div>
+            <div class="step-box-label">🏹 Aspects Cast BY Planets Here (Outgoing Influence)</div>
             ${hObj.outgoingAspects.map((a) => `
-              <div class="drishti-item ${a.type === 'malefic' ? 'malefic' : ''}">
+              <div class="drishti-item" style="border-left-color:${a.aspectColor};">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <strong>${entityLink('planet', a.fromPlanet, a.fromPlanet)} → ${entityLink('house', a.toHouse, `House ${a.toHouse} (${kundali.houses[a.toHouse - 1].bhava.name.split(' ')[0]})`)}</strong>
-                  <span class="badge ${a.type === 'benefic' ? 'badge-gold' : 'badge-malefic'}">${esc(a.offsetLabel)}</span>
+                  <span><span style="color:${a.aspectColor}; font-weight:700;">●</span> <strong>${entityLink('planet', a.fromPlanet, a.fromPlanet)} → ${entityLink('house', a.toHouse, `House ${a.toHouse} (${kundali.houses[a.toHouse - 1].bhava.name.split(' ')[0]})`)}</strong></span>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <span class="chemistry-badge">${esc(a.chemistryBadge)}</span>
+                    <span class="badge" style="background:transparent; border:1px solid ${a.aspectColor}; color:${a.aspectColor};">${esc(a.offsetShort)} Aspect</span>
+                  </div>
                 </div>
                 <div style="margin-top:4px;">${esc(a.plainReading)}</div>
               </div>
@@ -429,41 +639,53 @@
         ` : '';
 
       const hasMaleficOnly = hObj.residents.every((r) => ['Mars', 'Saturn', 'Rahu', 'Ketu'].includes(r.id));
-      const hasBeneficHere = hObj.residents.some((r) => ['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(r.id)) || hObj.incomingAspects.some((a) => a.type === 'benefic');
+      const hasBeneficHere = hObj.residents.some((r) => ['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(r.id)) || hObj.incomingAspects.some((a) => a.aspectCategory === 'supportive');
       const houseSignalTone = !hObj.residents.length || hasBeneficHere ? 'supportive' : (hasMaleficOnly && [6, 8, 12].includes(hObj.house) ? 'sensitive' : 'effort');
 
+      const whyProofDetails = `
+        <details class="why-accordion">
+          <summary>🔍 See Why &amp; How (Astrological Proof)</summary>
+          <div class="why-accordion-body">
+            <div><strong>Sign &amp; House Lord (${annotateStudyGlossary('Bhavat Bhavam')}):</strong> ${esc(hObj.rashi.id)} (${esc(hObj.rashi.english)}) sits on House ${hObj.house}; ruler ${entityLink('planet', hObj.lordId, hObj.lordId)} is placed in House ${hObj.lordPlacedHouse} (${hObj.bhavatBhavamDist}th from its home) with dignity <em>${esc(hObj.lordPlanet.dignity)}</em>.</div>
+            <div><strong>SAV Support Strength:</strong> <span class="font-mono">${kundali.sav.savByHouse[hObj.house - 1].bindus} Bindus</span> (28+ is naturally abundant).</div>
+            ${hObj.residents.map((r) => {
+              const ded = kundali.deductions[r.id];
+              return `<div><strong>${esc(r.id)} Modifier:</strong> ${esc(ded.modifierReasons.join(' '))}</div>`;
+            }).join('')}
+          </div>
+        </details>
+      `;
+
       lockEl.innerHTML = `
+        ${backBtnHtml}
         <div class="card-title">
           <span>🔒 House ${hObj.house} — ${entityLink('house', hObj.house, hObj.bhava.name)}</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             ${signalPillHtml(houseSignalTone)}
-            <span class="badge badge-saffron">${entityLink('rashi', hObj.rashi.index, hObj.rashi.id)} · Lord ${entityLink('planet', hObj.lordId, hObj.lordId)}</span>
+            ${pinBtnHtml(`house-${hObj.house}`, `House ${hObj.house}: ${hObj.bhava.name}`, housePlainMeaning)}
           </div>
         </div>
-        <p class="prose-block" style="margin:4px 0 8px;"><strong>What this house governs:</strong> ${esc(hObj.plainDomain.charAt(0).toUpperCase() + hObj.plainDomain.slice(1))}.</p>
+        <div class="prose-block" style="margin:6px 0 8px;"><strong>What This Means for You:</strong> ${esc(housePlainMeaning)}</div>
+        <div class="muted prose-block" style="margin:0 0 10px; font-size:0.84rem;"><strong>Practical Takeaway:</strong> ${esc(practicalTakeaway)}</div>
+
         <div class="step-box">
-          <div><strong>Graha Residents (${hObj.residents.length}):</strong> ${hObj.residents.length ? hObj.residents.map((r) => entityLink('planet', r.id, `${r.id} (${r.dms})`)).join(', ') : 'None (Empty House)'}</div>
+          <div><strong>Inside This House (${hObj.residents.length}):</strong> ${hObj.residents.length ? hObj.residents.map((r) => entityLink('planet', r.id, `${r.id} (${r.dms})`)).join(', ') : 'Empty House'}</div>
           ${residentsBreakdownHtml}
-          <div class="study-only" style="margin-top:6px;"><strong>${annotateStudyGlossary('Bhavat Bhavam')}:</strong> Lord ${entityLink('planet', hObj.lordId, hObj.lordId)} sits in House ${hObj.lordPlacedHouse} (${hObj.bhavatBhavamDist}th from House ${hObj.house}).</div>
         </div>
         ${yutiBlock}
         <div style="margin-top:12px;">
-          <div class="step-box-label">👁️ Incoming ${annotateStudyGlossary('Drishti')} (Planetary Gazes on House ${hObj.house})</div>
+          <div class="step-box-label">👁️ Aspects RECEIVED by House ${hObj.house} (Incoming Gazes)</div>
           ${incomingHtml}
         </div>
         ${outgoingHtml}
+        ${whyProofDetails}
         ${feedbackBarHtml(`house-${hObj.house}`)}
       `;
     } else {
-      lockEl.innerHTML = `<div class="muted">👆 <strong>Hover over any house or planet</strong> in the chart to preview what it signifies (including empty houses), or <strong>click/tap a house</strong> to lock its full explanation and aspect arrows below.</div>`;
+      lockEl.innerHTML = `<div class="muted">👆 <strong>Hover over any house or planet</strong> in the chart to preview what it signifies (including empty houses), or <strong>click/tap a house</strong> to trace its 4-color aspects and plain-English takeaway.</div>`;
     }
 
     // ---- SIMPLE MODE VIEW ----
-    const nowJD = Eph.toJulianDayUTC(
-      new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate(),
-      new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
-    );
-    const activeChain = Engine.findActiveDashaChain(kundali.dashaRoot, nowJD);
     const md = activeChain[0];
     const ad = activeChain[1] || md;
     const moonP = kundali.planets.Moon;
@@ -756,6 +978,7 @@
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 ${signalPillHtml(yTone)}
                 <span class="badge badge-saffron font-mono">Orb ${y.primary.orb.toFixed(2)}° · ${esc(y.primary.orbTier)}</span>
+                ${pinBtnHtml(`yuti-h${y.house}`, `House ${y.house}: ${y.primary.pairData.name}`, y.primary.pairData.mastery)}
               </div>
             </div>
             <div class="muted" style="font-size:0.82rem;">Primary Combination: <strong style="color:var(--text-primary);">${esc(y.primary.pairData.name)}</strong> (${esc(y.primary.pairData.classicalRef)})</div>
@@ -797,36 +1020,41 @@
             <span>${ep.info.symbol} ${entityLink('planet', pid, `${pid} (${ep.info.sanskrit})`)} in House ${ep.d1House} (${entityLink('rashi', ep.rashiIndex, ep.rashi.id)})</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               ${signalPillHtml(ded.statusTone)}
-              <span class="badge ${ded.statusTone === 'cancelled' ? 'badge-benefic' : (ded.statusTone === 'active' ? 'badge-malefic' : 'badge-caution')}">${esc(ded.status)}</span>
+              ${pinBtnHtml(`planet-${pid}`, `${pid} in House ${ep.d1House} (${ep.rashi.english})`, ded.matrixEntry.simpleSummary)}
             </div>
           </div>
-          <div class="sutra-quote">${esc(ded.matrixEntry.source)}</div>
-          <p class="prose-block" style="margin:6px 0;"><strong>Constructive Expression:</strong> ${annotateStudyGlossary(esc(ded.matrixEntry.spectrum))}</p>
-          <p class="prose-block" style="margin:6px 0; color:var(--text-secondary);"><strong>Classical Observation (Balanced Context):</strong> ${annotateStudyGlossary(esc(ded.matrixEntry.warning))}</p>
+          <p class="prose-block" style="margin:6px 0;"><strong>What This Means for You:</strong> ${esc(ded.matrixEntry.simpleSummary)} ${annotateStudyGlossary(esc(ded.matrixEntry.spectrum))}</p>
+          <p class="prose-block" style="margin:6px 0; color:var(--text-secondary);"><strong>Practical Takeaway:</strong> ${esc(ded.matrixEntry.upaya)}</p>
 
-          <div class="cancellation-box ${ded.statusTone}">
-            <strong>Automated Chart Modifier &amp; Balance Audit:</strong>
-            ${ded.modifierReasons.map((r) => `<div>• ${annotateStudyGlossary(esc(r))}</div>`).join('')}
-          </div>
-
-          <div class="deduction-steps">
-            <div class="step-box">
-              <div class="step-box-label">Step 1 — Bhava &amp; Karakatva</div>
-              <div>${annotateStudyGlossary(esc(ded.steps.step1))}</div>
+          <details class="why-accordion">
+            <summary>🔍 See Why &amp; How (4-Step Parashari Proof &amp; Classical Modifiers)</summary>
+            <div class="why-accordion-body">
+              <div class="sutra-quote">${esc(ded.matrixEntry.source)}</div>
+              <p class="prose-block" style="margin:4px 0; color:var(--text-secondary);"><strong>Classical Observation (Balanced Context):</strong> ${annotateStudyGlossary(esc(ded.matrixEntry.warning))}</p>
+              <div class="cancellation-box ${ded.statusTone}" style="margin-top:4px;">
+                <strong>Automated Chart Modifier &amp; Balance Audit (${esc(ded.status)}):</strong>
+                ${ded.modifierReasons.map((r) => `<div>• ${annotateStudyGlossary(esc(r))}</div>`).join('')}
+              </div>
+              <div class="deduction-steps">
+                <div class="step-box">
+                  <div class="step-box-label">Step 1 — Bhava &amp; Karakatva</div>
+                  <div>${annotateStudyGlossary(esc(ded.steps.step1))}</div>
+                </div>
+                <div class="step-box">
+                  <div class="step-box-label">Step 2 — Lordship &amp; ${annotateStudyGlossary('Bhavat Bhavam')}</div>
+                  <div>${annotateStudyGlossary(esc(ded.steps.step2))}</div>
+                </div>
+                <div class="step-box">
+                  <div class="step-box-label">Step 3 — Bala, Dignity &amp; D9 Status</div>
+                  <div class="font-mono" style="font-size:0.78rem;">${annotateStudyGlossary(esc(ded.steps.step3))}</div>
+                </div>
+                <div class="step-box">
+                  <div class="step-box-label">Step 4 — ${annotateStudyGlossary('Drishti')} &amp; ${annotateStudyGlossary('Yuti')}</div>
+                  <div>${annotateStudyGlossary(esc(ded.steps.step4))}</div>
+                </div>
+              </div>
             </div>
-            <div class="step-box">
-              <div class="step-box-label">Step 2 — Lordship &amp; ${annotateStudyGlossary('Bhavat Bhavam')}</div>
-              <div>${annotateStudyGlossary(esc(ded.steps.step2))}</div>
-            </div>
-            <div class="step-box">
-              <div class="step-box-label">Step 3 — Bala, Dignity &amp; D9 Status</div>
-              <div class="font-mono" style="font-size:0.78rem;">${annotateStudyGlossary(esc(ded.steps.step3))}</div>
-            </div>
-            <div class="step-box">
-              <div class="step-box-label">Step 4 — ${annotateStudyGlossary('Drishti')} &amp; ${annotateStudyGlossary('Yuti')}</div>
-              <div>${annotateStudyGlossary(esc(ded.steps.step4))}</div>
-            </div>
-          </div>
+          </details>
           ${feedbackBarHtml(`ded-${pid}`)}
         </div>
       `;
@@ -995,7 +1223,7 @@
           <span>🔍 Inspected Period: ${entityLink('planet', interp.planet, `${interp.planet} (${interp.sanskrit})`)} — ${esc(interp.lineageStr)}</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             ${signalPillHtml(kundali.deductions[interp.planet] ? kundali.deductions[interp.planet].statusTone : 'effort')}
-            <span class="badge badge-gold">${esc(interp.dignity)} · ${esc(interp.funcNature.label)}</span>
+            ${pinBtnHtml(`dasha-${interp.planet}`, `Dasha Period: ${interp.lineageStr}`, interp.themes)}
           </div>
         </div>
         <div class="grid-3" style="margin-top:10px;">
@@ -1005,23 +1233,23 @@
             <div class="muted" style="font-size:0.8rem; margin-top:4px;">Nakshatra: ${entityLink('nakshatra', kundali.planets[interp.planet].nakshatraIndex, interp.nakshatra)} (Lord ${entityLink('planet', interp.nakLord, interp.nakLord)})</div>
           </div>
           <div class="step-box">
-            <div class="step-box-label">Key Life Themes</div>
+            <div class="step-box-label">What This Means for You</div>
             <div>${esc(interp.themes)}</div>
           </div>
           <div class="step-box">
-            <div class="step-box-label">Practical Alignment &amp; Mantra</div>
+            <div class="step-box-label">Practical Takeaway</div>
             <div>${esc(interp.upaya)}</div>
             <div class="font-devanagari" style="margin-top:4px; color:var(--marigold-bright);">${esc(interp.mantra)}</div>
           </div>
         </div>
-        ${studyCtaButton('Switch to Study Mode: See Full House & Aspect Proof →')}
-        <div class="study-only" style="margin-top:12px;">
-          <div class="step-box">
-            <div class="step-box-label">Classical Dasha Result &amp; Balanced Context</div>
-            <p style="margin:4px 0;"><strong>Spectrum:</strong> ${annotateStudyGlossary(esc(interp.classicalSpectrum))}</p>
-            <p style="margin:4px 0; color:var(--text-secondary);"><strong>Balanced Observation:</strong> ${annotateStudyGlossary(esc(interp.caution))}</p>
+        <details class="why-accordion">
+          <summary>🔍 See Why &amp; How (Dignity, Lordship &amp; Classical Dasha Result)</summary>
+          <div class="why-accordion-body">
+            <div><strong>Dignity &amp; Role:</strong> ${esc(interp.dignity)} · ${esc(interp.funcNature.label)}</div>
+            <div><strong>Classical Spectrum:</strong> ${annotateStudyGlossary(esc(interp.classicalSpectrum))}</div>
+            <div style="color:var(--text-secondary);"><strong>Balanced Observation:</strong> ${annotateStudyGlossary(esc(interp.caution))}</div>
           </div>
-        </div>
+        </details>
         ${feedbackBarHtml(`dasha-${interp.planet}`)}
       </div>
     `;
@@ -1882,24 +2110,40 @@
       </tr>
     `).join('');
 
+    const nowJD = Eph.toJulianDayUTC(
+      new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate(),
+      new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
+    );
+    const activeChain = Engine.findActiveDashaChain(kundali.dashaRoot, nowJD);
+    const tks = computeTopTakeaways(kundali, activeChain);
+
     sheet.innerHTML = `
       <div class="patrika-frame">
         <div class="patrika-header">
           <div class="font-devanagari" style="font-size:13pt; color:#C2410C;">ॐ श्री गणेशाय नमः · श्रीमद्‌जन्मपत्रिका</div>
-          <h2 class="font-vedic" style="margin:2px 0; font-size:15pt;">JANMA PATRIKA — ${esc(b.name.toUpperCase())}</h2>
-          <div style="font-size:8.5pt;">Jyotish Vidya Peeth · Chitrapaksha (${esc(kundali.positions.ayanamsaMode.toUpperCase())}) Ayanamsa: ${esc(kundali.positions.ayanamsaDMS)}</div>
+          <h2 class="font-vedic" style="margin:2px 0; font-size:15pt;">JANMA PATRIKA SUMMARY — ${esc(b.name.toUpperCase())}</h2>
+          <div style="font-size:8.5pt;">Jyotish Vidya Peeth · Chitrapaksha (${esc(kundali.positions.ayanamsaMode.toUpperCase())}) Ayanamsa: ${esc(kundali.positions.ayanamsaDMS)} · Active Chapter: ${esc(activeChain[0].planet)}–${esc((activeChain[1] || activeChain[0]).planet)}</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px; font-size:8.5pt;">
+          ${tks.map((tk) => `
+            <div style="border:1px solid #E7E5E4; border-left:3px solid ${tk.color}; padding:6px 8px; border-radius:4px;">
+              <div style="font-weight:700; color:#57534E;">${esc(tk.kicker)}</div>
+              <div style="font-weight:700;">${esc(tk.main)}</div>
+            </div>
+          `).join('')}
         </div>
 
         <div class="patrika-meta-grid">
           <div>
-            <strong>A.D. Date &amp; Time:</strong> ${b.year}-${pad(b.month)}-${pad(b.day)} · ${pad(b.hour)}:${pad(b.minute)}:${pad(b.second || 0)}<br/>
-            <strong>B.S. Date:</strong> ${esc(kundali.bsDate.formatted)} (${esc(kundali.bsDate.formattedDevanagari)})<br/>
+            <strong>A.D. Date &amp; Time:</strong> ${b.year}-${pad(b.month)}-${pad(b.day)} · ${b.unknownTime ? 'Noon (Moon Mode)' : `${pad(b.hour)}:${pad(b.minute)}`}<br/>
+            <strong>B.S. Date:</strong> ${esc(kundali.bsDate.formatted)}<br/>
             <strong>Coordinates:</strong> ${b.lat.toFixed(4)}°N, ${b.lon.toFixed(4)}°E (UTC ${b.tz >= 0 ? '+' : ''}${b.tz})<br/>
             <strong>Janma Panchang:</strong> ${esc(bp.vara.name)} · ${esc(bp.tithi.paksha)} ${esc(bp.tithi.name)} · ${esc(bp.yoga)} Yoga
           </div>
           <div>
-            <strong>Lagna (Ascendant):</strong> ${esc(kundali.lagna.rashi.id)} ${esc(kundali.lagna.dms)} (${esc(kundali.lagna.nakshatra.id)} P${kundali.lagna.pada})<br/>
-            <strong>Chandra Rashi &amp; Nakshatra:</strong> ${esc(kundali.planets.Moon.rashi.id)} · ${esc(kundali.planets.Moon.nakshatra.id)} (Pada ${kundali.planets.Moon.pada})<br/>
+            <strong>Lagna (Ascendant):</strong> ${esc(kundali.lagna.rashi.id)} (${esc(kundali.lagna.rashi.english)}) ${esc(kundali.lagna.dms)}<br/>
+            <strong>Moon Sign &amp; Star:</strong> ${esc(kundali.planets.Moon.rashi.id)} (${esc(kundali.planets.Moon.rashi.english)}) · ${esc(kundali.planets.Moon.nakshatra.id)} (P${kundali.planets.Moon.pada})<br/>
             <strong>Namakshar:</strong> ${esc(av.namakshar.label)} · <strong>Paya:</strong> ${esc(av.paya)}<br/>
             <strong>Avakahada:</strong> Varna ${esc(av.varna)} · Gana ${esc(av.gana)} · Nadi ${esc(av.nadi)} · Yoni ${esc(av.yoni)}
           </div>
@@ -1916,7 +2160,7 @@
           </div>
         </div>
 
-        <div style="font-weight:700; font-size:9.5pt; margin-bottom:4px;">Graha Sphuta (Planetary Positions)</div>
+        <div style="font-weight:700; font-size:9.5pt; margin-bottom:4px;">Graha Sphuta (Planetary Summary)</div>
         <table class="patrika-table">
           <thead>
             <tr><th>Graha</th><th>Lon</th><th>Rashi</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>Namakshar</th><th>Dignity</th></tr>
@@ -2505,6 +2749,10 @@
     openMobileHouseSheet,
     closeMobileHouseSheet,
     showGlossaryPopover,
-    hideGlossaryPopover
+    hideGlossaryPopover,
+    renderBirthEditorPreview,
+    renderPinnedDrawer,
+    openPinnedDrawer,
+    closePinnedDrawer
   };
 })(window);

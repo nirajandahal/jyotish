@@ -219,6 +219,23 @@
     }
   };
 
+  const ASPECT_CATEGORIES = {
+    supportive: { id: 'supportive', label: 'Supportive / Growth', color: '#10B981', dashed: false },
+    karmic:     { id: 'karmic',     label: 'Karmic / Structure',  color: '#7C3AED', dashed: false },
+    friction:   { id: 'friction',   label: 'High-Energy / Friction', color: '#DC2626', dashed: false },
+    shadow:     { id: 'shadow',     label: 'Shadow / Unconventional', color: '#0891B2', dashed: true }
+  };
+
+  function getAspectCategory(pid, isWaxing, mercuryAfflicted) {
+    if (pid === 'Rahu' || pid === 'Ketu') return 'shadow';
+    if (pid === 'Mars' || pid === 'Sun') return 'friction';
+    if (pid === 'Saturn') return 'karmic';
+    if (pid === 'Jupiter' || pid === 'Venus') return 'supportive';
+    if (pid === 'Mercury') return mercuryAfflicted ? 'friction' : 'supportive';
+    if (pid === 'Moon') return isWaxing ? 'supportive' : 'karmic';
+    return 'supportive';
+  }
+
   function getDrishtiOffsetLabel(planetId, offset) {
     if (offset === 7) return '7th Full Drishti (Direct Gaze)';
     if (planetId === 'Jupiter') return `${offset}th Special Drishti (Trinal Grace)`;
@@ -227,14 +244,37 @@
     return `${offset}th Special Drishti (Nodal Influence)`;
   }
 
-  function buildDrishtiReading(fromPlanetObj, targetHouse) {
+  function getDrishtiOffsetShort(offset) {
+    if (offset === 1) return '1st';
+    if (offset === 2) return '2nd';
+    if (offset === 3) return '3rd';
+    return `${offset}th`;
+  }
+
+  function buildDrishtiReading(fromPlanetObj, targetHouse, targetResidents) {
     const pid = fromPlanetObj.id;
     const fromH = fromPlanetObj.d1House;
     const offset = ((targetHouse - fromH + 12) % 12) + 1;
     const tone = DRISHTI_PLANET_TONE[pid];
     const domain = HOUSE_PLAIN_DOMAINS[targetHouse];
     const offsetLabel = getDrishtiOffsetLabel(pid, offset);
+    const offsetShort = getDrishtiOffsetShort(offset);
     const targetBhava = Lore.BHAVAS[targetHouse - 1];
+    const cat = ASPECT_CATEGORIES[fromPlanetObj.aspectCategory] || ASPECT_CATEGORIES.supportive;
+
+    // Chemistry Label against residents in targetHouse
+    let chemistryBadge = 'Steady Focus';
+    if (pid === 'Rahu' || pid === 'Ketu') {
+      chemistryBadge = 'Amplifier Effect';
+    } else if (targetResidents && targetResidents.length) {
+      const hasEnemy = targetResidents.some((r) => fromPlanetObj.info.enemies.includes(r.id));
+      const hasFriend = targetResidents.some((r) => fromPlanetObj.info.friends.includes(r.id) || r.id === pid);
+      if (hasFriend && !hasEnemy) chemistryBadge = 'Natural Allies Working Together';
+      else if (hasEnemy || cat.id === 'friction' || cat.id === 'karmic') chemistryBadge = 'Push-Pull Tension';
+      else chemistryBadge = 'Supportive Blend';
+    } else {
+      chemistryBadge = cat.id === 'supportive' ? 'Gentle Encouragement' : (cat.id === 'karmic' ? 'Structured Discipline' : 'Energizing Catalyst');
+    }
 
     const plainReading = `${pid} (${fromPlanetObj.info.sanskrit}) casts its ${offsetLabel} from House ${fromH}, which ${tone.verb} your ${domain}. It ${tone.caution}.`;
     const studyReading = `${pid} (${fromPlanetObj.dignity}, ${fromPlanetObj.funcNature.label}) aspects ${targetBhava.name} (House ${targetHouse}) via ${offsetLabel}. ${fromPlanetObj.isNaturalBenefic ? 'As a natural benefic gaze, it cushions challenges and elevates Bhava results.' : 'As a natural malefic/karmic gaze, it brings intensity and demands disciplined effort before yielding durable growth.'}`;
@@ -244,8 +284,14 @@
       fromHouse: fromH,
       toHouse: targetHouse,
       offset,
+      offsetShort,
       offsetLabel,
       type: fromPlanetObj.aspectType,
+      aspectCategory: cat.id,
+      aspectCategoryLabel: cat.label,
+      aspectColor: cat.color,
+      aspectDashed: cat.dashed,
+      chemistryBadge,
       style: tone.style,
       isSpecial: offset !== 7,
       plainReading,
@@ -342,8 +388,14 @@
       }
 
       const aspectedHouses = getAspectedHouses(pid, d1House);
+      const coResidents = houseResidents[d1House] || [];
+      const mercuryAfflicted = pid === 'Mercury' &&
+        coResidents.some((cid) => ['Mars', 'Saturn', 'Rahu', 'Ketu'].includes(cid)) &&
+        !coResidents.includes('Jupiter');
+      const aspectCategory = getAspectCategory(pid, pos.isWaxing, mercuryAfflicted);
+      const aspectMeta = ASPECT_CATEGORIES[aspectCategory];
       const isNaturalBenefic = (pid === 'Jupiter' || pid === 'Venus' ||
-        (pid === 'Moon' && pos.isWaxing) || pid === 'Mercury');
+        (pid === 'Moon' && pos.isWaxing) || (pid === 'Mercury' && !mercuryAfflicted));
 
       enrichedPlanets[pid] = {
         ...p,
@@ -362,11 +414,14 @@
         d9Rashi: Lore.RASHIS[d9Sign],
         aspectedHouses,
         isNaturalBenefic,
-        aspectType: isNaturalBenefic ? 'benefic' : 'malefic'
+        aspectType: isNaturalBenefic ? 'benefic' : 'malefic',
+        aspectCategory,
+        aspectColor: aspectMeta.color,
+        aspectDashed: aspectMeta.dashed
       };
     });
 
-    // Compute incoming & outgoing aspects with full readings
+    // Compute incoming & outgoing aspects with full readings + target chemistry
     const houseAspects = {};
     const houseOutgoingAspects = {};
     for (let h = 1; h <= 12; h++) {
@@ -376,7 +431,8 @@
     Lore.PLANET_ORDER.forEach((pid) => {
       const ep = enrichedPlanets[pid];
       ep.aspectedHouses.forEach((targetH) => {
-        const reading = buildDrishtiReading(ep, targetH);
+        const targetRes = (houseResidents[targetH] || []).map((id) => enrichedPlanets[id]);
+        const reading = buildDrishtiReading(ep, targetH, targetRes);
         houseAspects[targetH].push(reading);
         houseOutgoingAspects[ep.d1House].push(reading);
       });
@@ -1518,6 +1574,7 @@
     calculateKundaliMilan,
     getAspectedHouses,
     HOUSE_PLAIN_DOMAINS,
-    DASHA_LEVEL_NAMES
+    DASHA_LEVEL_NAMES,
+    ASPECT_CATEGORIES
   };
 })(window);

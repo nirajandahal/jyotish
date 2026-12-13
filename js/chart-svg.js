@@ -37,6 +37,8 @@
     const lockedHouse = opts.lockedHouse || null;
     const showGochar = Boolean(opts.showGochar);
     const gocharData = opts.gocharData || null;
+    const aspectFilters = opts.aspectFilters || { supportive: true, karmic: true, friction: true, shadow: true };
+    const aspectDisplayMode = opts.aspectDisplayMode || 'selected';
 
     const varga = kundali.vargas[vargaKey];
     const ascSign = varga.ascSign;
@@ -49,30 +51,72 @@
       housePlanets[vp.house].push(kundali.planets[pid]);
     });
 
-    // Owned houses highlight when lockedHouse is set (in D1 / Chandra)
+    // Owned houses highlight & 4-Color Aspect Vectors
     const ownedHighlights = new Set();
     const aspectVectors = [];
-    if (lockedHouse && (vargaKey === 'D1' || vargaKey === 'Chandra')) {
-      const lockedSign = (ascSign + lockedHouse - 1) % 12;
-      const lockedLord = Lore.RASHIS[lockedSign].ruler;
-      // Highlight houses ruled by resident planets of the locked house (or locked house lord's other sign)
-      housePlanets[lockedHouse].forEach((p) => {
-        p.funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
-        // Outgoing aspects from locked house planets (in D1)
-        if (vargaKey === 'D1') {
-          p.aspectedHouses.forEach((targetH) => {
-            aspectVectors.push({ from: lockedHouse, to: targetH, type: p.aspectType, planet: p.id });
+    const incomingRingTargets = new Set();
+
+    if (vargaKey === 'D1') {
+      if (aspectDisplayMode === 'all') {
+        for (let h = 1; h <= 12; h++) {
+          kundali.houses[h - 1].outgoingAspects.forEach((out) => {
+            if (aspectFilters[out.aspectCategory] !== false) {
+              aspectVectors.push({
+                from: out.fromHouse,
+                to: out.toHouse,
+                category: out.aspectCategory,
+                color: out.aspectColor,
+                dashed: out.aspectDashed,
+                offsetShort: out.offsetShort,
+                planet: out.fromPlanet,
+                incoming: false
+              });
+            }
           });
         }
-      });
-      if (vargaKey === 'D1') {
-        // Also highlight incoming aspects onto locked house
-        kundali.houses[lockedHouse - 1].incomingAspects.forEach((inc) => {
-          aspectVectors.push({ from: inc.fromHouse, to: lockedHouse, type: inc.type, planet: inc.fromPlanet, incoming: true });
+      } else if (lockedHouse) {
+        const lockedSign = (ascSign + lockedHouse - 1) % 12;
+        const lockedLord = Lore.RASHIS[lockedSign].ruler;
+        housePlanets[lockedHouse].forEach((p) => {
+          p.funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
         });
-        // Highlight other sign ruled by locked house lord
         kundali.planets[lockedLord].funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+
+        kundali.houses[lockedHouse - 1].outgoingAspects.forEach((out) => {
+          if (aspectFilters[out.aspectCategory] !== false) {
+            aspectVectors.push({
+              from: out.fromHouse,
+              to: out.toHouse,
+              category: out.aspectCategory,
+              color: out.aspectColor,
+              dashed: out.aspectDashed,
+              offsetShort: out.offsetShort,
+              planet: out.fromPlanet,
+              incoming: false
+            });
+          }
+        });
+        kundali.houses[lockedHouse - 1].incomingAspects.forEach((inc) => {
+          if (aspectFilters[inc.aspectCategory] !== false) {
+            incomingRingTargets.add(inc.fromHouse);
+            aspectVectors.push({
+              from: inc.fromHouse,
+              to: lockedHouse,
+              category: inc.aspectCategory,
+              color: inc.aspectColor,
+              dashed: inc.aspectDashed,
+              offsetShort: inc.offsetShort,
+              planet: inc.fromPlanet,
+              incoming: true
+            });
+          }
+        });
       }
+    } else if (lockedHouse && vargaKey === 'Chandra') {
+      const lockedSign = (ascSign + lockedHouse - 1) % 12;
+      const lockedLord = Lore.RASHIS[lockedSign].ruler;
+      housePlanets[lockedHouse].forEach((p) => p.funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh)));
+      kundali.planets[lockedLord].funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
     }
 
     // Group Gochar transits by natal house
@@ -86,14 +130,20 @@
       });
     }
 
-    // Build SVG markup
+    // Build SVG markup with 4-Color Aspect Arrowhead Markers
     let svg = `<svg class="kundali-svg" viewBox="-34 -12 508 464" xmlns="http://www.w3.org/2000/svg" aria-label="North Indian Kundali Chart">
       <defs>
-        <marker id="arrow-gold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24" />
+        <marker id="arrow-supportive" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
         </marker>
-        <marker id="arrow-crimson" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+        <marker id="arrow-karmic" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED" />
+        </marker>
+        <marker id="arrow-friction" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+        </marker>
+        <marker id="arrow-shadow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891B2" />
         </marker>
       </defs>`;
 
@@ -108,16 +158,24 @@
       const signIdx = (ascSign + h - 1) % 12;
       const isLocked = lockedHouse === h;
       const isOwned = ownedHighlights.has(h) && !isLocked;
-      const cls = `house-poly${isLocked ? ' locked' : ''}${isOwned ? ' owned-highlight' : ''}`;
+      const res = housePlanets[h];
 
-      svg += `<polygon class="${cls}" points="${g.pts}" data-house="${h}" />`;
+      // Empty House border tint with dominant incoming filtered aspect color
+      const filteredInc = vargaKey === 'D1'
+        ? kundali.houses[h - 1].incomingAspects.filter((a) => aspectFilters[a.aspectCategory] !== false)
+        : [];
+      const emptyDominant = (!res.length && filteredInc.length) ? filteredInc[0] : null;
+      const cls = `house-poly${isLocked ? ' locked' : ''}${isOwned ? ' owned-highlight' : ''}`;
+      const inlineStroke = (!isLocked && emptyDominant)
+        ? ` style="stroke:${emptyDominant.aspectColor}; stroke-width:2;"`
+        : '';
+
+      svg += `<polygon class="${cls}" points="${g.pts}" data-house="${h}"${inlineStroke} />`;
       // Rashi number (1..12)
       svg += `<text class="chart-rashi-num" x="${g.rashiPos[0]}" y="${g.rashiPos[1]}" text-anchor="middle" dominant-baseline="middle">${signIdx + 1}</text>`;
-      // Subtle Bhava number in study mode / corner
+      // Subtle Bhava number
       svg += `<text class="chart-house-num" x="${g.housePos[0]}" y="${g.housePos[1]}" text-anchor="middle" dominant-baseline="middle">H${h}</text>`;
 
-      // Resident planets wrapped into tidy rows inside the house centroid (mobile-safe padding)
-      const res = housePlanets[h];
       if (res.length) {
         const isKendra = (h === 1 || h === 4 || h === 7 || h === 10);
         const perRow = isKendra ? 3 : 2;
@@ -126,14 +184,8 @@
           rows.push(res.slice(i, i + perRow));
         }
         const rowStep = (!isKendra && rows.length >= 2) ? 13 : 15;
-        const chipSize = (!isKendra && res.length >= 3) ? 'font-size="10"' : 'font-size="11.5"';
+        const chipSize = (!isKendra && res.length >= 3) ? 'font-size="9.5"' : 'font-size="11"';
         const startY = g.cy - ((rows.length - 1) * rowStep) / 2;
-        const semanticPlanetColor = (p) => {
-          if (['Jupiter', 'Venus', 'Mercury'].includes(p.id)) return p.id === 'Jupiter' ? '#FBBF24' : '#10B981';
-          if (p.id === 'Moon') return '#34D399';
-          if (p.id === 'Saturn' || p.id === 'Sun') return '#F59E0B';
-          return '#FB7185';
-        };
         rows.forEach((row, rIdx) => {
           const y = startY + rIdx * rowStep;
           const span = row.map((p) => {
@@ -141,9 +193,19 @@
             if (p.retrograde && p.id !== 'Rahu' && p.id !== 'Ketu') tags.push('R');
             if (p.combust) tags.push('C');
             const suffix = tags.length ? `(${tags.join('')})` : '';
-            return `<tspan fill="${semanticPlanetColor(p)}" ${chipSize} class="chart-planet-chip" data-planet="${p.id}" data-house="${h}">${p.info.abbr}${suffix}</tspan>`;
+            const c = p.aspectColor || '#10B981';
+            return `<tspan fill="${c}" ${chipSize} class="chart-planet-chip" data-planet="${p.id}" data-house="${h}">●${p.info.abbr}${suffix}</tspan>`;
           }).join(' ');
           svg += `<text x="${g.cx}" y="${y}" text-anchor="middle" dominant-baseline="middle">${span}</text>`;
+        });
+      } else if (filteredInc.length) {
+        // Empty House: compact incoming aspect pills (up to 2 lines cleanly fitted)
+        const shownInc = filteredInc.slice(0, 3);
+        const startY = g.cy - ((shownInc.length - 1) * 11) / 2;
+        shownInc.forEach((inc, iIdx) => {
+          const y = startY + iIdx * 11.5;
+          const pAbbr = Lore.PLANETS[inc.fromPlanet].abbr;
+          svg += `<text x="${g.cx}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700" fill="${inc.aspectColor}" pointer-events="none">← ${pAbbr} ${inc.offsetShort}</text>`;
         });
       }
 
@@ -163,22 +225,62 @@
 
     // Center Lagna / Varga watermark
     svg += `<circle cx="220" cy="220" r="14" fill="var(--bg-surface-elevated)" stroke="var(--chart-stroke)" stroke-width="1.3" pointer-events="none" />`;
-    svg += `<text x="220" cy="220" y="220" text-anchor="middle" dominant-baseline="middle" font-family="Cinzel, serif" font-size="10" font-weight="700" fill="var(--marigold-bright)" pointer-events="none">${vargaKey}</text>`;
+    svg += `<text x="220" y="220" text-anchor="middle" dominant-baseline="middle" font-family="Cinzel, serif" font-size="10" font-weight="700" fill="var(--marigold-bright)" pointer-events="none">${vargaKey}</text>`;
 
-    // Draw SVG Drishti Vectors when a house is locked
+    // Non-overlapping parallel curved SVG Drishti arcs + aspect badges
     if (aspectVectors.length) {
       svg += `<g pointer-events="none">`;
-      aspectVectors.forEach((vec, idx) => {
-        const fromG = HOUSES_GEOM[vec.from];
-        const toG = HOUSES_GEOM[vec.to];
-        const isBenefic = vec.type === 'benefic';
-        const stroke = isBenefic ? '#FBBF24' : '#EF4444';
-        const dash = isBenefic ? 'none' : '5 4';
-        const marker = isBenefic ? 'url(#arrow-gold)' : 'url(#arrow-crimson)';
-        // Slight perpendicular curve offset so overlapping arrows remain readable
-        const mx = (fromG.cx + toG.cx) / 2 + ((idx % 2 === 0 ? 1 : -1) * 14);
-        const my = (fromG.cy + toG.cy) / 2 + ((idx % 3 === 0 ? -1 : 1) * 10);
-        svg += `<path d="M ${fromG.cx} ${fromG.cy} Q ${mx} ${my} ${toG.cx} ${toG.cy}" fill="none" stroke="${stroke}" stroke-width="2" stroke-opacity="0.88" stroke-dasharray="${dash}" marker-end="${marker}" />`;
+      if (lockedHouse) {
+        const lg = HOUSES_GEOM[lockedHouse];
+        svg += `<circle cx="${lg.cx}" cy="${lg.cy}" r="22" fill="none" stroke="var(--saffron)" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="3 3" />`;
+      }
+      // Group vectors sharing same unordered endpoints so multi-planet & bidirectional arcs separate cleanly
+      const corridorGroups = {};
+      aspectVectors.forEach((vec) => {
+        const pairKey = [Math.min(vec.from, vec.to), Math.max(vec.from, vec.to)].join('-');
+        if (!corridorGroups[pairKey]) corridorGroups[pairKey] = [];
+        corridorGroups[pairKey].push(vec);
+      });
+
+      Object.keys(corridorGroups).forEach((pairKey) => {
+        const group = corridorGroups[pairKey];
+        group.forEach((vec, idx) => {
+          const fromG = HOUSES_GEOM[vec.from];
+          const toG = HOUSES_GEOM[vec.to];
+          const dx = toG.cx - fromG.cx;
+          const dy = toG.cy - fromG.cy;
+          const len = Math.hypot(dx, dy) || 1;
+          // Unit normal perpendicular to chord
+          const nx = -dy / len;
+          const ny = dx / len;
+          const baseCurve = vec.incoming ? -22 : 20;
+          const spread = (idx - (group.length - 1) / 2) * 26;
+          const offsetMag = baseCurve + spread;
+          const mx = (fromG.cx + toG.cx) / 2 + nx * offsetMag;
+          const my = (fromG.cy + toG.cy) / 2 + ny * offsetMag;
+
+          // Pull endpoints slightly inward from exact centroids so arrowhead & ring are crisp
+          const padS = 10;
+          const padE = 14;
+          const sx = fromG.cx + (dx / len) * padS;
+          const sy = fromG.cy + (dy / len) * padS;
+          const ex = toG.cx - (dx / len) * padE;
+          const ey = toG.cy - (dy / len) * padE;
+
+          const dash = vec.dashed ? '5 4' : 'none';
+          const opacity = vec.incoming ? '0.68' : (aspectDisplayMode === 'all' ? '0.52' : '0.92');
+          const sw = vec.incoming ? '1.7' : (aspectDisplayMode === 'all' ? '1.5' : '2.2');
+          svg += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${vec.color}" stroke-width="${sw}" stroke-opacity="${opacity}" stroke-dasharray="${dash}" marker-end="url(#arrow-${vec.category})" />`;
+
+          // Aspect-number badge on curved arc midpoint (drawn in selected mode, plus non-cluttered in all mode)
+          if (aspectDisplayMode !== 'all' || group.length <= 2) {
+            const t = vec.incoming ? 0.42 : 0.56;
+            const bx = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * mx + t * t * ex;
+            const by = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * my + t * t * ey;
+            svg += `<rect x="${(bx - 11).toFixed(1)}" y="${(by - 7).toFixed(1)}" width="22" height="14" rx="7" fill="${vec.color}" fill-opacity="0.94" />`;
+            svg += `<text x="${bx.toFixed(1)}" y="${(by + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">${vec.offsetShort}</text>`;
+          }
+        });
       });
       svg += `</g>`;
     }

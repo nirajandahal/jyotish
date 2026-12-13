@@ -1246,7 +1246,12 @@ body[data-mode="study"] .simple-only {
   .section-panel,
   .ref-drawer,
   .drawer-backdrop,
-  .chart-tooltip {
+  .chart-tooltip,
+  .glossary-popover,
+  .house-bottom-sheet,
+  .sheet-backdrop,
+  .feedback-modal,
+  .trust-footer {
     display: none !important;
   }
 
@@ -1980,4 +1985,165 @@ body[data-mode="study"] .simple-only {
 .lookup-list-item.active {
   border-color: var(--saffron);
   background: var(--saffron-soft);
+}
+
+/* Top 3 Takeaways Strip */
+.takeaways-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+  .takeaways-strip { grid-template-columns: 1fr; }
+}
+
+.takeaway-pill {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--saffron);
+  border-radius: 14px;
+  padding: 11px 14px;
+  cursor: pointer;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.takeaway-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--saffron);
+}
+
+.takeaway-pill .tk-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.takeaway-pill .tk-main {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+
+/* 4-Color Aspect Legend Bar */
+.aspect-legend-bar {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.aspect-legend-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.aspect-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.aspect-filter-pill:not(.active) {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.aspect-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.aspect-swatch.dashed {
+  border: 2px dashed #0891B2;
+  background: transparent;
+  width: 11px;
+  height: 11px;
+}
+
+/* 1-Click "See Why & How" Accordion Inside Reading Cards */
+details.why-accordion {
+  margin-top: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-surface-inset);
+  padding: 7px 12px;
+}
+
+details.why-accordion > summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--saffron);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+details.why-accordion > summary::after {
+  content: '▾';
+  font-size: 0.85rem;
+}
+
+details.why-accordion[open] > summary::after {
+  content: '▴';
+}
+
+.why-accordion-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 0.82rem;
+  display: grid;
+  gap: 6px;
+}
+
+.btn-pin-insight {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-pin-insight:hover,
+.btn-pin-insight.pinned {
+  border-color: var(--saffron);
+  color: var(--saffron);
+  background: var(--saffron-soft);
+}
+
+.chemistry-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
 }
