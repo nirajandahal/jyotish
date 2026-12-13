@@ -167,11 +167,14 @@
     const moonRashi = Lore.RASHIS[panchang.positions.planets.Moon.rashiIndex];
     const sunRashi = Lore.RASHIS[panchang.positions.planets.Sun.rashiIndex];
 
-    // Panchang Banner
+    // Panchang Banner (Plain-English Alignment in Simple Mode; Full Technical in Study Mode)
     const banner = document.getElementById('daily-panchang-banner');
     banner.innerHTML = `
       <div class="card-title">
-        <span>🌅 Today's Panchang (Daily Almanac) — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
+        <span>
+          <span class="simple-only">🌅 Today's Personal Alignment &amp; Auspicious Window — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
+          <span class="study-only">🌅 Today's Panchang (Daily Almanac) — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
+        </span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <span class="badge badge-saffron">${esc(panchang.vara.name)}</span>
           ${readDetailBtn('panchang', '📖 Read in Detail →')}
@@ -179,24 +182,54 @@
       </div>
       <div class="grid-4" style="margin-top:10px;">
         <div class="step-box">
-          <div class="step-box-label">Tithi (Lunar Day) &amp; Paksha</div>
-          <strong>${esc(panchang.tithi.paksha)} ${esc(panchang.tithi.name)}</strong>
-          <div class="muted" style="font-size:0.78rem;">Tithi #${panchang.tithi.number} · Sunrise ${esc(panchang.sunriseStr)}</div>
+          <div class="step-box-label">
+            <span class="simple-only">Today's Lunar Mood</span>
+            <span class="study-only">Tithi (Lunar Day) &amp; Paksha</span>
+          </div>
+          <strong>
+            <span class="simple-only">${esc(panchang.tithi.paksha.includes('Shukla') ? 'Waxing Moon · Growing Momentum' : 'Waning Moon · Calm & Reflection')}</span>
+            <span class="study-only">${esc(panchang.tithi.paksha)} ${esc(panchang.tithi.name)}</span>
+          </strong>
+          <div class="muted" style="font-size:0.78rem;">
+            <span class="simple-only">Sunrise ${esc(panchang.sunriseStr)} · Steady pace works best</span>
+            <span class="study-only">Tithi #${panchang.tithi.number} · Sunrise ${esc(panchang.sunriseStr)}</span>
+          </div>
         </div>
         <div class="step-box">
-          <div class="step-box-label">Chandra Rashi &amp; Nakshatra (Star)</div>
-          <strong>${entityLink('rashi', moonRashi.index, moonRashi.id)} · ${entityLink('nakshatra', moonNak.index, moonNak.id)} (P${panchang.pada})</strong>
-          <div class="muted font-mono" style="font-size:0.76rem;">Surya (Sun) in ${entityLink('rashi', sunRashi.index, sunRashi.id)}</div>
+          <div class="step-box-label">
+            <span class="simple-only">Emotional Atmosphere</span>
+            <span class="study-only">Chandra Rashi &amp; Nakshatra (Star)</span>
+          </div>
+          <strong>
+            <span class="simple-only">Moon in ${esc(moonRashi.english)} · ${esc(moonNak.id)}</span>
+            <span class="study-only">${entityLink('rashi', moonRashi.index, moonRashi.id)} · ${entityLink('nakshatra', moonNak.index, moonNak.id)} (P${panchang.pada})</span>
+          </strong>
+          <div class="muted" style="font-size:0.76rem;">
+            <span class="simple-only">${esc(moonNak.phal.split('.')[0])}.</span>
+            <span class="study-only font-mono">Surya (Sun) in ${entityLink('rashi', sunRashi.index, sunRashi.id)}</span>
+          </div>
         </div>
         <div class="step-box">
-          <div class="step-box-label">Abhijit Muhurat (Auspicious Window)</div>
+          <div class="step-box-label">
+            <span class="simple-only">Best Green-Light Window</span>
+            <span class="study-only">Abhijit Muhurat (Auspicious Window)</span>
+          </div>
           <strong style="color: var(--benefic);">${esc(panchang.abhijitWindow)}</strong>
-          <div class="muted" style="font-size:0.78rem;">Brahma Muhurat: ${esc(panchang.brahmaWindow)}</div>
+          <div class="muted" style="font-size:0.78rem;">
+            <span class="simple-only">Ideal midday slot for key calls or starts</span>
+            <span class="study-only">Brahma Muhurat: ${esc(panchang.brahmaWindow)}</span>
+          </div>
         </div>
         <div class="step-box">
-          <div class="step-box-label">Rahu Kaal (Caution Window)</div>
+          <div class="step-box-label">
+            <span class="simple-only">Pause &amp; Avoid Rushing</span>
+            <span class="study-only">Rahu Kaal (Caution Window)</span>
+          </div>
           <strong style="color: var(--caution);">${esc(panchang.rahuKaalWindow)}</strong>
-          <div class="muted" style="font-size:0.78rem;">Yoga: ${esc(panchang.yoga)} · Karana: ${esc(panchang.karana)}</div>
+          <div class="muted" style="font-size:0.78rem;">
+            <span class="simple-only">Stick to routine tasks during this 90m window</span>
+            <span class="study-only">Yoga: ${esc(panchang.yoga)} · Karana: ${esc(panchang.karana)}</span>
+          </div>
         </div>
       </div>
     `;
@@ -525,37 +558,108 @@
       </div>
     ` : '';
 
+    // Prepare 4-Card Guided Walk + One-Tap Life Question dynamic answers
+    const isUnk = Boolean(state.birthInput && state.birthInput.unknownTime);
+    const giftPlanet = Lore.PLANET_ORDER.map((pid) => kundali.planets[pid]).sort((a, b) => b.dignityScore - a.dignityScore)[0];
+    const blindSpotPlanet = Lore.PLANET_ORDER.map((pid) => kundali.planets[pid]).sort((a, b) => a.dignityScore - b.dignityScore)[0];
+    const h10Lord = kundali.planets[kundali.houses[9].lordId];
+    const h7Lord = kundali.planets[kundali.houses[6].lordId];
+    const h2Lord = kundali.planets[kundali.houses[1].lordId];
+    const h11Lord = kundali.planets[kundali.houses[10].lordId];
+    const qKey = state.selectedLifeQuestion || 'career';
+    const LIFE_QUESTIONS = {
+      career: {
+        q: 'When does career momentum pick up?',
+        a: `Momentum compounds cleanly when you lean into ${kundali.planets.Saturn.rashi.english}-style patience paired with your active ${md.planet}–${ad.planet} phase (now through ${ad.endLabel}). Practically, work tied to ${moonP.nakshatra.careers.split(',').slice(0, 2).join(' or ')} accelerates once you specialize instead of spreading thin.`,
+        why: `Based on your ${isUnk ? 'Moon & Saturn alignment' : `career ruler ${h10Lord.id} and active ${md.planet} chapter`}.`
+      },
+      partner: {
+        q: 'What kind of partner suits me?',
+        a: `You thrive with someone emotionally steady, loyal, and authentic—who respects both your sensitive ${moonP.rashi.english} side and your active drive (${kundali.planets.Mars.rashi.english}). Look for shared everyday values rather than surface excitement alone.`,
+        why: `Based on Venus in ${kundali.planets.Venus.rashi.english}${isUnk ? '' : ` and your partnership ruler ${h7Lord.id}`}.`
+      },
+      finance: {
+        q: 'Where does financial growth come from?',
+        a: `Steady, repeatable income beats sudden gambles in your chart. Financial gains open naturally through ${isUnk ? `${kundali.planets.Jupiter.rashi.english} advisory, education, or long-term compounding` : `${Engine.HOUSE_PLAIN_DOMAINS[h2Lord.d1House].split(',')[0]} and ${Engine.HOUSE_PLAIN_DOMAINS[h11Lord.d1House].split(',')[0]}`}, especially when paired with clear contracts and patience.`,
+        why: `Based on Jupiter in ${kundali.planets.Jupiter.rashi.english}${isUnk ? '' : ` and your wealth/income rulers`}.`
+      },
+      transit: {
+        q: 'What transit is affecting me now?',
+        a: `${gocharData && gocharData.sadeSati && gocharData.sadeSati.active ? `Saturn is currently in a major maturity cycle relative to your Moon (${gocharData.sadeSati.phase.split('—')[0].trim()}), asking for structured habits and patience.` : `Today's sky is relatively calm over your birth Moon—giving you green light to build steady routines.`} ${gocharData && gocharData.doubleTransitHouses && gocharData.doubleTransitHouses.length ? `Right now, major momentum gathers around life area(s) #${gocharData.doubleTransitHouses.join(' & #')}.` : ''}`,
+        why: `Calculated live against today's planetary sky.`
+      }
+    };
+    const activeQ = LIFE_QUESTIONS[qKey] || LIFE_QUESTIONS.career;
+
     document.getElementById('kundali-simple-view').innerHTML = `
       ${unknownTimeBannerHtml}
-      <!-- 3-Card Snapshot -->
+      <!-- 4-Card Guided Walk -->
       <div class="triad-hero-card">
         <div class="card-title">
-          <span>✨ Your 3-Part Core Snapshot</span>
+          <span>✨ Your 4-Card Guided Walk</span>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span class="badge badge-gold">Sound Syllable: ${esc(simpleData.vibe.namakshar)}</span>
+            <span class="badge badge-gold">Syllable: ${esc(simpleData.vibe.namakshar)}</span>
             ${readDetailBtn('kundali', '📖 Read in Detail →')}
           </div>
         </div>
-        <div class="grid-3" style="margin-top:10px;">
-          <div class="step-box">
-            <div class="step-box-label">${state.birthInput.unknownTime ? 'Sun Sign (Core Drive)' : 'Outer Style (Rising Sign)'}</div>
-            <strong>${state.birthInput.unknownTime ? `${sunP.rashi.symbol} ${entityLink('rashi', sunP.rashi.index, sunP.rashi.english)}` : `${kundali.lagna.rashi.symbol} ${entityLink('rashi', kundali.lagna.rashi.index, kundali.lagna.rashi.english)}`}</strong>
-            <div class="muted" style="font-size:0.8rem; margin-top:4px;">${esc(state.birthInput.unknownTime ? sunP.rashi.traits : kundali.lagna.rashi.traits)}</div>
+        <div class="walk-grid">
+          <div class="walk-card">
+            <div>
+              <div class="step-box-label">1. Your Outer Vibe</div>
+              <strong>${isUnk ? `${sunP.rashi.symbol} ${sunP.rashi.english} Core Drive` : `${kundali.lagna.rashi.symbol} ${kundali.lagna.rashi.english} Rising`}</strong>
+              <div class="muted" style="font-size:0.82rem; margin-top:4px;">${esc(isUnk ? `Even without an exact clock time, your ${sunP.rashi.english} Sun shines through as ${sunP.rashi.traits.split(',').slice(0, 3).join(', ').toLowerCase()}.` : `People immediately sense ${kundali.lagna.rashi.traits.split(',').slice(0, 3).join(', ').toLowerCase()}—shaped by ${kundali.lagna.rashi.english} at the start of your chart.`)}</div>
+            </div>
+            <button type="button" class="walk-card-study-link" data-action="switch-study">Inspect in Study Mode →</button>
           </div>
-          <div class="step-box">
-            <div class="step-box-label">Inner Mind (Moon Sign)</div>
-            <strong>${moonP.rashi.symbol} ${entityLink('rashi', moonP.rashi.index, moonP.rashi.english)}</strong>
-            <div class="muted" style="font-size:0.8rem; margin-top:4px;">${esc(moonP.rashi.traits.split(',').slice(0, 3).join(', '))}.</div>
+
+          <div class="walk-card">
+            <div>
+              <div class="step-box-label">2. Your Inner Mind</div>
+              <strong>${moonP.rashi.symbol} ${moonP.rashi.english} Moon · ${esc(moonP.nakshatra.id)}</strong>
+              <div class="muted" style="font-size:0.82rem; margin-top:4px;">Your emotional nature is ${esc(moonP.rashi.traits.split(',').slice(0, 2).join(' and ').toLowerCase())}, shaped by the Moon resting in ${esc(moonP.rashi.english)} at birth.</div>
+            </div>
+            <button type="button" class="walk-card-study-link" data-action="switch-study">Inspect in Study Mode →</button>
           </div>
-          <div class="step-box">
-            <div class="step-box-label">Emotional Tone (Birth Star)</div>
-            <strong>✦ ${entityLink('nakshatra', moonP.nakshatraIndex, moonP.nakshatra.id)}</strong>
-            <div class="muted" style="font-size:0.8rem; margin-top:4px;">${esc(moonP.nakshatra.phal.split('.')[0])}.</div>
+
+          <div class="walk-card">
+            <div>
+              <div class="step-box-label">3. Your Current Life Chapter</div>
+              <strong>⏳ ${esc(md.planet)} – ${esc(ad.planet)} Phase</strong>
+              <div class="muted" style="font-size:0.82rem; margin-top:4px;">Right now (${esc(ad.startLabel)} – ${esc(ad.endLabel)}), focus leans toward ${(PLANET_PLAIN_SIGNIF[ad.planet] || 'steady growth').toLowerCase()}, driven by your active ${esc(md.planet)}–${esc(ad.planet)} cycle.</div>
+            </div>
+            <button type="button" class="walk-card-study-link" data-action="switch-study">Inspect in Study Mode →</button>
+          </div>
+
+          <div class="walk-card">
+            <div>
+              <div class="step-box-label">4. Your Standout Gift &amp; Blind Spot</div>
+              <strong>${giftPlanet.info.symbol} Gift: ${esc((PLANET_PLAIN_SIGNIF[giftPlanet.id] || '').split(',')[0])}</strong>
+              <div class="muted" style="font-size:0.82rem; margin-top:4px;">Your strongest flow comes from well-supported ${esc(giftPlanet.id)} (${esc(giftPlanet.rashi.english)}), while ${esc(blindSpotPlanet.id)} in ${esc(blindSpotPlanet.rashi.english)} asks for gentle patience around ${(PLANET_PLAIN_SIGNIF[blindSpotPlanet.id] || '').split(',')[0].toLowerCase()}.</div>
+            </div>
+            <button type="button" class="walk-card-study-link" data-action="switch-study">Inspect in Study Mode →</button>
           </div>
         </div>
       </div>
 
-      <!-- About You Personality Narrative -->
+      <!-- One-Tap Life Question Chips -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">
+          <span>💬 Quick Answers to Everyday Questions</span>
+          <span class="badge badge-saffron">Zero Jargon</span>
+        </div>
+        <div class="question-chips-row">
+          ${Object.keys(LIFE_QUESTIONS).map((k) => `
+            <button type="button" class="pill-btn ${qKey === k ? 'active' : ''}" data-life-q="${k}">${esc(LIFE_QUESTIONS[k].q)}</button>
+          `).join('')}
+        </div>
+        <div id="life-question-answer" class="question-answer-box">
+          <strong>${esc(activeQ.q)}</strong>
+          <div style="margin-top:4px;">${esc(activeQ.a)}</div>
+          <div class="muted" style="font-size:0.76rem; margin-top:6px;">${esc(activeQ.why)}</div>
+        </div>
+      </div>
+
+      <!-- About You Everyday Summary -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
           <span>🪶 About You — Everyday Summary</span>
@@ -585,25 +689,26 @@
         </div>
       </div>
 
-      <!-- Shareable Vibe Card -->
-      <div class="vibe-card">
+      <!-- Share My Triad Card -->
+      <div id="share-triad-card" class="vibe-card">
         <div class="card-title">
-          <span>🌟 Shareable Cosmic Vibe Card</span>
+          <span>🌟 Share My Triad Card</span>
           <span class="badge badge-gold">${esc(simpleData.vibe.tagline)}</span>
         </div>
         <div style="font-size:0.9rem; margin-top:4px;"><strong>${esc(simpleData.vibe.name)}</strong> · <span class="muted">${esc(simpleData.vibe.quote)}</span></div>
         <div class="vibe-card-grid">
-          <div class="vibe-pill"><span>Lagna (Rising)</span><strong>${esc(simpleData.vibe.rising)}</strong></div>
-          <div class="vibe-pill"><span>Rashi (Moon)</span><strong>${esc(simpleData.vibe.moon)}</strong></div>
-          <div class="vibe-pill"><span>Nakshatra &amp; Namakshar</span><strong>${esc(simpleData.vibe.star)} · ${esc(simpleData.vibe.namakshar)}</strong></div>
-          <div class="vibe-pill"><span>Element (Tatva)</span><strong>${esc(simpleData.vibe.element)}</strong></div>
+          <div class="vibe-pill"><span>Outer Vibe (Rising)</span><strong>${esc(simpleData.vibe.rising)}</strong></div>
+          <div class="vibe-pill"><span>Inner Mind (Moon)</span><strong>${esc(simpleData.vibe.moon)}</strong></div>
+          <div class="vibe-pill"><span>Birth Star &amp; Sound</span><strong>${esc(simpleData.vibe.star)} · ${esc(simpleData.vibe.namakshar)}</strong></div>
+          <div class="vibe-pill"><span>Natural Element</span><strong>${esc(simpleData.vibe.element)}</strong></div>
           <div class="vibe-pill"><span>Lucky Color</span><strong>${esc(simpleData.vibe.luckyColor)}</strong></div>
-          <div class="vibe-pill"><span>Active Chapter</span><strong>${esc(simpleData.vibe.chapter)}</strong></div>
+          <div class="vibe-pill"><span>Current Chapter</span><strong>${esc(simpleData.vibe.chapter)}</strong></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-primary" id="btn-copy-vibe">📋 Copy Vibe Text</button>
-          <button type="button" class="btn-secondary" id="btn-download-vibe">🖼️ Download Vibe Card (PNG)</button>
-          <button type="button" class="btn-secondary" data-action="share-url-trigger">🔗 Copy Kundali Link</button>
+          <button type="button" class="btn-primary" id="btn-copy-whatsapp">💬 Copy WhatsApp Summary</button>
+          <button type="button" class="btn-secondary" id="btn-copy-vibe">📋 Copy Text</button>
+          <button type="button" class="btn-secondary" id="btn-download-vibe">🖼️ Download PNG</button>
+          <button type="button" class="btn-secondary" data-action="share-url-trigger">🔗 Share Link</button>
         </div>
       </div>
     `;
@@ -1089,75 +1194,84 @@
     if (sub === 'guides') {
       const topic = state.learnTopic || 'kundali';
       bodyHtml = Learn ? Learn.renderGuideHtml(topic, state, false) : '';
-    } else if (sub === 'nakshatras') {
-      const birthNakIdx = kundali.planets.Moon.nakshatraIndex;
-      bodyHtml = `
-        <div class="grid-3">
-          ${Lore.NAKSHATRAS.map((n) => {
-            const dist = ((n.index - birthNakIdx + 27) % 27) + 1;
-            const tara = Lore.TARABALA_TABLE[(dist - 1) % 9];
-            return `
-              <div class="step-box" style="cursor:pointer;" data-entity-type="nakshatra" data-entity-id="${n.index}">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong>${n.index + 1}. ${esc(n.id)} <span class="font-devanagari" style="color:var(--marigold-bright);">${n.devanagari}</span></strong>
-                  <span class="badge ${tara.favorable ? 'badge-benefic' : 'badge-caution'}">${esc(tara.name.split(' ')[0])}</span>
-                </div>
-                <div class="font-mono muted" style="font-size:0.74rem; margin:3px 0;">${esc(n.spanLabel)} · Lord: ${esc(n.dashaLord)}</div>
-                <div class="muted" style="font-size:0.78rem;">Deity: ${esc(n.deity)} · Gana: ${esc(n.gana)} · Nadi: ${esc(n.nadi)}</div>
-                <div style="font-size:0.81rem; margin-top:5px;">${esc(n.phal.slice(0, 110))}…</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    } else if (sub === 'planets') {
-      bodyHtml = `
-        <div class="grid-3">
-          ${Lore.PLANET_ORDER.map((pid) => {
-            const p = Lore.PLANETS[pid];
-            const natal = kundali.planets[pid];
-            return `
-              <div class="step-box" style="cursor:pointer;" data-entity-type="planet" data-entity-id="${pid}">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong style="color:${p.color};">${p.symbol} ${esc(pid)} (${esc(p.sanskrit)}) <span class="font-devanagari">${p.devanagari}</span></strong>
-                  <span class="badge badge-gold">H${natal.d1House} · ${esc(natal.rashi.id)}</span>
-                </div>
-                <div class="muted" style="font-size:0.78rem; margin:4px 0;">${esc(p.nature)}</div>
-                <div style="font-size:0.81rem;"><strong>Your Chart:</strong> ${esc(natal.funcNature.label)} · ${esc(natal.dignity)}</div>
-                <div class="muted" style="font-size:0.78rem; margin-top:4px;">${esc(p.karakatvas.slice(0, 95))}…</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    } else if (sub === 'rashis') {
-      bodyHtml = `
-        <div class="grid-3">
-          ${Lore.RASHIS.map((r) => `
-            <div class="step-box" style="cursor:pointer;" data-entity-type="rashi" data-entity-id="${r.index}">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>${r.symbol} ${esc(r.id)} (${esc(r.english)}) <span class="font-devanagari" style="color:var(--marigold-bright);">${r.devanagari}</span></strong>
-                <span class="badge badge-saffron">${esc(r.ruler)}</span>
-              </div>
-              <div class="muted" style="font-size:0.78rem; margin:4px 0;">${esc(r.element)} · ${esc(r.modality)} · Dir: ${esc(r.direction)}</div>
-              <div style="font-size:0.81rem;">${esc(r.traits)}</div>
-            </div>
-          `).join('')}
-        </div>
-      `;
     } else {
-      bodyHtml = `
-        <div class="grid-3">
-          ${Lore.BHAVAS.map((b) => `
-            <div class="step-box" style="cursor:pointer;" data-entity-type="house" data-entity-id="${b.house}">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>House ${b.house}: ${esc(b.name)}</strong>
-                <span class="badge badge-gold">${esc(b.group)}</span>
+      const selMap = state.selectedLookup || { nakshatras: 0, planets: 'Sun', rashis: 0, bhavas: 1 };
+      let listHtml = '';
+      let detailSpec = { type: 'nakshatra', id: 0 };
+
+      if (sub === 'nakshatras') {
+        const activeId = Number(selMap.nakshatras || 0);
+        const birthNakIdx = kundali.planets.Moon.nakshatraIndex;
+        detailSpec = { type: 'nakshatra', id: activeId };
+        listHtml = Lore.NAKSHATRAS.map((n) => {
+          const dist = ((n.index - birthNakIdx + 27) % 27) + 1;
+          const tara = Lore.TARABALA_TABLE[(dist - 1) % 9];
+          return `
+            <button type="button" class="lookup-list-item ${n.index === activeId ? 'active' : ''}" data-lookup-pick="nakshatras:${n.index}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong>${n.index + 1}. ${esc(n.id)} <span class="font-devanagari" style="color:var(--marigold-bright);">${n.devanagari}</span></strong>
+                <span class="badge ${tara.favorable ? 'badge-benefic' : 'badge-caution'}">${esc(tara.name.split(' ')[0])}</span>
               </div>
-              <div class="muted" style="font-size:0.78rem; margin:4px 0;">Karaka: ${esc(b.karaka)} · Body: ${esc(b.body)}</div>
-              <div style="font-size:0.81rem;">${esc(b.significations)}</div>
+              <div class="font-mono muted" style="font-size:0.74rem; margin-top:2px;">${esc(n.spanLabel)} · Lord: ${esc(n.dashaLord)}</div>
+            </button>
+          `;
+        }).join('');
+      } else if (sub === 'planets') {
+        const activeId = selMap.planets || 'Sun';
+        detailSpec = { type: 'planet', id: activeId };
+        listHtml = Lore.PLANET_ORDER.map((pid) => {
+          const p = Lore.PLANETS[pid];
+          const natal = kundali.planets[pid];
+          return `
+            <button type="button" class="lookup-list-item ${pid === activeId ? 'active' : ''}" data-lookup-pick="planets:${pid}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="color:${semanticPlanetDot(pid)};">${p.symbol} ${esc(pid)} (${esc(p.sanskrit)})</strong>
+                <span class="badge badge-gold">H${natal.d1House} · ${esc(natal.rashi.id)}</span>
+              </div>
+              <div class="muted" style="font-size:0.76rem; margin-top:2px;">${esc(natal.funcNature.label)} · ${esc(natal.dignity)}</div>
+            </button>
+          `;
+        }).join('');
+      } else if (sub === 'rashis') {
+        const activeId = Number(selMap.rashis || 0);
+        detailSpec = { type: 'rashi', id: activeId };
+        listHtml = Lore.RASHIS.map((r) => `
+          <button type="button" class="lookup-list-item ${r.index === activeId ? 'active' : ''}" data-lookup-pick="rashis:${r.index}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong>${r.symbol} ${esc(r.id)} (${esc(r.english)}) <span class="font-devanagari" style="color:var(--marigold-bright);">${r.devanagari}</span></strong>
+              <span class="badge badge-saffron">${esc(r.ruler)}</span>
             </div>
-          `).join('')}
+            <div class="muted" style="font-size:0.76rem; margin-top:2px;">${esc(r.element)} · ${esc(r.modality)}</div>
+          </button>
+        `).join('');
+      } else {
+        const activeId = Number(selMap.bhavas || 1);
+        detailSpec = { type: 'house', id: activeId };
+        listHtml = Lore.BHAVAS.map((b) => `
+          <button type="button" class="lookup-list-item ${b.house === activeId ? 'active' : ''}" data-lookup-pick="bhavas:${b.house}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong>House ${b.house}: ${esc(b.name)}</strong>
+              <span class="badge badge-gold">${esc(b.group)}</span>
+            </div>
+            <div class="muted" style="font-size:0.76rem; margin-top:2px;">${esc(b.significations.split(',').slice(0, 3).join(', '))}</div>
+          </button>
+        `).join('');
+      }
+
+      const detail = buildEntityDetailHtml(detailSpec.type, detailSpec.id, kundali);
+      bodyHtml = `
+        <div class="split-layout">
+          <div class="split-left">
+            <div class="step-box-label" style="margin-bottom:8px;">Select to Inspect Side-by-Side</div>
+            <div class="lookup-list-scroll">${listHtml}</div>
+          </div>
+          <div class="split-right">
+            <div class="card-elevated">
+              <div class="muted font-mono" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em;">${esc(detail.kicker)}</div>
+              <h3 class="font-vedic" style="margin:4px 0 12px; font-size:1.15rem;">${detail.title}</h3>
+              ${detail.body}
+            </div>
+          </div>
         </div>
       `;
     }
@@ -1271,19 +1385,18 @@
   /**
    * 8. INTERCONNECTED JYOTISH REFERENCE DRAWER
    */
-  function openReferenceDrawer(type, id, kundali) {
-    const kickerEl = document.getElementById('drawer-kicker');
-    const titleEl = document.getElementById('drawer-title');
-    const bodyEl = document.getElementById('drawer-body');
-
+  function buildEntityDetailHtml(type, id, kundali) {
+    let kicker = '';
+    let title = '';
+    let body = '';
     if (type === 'planet') {
       const p = Lore.PLANETS[id];
       const ep = kundali.planets[id];
       const exSign = p.exaltation ? `${Lore.RASHIS[p.exaltation.sign].id} (${p.exaltation.deg}°)` : 'N/A';
       const debSign = p.debilitation ? `${Lore.RASHIS[p.debilitation.sign].id} (${p.debilitation.deg}°)` : 'N/A';
-      kickerEl.textContent = `Navagraha Reference · ${p.sanskrit}`;
-      titleEl.innerHTML = `${p.symbol} ${esc(id)} <span class="font-devanagari" style="color:var(--marigold-bright);">${p.devanagari}</span>`;
-      bodyEl.innerHTML = `
+      kicker = `Navagraha Reference · ${p.sanskrit}`;
+      title = `${p.symbol} ${esc(id)} <span class="font-devanagari" style="color:var(--marigold-bright);">${p.devanagari}</span>`;
+      body = `
         <div class="card-elevated" style="margin-bottom:14px;">
           <div class="step-box-label">In Your Kundali</div>
           <p style="margin:4px 0;"><strong>Position:</strong> <span class="font-mono">${esc(ep.dms)}</span> in ${entityLink('rashi', ep.rashiIndex, ep.rashi.id)} · House ${entityLink('house', ep.d1House, `H${ep.d1House}`)} · ${entityLink('nakshatra', ep.nakshatraIndex, `${ep.nakshatra.id} Pada ${ep.pada}`)}</p>
@@ -1313,9 +1426,9 @@
       const lord = r.ruler;
       const natalLord = kundali.planets[lord];
       const hNum = Engine.houseOf(r.index, kundali.lagna.signIdx);
-      kickerEl.textContent = `Rashi (Zodiac Sign) Reference · #${r.index + 1}`;
-      titleEl.innerHTML = `${r.symbol} ${esc(r.id)} (${esc(r.english)}) <span class="font-devanagari" style="color:var(--marigold-bright);">${r.devanagari}</span>`;
-      bodyEl.innerHTML = `
+      kicker = `Rashi (Zodiac Sign) Reference · #${r.index + 1}`;
+      title = `${r.symbol} ${esc(r.id)} (${esc(r.english)}) <span class="font-devanagari" style="color:var(--marigold-bright);">${r.devanagari}</span>`;
+      body = `
         <div class="sutra-quote">${esc(r.sutra)}</div>
         <div class="card-elevated" style="margin-bottom:12px;">
           <div class="step-box-label">In Your Kundali</div>
@@ -1340,9 +1453,9 @@
       const tara = Lore.TARABALA_TABLE[(dist - 1) % 9];
       const residents = Lore.PLANET_ORDER.filter((pid) => kundali.planets[pid].nakshatraIndex === n.index);
 
-      kickerEl.textContent = `Nakshatra #${n.index + 1} of 27 · ${n.spanLabel}`;
-      titleEl.innerHTML = `${esc(n.id)} <span class="font-devanagari" style="color:var(--marigold-bright);">${n.devanagari}</span>`;
-      bodyEl.innerHTML = `
+      kicker = `Nakshatra #${n.index + 1} of 27 · ${n.spanLabel}`;
+      title = `${esc(n.id)} <span class="font-devanagari" style="color:var(--marigold-bright);">${n.devanagari}</span>`;
+      body = `
         <div class="card-elevated" style="margin-bottom:12px;">
           <div class="step-box-label">Your Kundali &amp; Live Tarabala</div>
           <div><strong>Tarabala vs. Your Birth Star (${Lore.NAKSHATRAS[birthNakIdx].id}):</strong> #${dist} → <strong>${esc(tara.name)}</strong> (${esc(tara.quality)})</div>
@@ -1372,9 +1485,9 @@
       const hNum = Number(id);
       const hObj = kundali.houses[hNum - 1];
       const b = hObj.bhava;
-      kickerEl.textContent = `Bhava Reference · House ${hNum}`;
-      titleEl.innerHTML = `${esc(b.name)} <span class="font-devanagari" style="color:var(--marigold-bright);">${b.devanagari}</span>`;
-      bodyEl.innerHTML = `
+      kicker = `Bhava Reference · House ${hNum}`;
+      title = `${esc(b.name)} <span class="font-devanagari" style="color:var(--marigold-bright);">${b.devanagari}</span>`;
+      body = `
         <div class="card-elevated" style="margin-bottom:12px;">
           <div class="step-box-label">In Your Kundali</div>
           <div><strong>Sign on Cusp:</strong> ${entityLink('rashi', hObj.rashi.index, hObj.rashi.id)} · <strong>Lord:</strong> ${entityLink('planet', hObj.lordId, hObj.lordId)} (in House ${hObj.lordPlacedHouse})</div>
@@ -1392,6 +1505,17 @@
         </div>
       `;
     }
+    return { kicker, title, body };
+  }
+
+  function openReferenceDrawer(type, id, kundali) {
+    const kickerEl = document.getElementById('drawer-kicker');
+    const titleEl = document.getElementById('drawer-title');
+    const bodyEl = document.getElementById('drawer-body');
+    const detail = buildEntityDetailHtml(type, id, kundali);
+    kickerEl.textContent = detail.kicker;
+    titleEl.innerHTML = detail.title;
+    bodyEl.innerHTML = detail.body;
 
     if (!arguments[3]) {
       drawerHistory.push({ kind: 'ref', type, id });
@@ -1556,11 +1680,12 @@
       `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${esc(c.name)} (${esc(c.tzLabel)})</option>`
     ).join('') + `<option value="custom" ${selectedId === 'custom' ? 'selected' : ''}>Custom Coordinates</option>`;
 
-    const resultHtml = res ? `
-      <div class="card-elevated" style="margin-top:18px;">
+    const showResult = Boolean(res && state.milanSubmitted);
+    const resultHtml = showResult ? `
+      <div class="card-elevated">
         <div class="card-title">
           <span>💞 Ashta Koota Gun Milan Result — ${esc(res.k1.birthInput.name)} &amp; ${esc(res.k2.birthInput.name)}</span>
-          <span class="badge ${res.tone === 'cancelled' ? 'badge-benefic' : (res.tone === 'active' ? 'badge-malefic' : 'badge-caution')}" style="font-size:0.86rem;">
+          <span class="badge ${res.tone === 'cancelled' ? 'badge-benefic' : (res.tone === 'active' ? 'badge-malefic' : 'badge-caution')}" style="font-size:0.84rem;">
             ${res.totalPoints} / 36 Points · ${esc(res.verdict)}
           </span>
         </div>
@@ -1610,10 +1735,22 @@
           </table>
         </div>
       </div>
-    ` : '';
+    ` : `
+      <div class="empty-preview-card">
+        <div class="badge badge-gold" style="margin-bottom:8px;">36-Point Ashta Koota &amp; Manglik Check</div>
+        <h3 class="font-vedic" style="margin:4px 0 8px; font-size:1.08rem;">Live Compatibility Report Preview</h3>
+        <p class="muted" style="margin:0 0 10px;">Fill in Partner A &amp; Partner B birth details on the left—or click below for an instant sample compatibility walkthrough:</p>
+        <ul class="empty-preview-list">
+          <li><strong>Ashta Koota (8 Factors):</strong> Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot, and Nadi points out of 36.</li>
+          <li><strong>Manglik / Kuja Balance:</strong> Automatic mitigation and maturity audit across both charts.</li>
+          <li><strong>B.S. &amp; A.D. Calendar Support:</strong> Toggle either partner seamlessly between Bikram Sambat and English dates.</li>
+        </ul>
+        <button type="button" class="btn-primary" id="btn-preview-sample-milan">👁️ Preview Sample Match</button>
+      </div>
+    `;
 
     document.getElementById('milan-container').innerHTML = `
-      <div class="card">
+      <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
           <span>💞 Two-Person 36-Point Kundali Milan (Ashta Koota Matching)</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -1621,79 +1758,89 @@
             <button type="button" class="btn-secondary" id="btn-milan-sync-p1">Copy Active Profile into Partner A</button>
           </div>
         </div>
-        <p class="muted" style="margin:4px 0 12px;">Enter both birth profiles for complete Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot, Nadi, and Manglik compatibility analysis.</p>
+        <p class="muted" style="margin:4px 0 0;">Enter both birth profiles on the left to inspect complete Ashta Koota and Manglik balance live on the right.</p>
+      </div>
 
-        <form id="milan-form">
-          <div class="grid-2">
-            ${['p1', 'p2'].map((pk) => {
-              const person = pk === 'p1' ? p1 : p2;
-              const cal = (state.milanCal && state.milanCal[pk]) || 'ad';
-              const bs = Eph.adToBs(person.year, person.month, person.day);
-              const dispY = cal === 'bs' ? bs.year : person.year;
-              const dispM = cal === 'bs' ? bs.month : person.month;
-              const dispD = cal === 'bs' ? bs.day : person.day;
-              const minY = cal === 'bs' ? 1980 : 1923;
-              const maxY = cal === 'bs' ? 2092 : 2035;
-              let yOpts = '';
-              for (let y = maxY; y >= minY; y--) yOpts += `<option value="${y}" ${y === dispY ? 'selected' : ''}>${y}</option>`;
-              const adMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-              const mOpts = cal === 'bs'
-                ? Eph.BS_MONTHS.map((bm, i) => `<option value="${i + 1}" ${(i + 1) === dispM ? 'selected' : ''}>${bm.name} (${bm.devanagari})</option>`).join('')
-                : adMonths.map((nm, i) => `<option value="${i + 1}" ${(i + 1) === dispM ? 'selected' : ''}>${nm} (${i + 1})</option>`).join('');
-              const maxD = cal === 'bs' ? Eph.getBsMonthDays(dispY, dispM) : new Date(dispY, dispM, 0).getDate();
-              let dOpts = '';
-              for (let d = 1; d <= maxD; d++) dOpts += `<option value="${d}" ${d === dispD ? 'selected' : ''}>${d}</option>`;
-              const hr24 = person.hour;
-              const ampm = hr24 >= 12 ? 'PM' : 'AM';
-              const hr12 = (hr24 % 12) === 0 ? 12 : (hr24 % 12);
-              let hOpts = '';
-              for (let h = 1; h <= 12; h++) hOpts += `<option value="${h}" ${h === hr12 ? 'selected' : ''}>${pad(h)}</option>`;
-              let minOpts = '';
-              for (let m = 0; m < 60; m++) minOpts += `<option value="${m}" ${m === person.minute ? 'selected' : ''}>${pad(m)}</option>`;
+      <div class="split-layout">
+        <div class="card split-left">
+          <form id="milan-form">
+            <div style="display:grid; gap:14px;">
+              ${['p1', 'p2'].map((pk) => {
+                const person = pk === 'p1' ? p1 : p2;
+                const cal = (state.milanCal && state.milanCal[pk]) || 'ad';
+                const bs = Eph.adToBs(person.year, person.month, person.day);
+                const dispY = cal === 'bs' ? bs.year : person.year;
+                const dispM = cal === 'bs' ? bs.month : person.month;
+                const dispD = cal === 'bs' ? bs.day : person.day;
+                const minY = cal === 'bs' ? 1980 : 1923;
+                const maxY = cal === 'bs' ? 2092 : 2035;
+                let yOpts = '';
+                for (let y = maxY; y >= minY; y--) yOpts += `<option value="${y}" ${y === dispY ? 'selected' : ''}>${y}</option>`;
+                const adMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                const mOpts = cal === 'bs'
+                  ? Eph.BS_MONTHS.map((bm, i) => `<option value="${i + 1}" ${(i + 1) === dispM ? 'selected' : ''}>${bm.name} (${bm.devanagari})</option>`).join('')
+                  : adMonths.map((nm, i) => `<option value="${i + 1}" ${(i + 1) === dispM ? 'selected' : ''}>${nm} (${i + 1})</option>`).join('');
+                const maxD = cal === 'bs' ? Eph.getBsMonthDays(dispY, dispM) : new Date(dispY, dispM, 0).getDate();
+                let dOpts = '';
+                for (let d = 1; d <= maxD; d++) dOpts += `<option value="${d}" ${d === dispD ? 'selected' : ''}>${d}</option>`;
+                const hr24 = person.hour;
+                const ampm = hr24 >= 12 ? 'PM' : 'AM';
+                const hr12 = (hr24 % 12) === 0 ? 12 : (hr24 % 12);
+                let hOpts = '';
+                for (let h = 1; h <= 12; h++) hOpts += `<option value="${h}" ${h === hr12 ? 'selected' : ''}>${pad(h)}</option>`;
+                let minOpts = '';
+                for (let m = 0; m < 60; m++) minOpts += `<option value="${m}" ${m === person.minute ? 'selected' : ''}>${pad(m)}</option>`;
 
-              return `
-                <div class="step-box">
-                  <div class="step-box-label">${pk === 'p1' ? 'Partner A (Var / Partner 1)' : 'Partner B (Vadhu / Partner 2)'}</div>
-                  <div class="birth-grid" style="margin-top:6px;">
-                    <div class="field"><label>Name</label><input id="milan-${pk}-name" type="text" value="${esc(person.name)}" required /></div>
-                    <div class="field" style="grid-column: span 2;">
-                      <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Birth Date</label>
-                        <div class="cal-toggle">
-                          <button type="button" class="cal-btn ${cal === 'ad' ? 'active' : ''}" data-milan-cal="${pk}:ad">A.D.</button>
-                          <button type="button" class="cal-btn ${cal === 'bs' ? 'active' : ''}" data-milan-cal="${pk}:bs">B.S.</button>
+                return `
+                  <div class="step-box">
+                    <div class="step-box-label">${pk === 'p1' ? 'Partner A (Var / Partner 1)' : 'Partner B (Vadhu / Partner 2)'}</div>
+                    <div style="display:grid; gap:10px; margin-top:6px;">
+                      <div class="field"><label>Name</label><input id="milan-${pk}-name" type="text" value="${esc(person.name)}" required /></div>
+                      <div class="field">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                          <label>Birth Date</label>
+                          <div class="cal-toggle">
+                            <button type="button" class="cal-btn ${cal === 'ad' ? 'active' : ''}" data-milan-cal="${pk}:ad">A.D.</button>
+                            <button type="button" class="cal-btn ${cal === 'bs' ? 'active' : ''}" data-milan-cal="${pk}:bs">B.S.</button>
+                          </div>
+                        </div>
+                        <div class="triple-select">
+                          <select id="milan-${pk}-year">${yOpts}</select>
+                          <select id="milan-${pk}-month">${mOpts}</select>
+                          <select id="milan-${pk}-day">${dOpts}</select>
                         </div>
                       </div>
-                      <div class="triple-select">
-                        <select id="milan-${pk}-year">${yOpts}</select>
-                        <select id="milan-${pk}-month">${mOpts}</select>
-                        <select id="milan-${pk}-day">${dOpts}</select>
+                      <div class="field">
+                        <label>Birth Time</label>
+                        <div class="triple-select">
+                          <select id="milan-${pk}-hour">${hOpts}</select>
+                          <select id="milan-${pk}-min">${minOpts}</select>
+                          <select id="milan-${pk}-ampm"><option value="AM" ${ampm === 'AM' ? 'selected' : ''}>AM</option><option value="PM" ${ampm === 'PM' ? 'selected' : ''}>PM</option></select>
+                        </div>
                       </div>
+                      <div class="field"><label>City</label><select id="milan-${pk}-city">${cityOptions(person.cityId || 'kathmandu')}</select></div>
+                      <details class="advanced-coords" style="margin-top:0; padding:6px 10px;">
+                        <summary>⚙️ Coordinates (${person.lat}, ${person.lon})</summary>
+                        <div class="grid-3" style="margin-top:8px;">
+                          <div class="field"><label>Lat</label><input id="milan-${pk}-lat" type="number" step="0.0001" value="${person.lat}" required /></div>
+                          <div class="field"><label>Lon</label><input id="milan-${pk}-lon" type="number" step="0.0001" value="${person.lon}" required /></div>
+                          <div class="field"><label>UTC Offset</label><input id="milan-${pk}-tz" type="text" value="${person.tz >= 0 ? '+' : '-'}${pad(Math.floor(Math.abs(person.tz)))}:${pad(Math.round((Math.abs(person.tz) % 1) * 60))}" required /></div>
+                        </div>
+                      </details>
                     </div>
-                    <div class="field" style="grid-column: span 2;">
-                      <label>Birth Time</label>
-                      <div class="triple-select">
-                        <select id="milan-${pk}-hour">${hOpts}</select>
-                        <select id="milan-${pk}-min">${minOpts}</select>
-                        <select id="milan-${pk}-ampm"><option value="AM" ${ampm === 'AM' ? 'selected' : ''}>AM</option><option value="PM" ${ampm === 'PM' ? 'selected' : ''}>PM</option></select>
-                      </div>
-                    </div>
-                    <div class="field"><label>City</label><select id="milan-${pk}-city">${cityOptions(person.cityId || 'kathmandu')}</select></div>
-                    <div class="field"><label>Lat</label><input id="milan-${pk}-lat" type="number" step="0.0001" value="${person.lat}" required /></div>
-                    <div class="field"><label>Lon</label><input id="milan-${pk}-lon" type="number" step="0.0001" value="${person.lon}" required /></div>
-                    <div class="field"><label>UTC Offset</label><input id="milan-${pk}-tz" type="text" value="${person.tz >= 0 ? '+' : '-'}${pad(Math.floor(Math.abs(person.tz)))}:${pad(Math.round((Math.abs(person.tz) % 1) * 60))}" required /></div>
                   </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
+                `;
+              }).join('')}
+            </div>
 
-          <div style="margin-top:14px;">
-            <button type="submit" class="btn-primary">💞 Compute 36-Point Kundali Milan</button>
-          </div>
-        </form>
+            <div style="margin-top:14px;">
+              <button type="submit" class="btn-primary" style="width:100%;">💞 Compute 36-Point Kundali Milan</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="split-right">${resultHtml}</div>
       </div>
-      ${resultHtml}
     `;
   }
 
@@ -2163,7 +2310,7 @@
 
     const dreamerName = df.name || state.birthInput.name || 'Dreamer';
     const resultsHtml = res ? `
-      <div id="dream-results" class="card-elevated" style="margin-top:18px;">
+      <div id="dream-results" class="card-elevated">
         <!-- Simple Mode View (Layman-Friendly, Warm, Everyday English) -->
         <div class="simple-only">
           <div class="card-title">
@@ -2171,7 +2318,7 @@
             <span class="badge badge-saffron">${esc(res.tone)}</span>
           </div>
 
-          <p style="margin:8px 0 12px; font-size:0.98rem; line-height:1.55;">
+          <p class="prose-block" style="margin:8px 0 12px; font-size:0.98rem; line-height:1.55;">
             <strong>In Simple Words:</strong> ${esc(res.simpleVerdict || res.verdictSummary)}
           </p>
 
@@ -2261,10 +2408,22 @@
           </div>
         </div>
       </div>
-    ` : '';
+    ` : `
+      <div class="empty-preview-card">
+        <div class="badge badge-gold" style="margin-bottom:8px;">Instant Dream Meaning Preview</div>
+        <h3 class="font-vedic" style="margin:4px 0 8px; font-size:1.08rem;">What Your Dream Reading Reveals</h3>
+        <p class="muted" style="margin:0 0 10px;">Type a few words or tap quick symbols on the left—or click below to preview a sample interpretation right here:</p>
+        <ul class="empty-preview-list">
+          <li><strong>Plain-English Meaning:</strong> Warm psychological &amp; symbolic insight without fear-based superstitions.</li>
+          <li><strong>Personal Chart Context:</strong> Links recurring symbols gently to your active life phase when available.</li>
+          <li><strong>Actionable Next Step:</strong> One calm, everyday step you can take today.</li>
+        </ul>
+        <button type="button" class="btn-primary" id="btn-preview-sample-dream">👁️ Preview Sample Dream</button>
+      </div>
+    `;
 
     container.innerHTML = `
-      <div class="card">
+      <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
           <span>
             <span class="simple-only">🌙 Dream Meaning Finder (Plain &amp; Simple)</span>
@@ -2276,51 +2435,51 @@
             ${readDetailBtn('dream', '📖 Read in Detail →')}
           </div>
         </div>
-        <p class="muted simple-only" style="margin:4px 0 14px;">Tell us what happened in your dream or tap the quick symbols below to get a warm, easy-to-understand explanation with practical advice—no confusing jargon.</p>
-        <p class="muted study-only" style="margin:4px 0 14px;">Describe your dream or tap quick Vedic symbol chips below for classical Swapna Shastra, Prahar fruition timing, and Graha linkage.</p>
-
-        <form id="dream-form">
-          <div class="grid-2" style="margin-bottom:12px;">
-            <div class="field">
-              <label for="inp-dream-name">Name (Optional)</label>
-              <input id="inp-dream-name" type="text" value="${esc(df.name)}" placeholder="Your Name" />
-            </div>
-            <div class="field">
-              <label for="inp-dream-prahar">
-                <span class="simple-only">When Did You Have This Dream?</span>
-                <span class="study-only">Time of Dream (Prahar)</span>
-              </label>
-              <select id="inp-dream-prahar">${praharOptionsHtml}</select>
-            </div>
-          </div>
-
-          <div class="field" style="margin-bottom:12px;">
-            <label for="inp-dream-text">Dream Description</label>
-            <textarea id="inp-dream-text" placeholder="Describe what you saw, felt, or experienced in your dream (e.g., walking near a calm river at sunrise, seeing a white temple, or running late to an exam)...">${esc(df.dreamText)}</textarea>
-          </div>
-
-          <div style="margin-bottom:12px;">
-            <div class="step-box-label" style="margin-bottom:6px;">
-              <span class="simple-only">Quick Symbols (Tap any that appeared in your dream)</span>
-              <span class="study-only">Quick Vedic Symbol Chips (Tap all that apply)</span>
-            </div>
-            <div class="pill-row">${chipsHtml}</div>
-          </div>
-
-          <div style="margin-bottom:14px;">
-            <div class="step-box-label" style="margin-bottom:6px;">Emotional Tone Upon Waking</div>
-            <div class="pill-row">${tonePillsHtml}</div>
-          </div>
-
-          <div id="dream-form-error" class="muted" style="color:var(--malefic); margin-bottom:10px; display:none;"></div>
-
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <button type="submit" class="btn-primary" id="btn-analyze-dream">🌙 Analyze Dream</button>
-            <button type="button" class="btn-secondary" id="btn-clear-dream">Clear</button>
-          </div>
-        </form>
+        <p class="muted simple-only" style="margin:4px 0 0;">Tell us what happened in your dream on the left to see an instant, jargon-free explanation on the right.</p>
+        <p class="muted study-only" style="margin:4px 0 0;">Describe your dream or tap quick Vedic symbol chips on the left for classical Swapna Shastra, Prahar timing, and Graha linkage.</p>
       </div>
-      ${resultsHtml}
+
+      <div class="split-layout">
+        <div class="card split-left">
+          <form id="dream-form">
+            <div style="display:grid; gap:12px;">
+              <div class="field">
+                <label for="inp-dream-name">Name (Optional)</label>
+                <input id="inp-dream-name" type="text" value="${esc(df.name)}" placeholder="Your Name" />
+              </div>
+              <div class="field">
+                <label for="inp-dream-prahar">
+                  <span class="simple-only">When Did You Have This Dream?</span>
+                  <span class="study-only">Time of Dream (Prahar)</span>
+                </label>
+                <select id="inp-dream-prahar">${praharOptionsHtml}</select>
+              </div>
+              <div class="field">
+                <label for="inp-dream-text">Dream Description</label>
+                <textarea id="inp-dream-text" placeholder="Describe what you saw, felt, or experienced (e.g., walking near a calm river at sunrise, seeing a temple, or running late to an exam)...">${esc(df.dreamText)}</textarea>
+              </div>
+              <div>
+                <div class="step-box-label" style="margin-bottom:6px;">
+                  <span class="simple-only">Quick Symbols (Tap any that appeared)</span>
+                  <span class="study-only">Quick Vedic Symbol Chips (Tap all that apply)</span>
+                </div>
+                <div class="pill-row">${chipsHtml}</div>
+              </div>
+              <div>
+                <div class="step-box-label" style="margin-bottom:6px;">Emotional Tone Upon Waking</div>
+                <div class="pill-row">${tonePillsHtml}</div>
+              </div>
+              <div id="dream-form-error" class="muted" style="color:var(--malefic); display:none;"></div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <button type="submit" class="btn-primary" id="btn-analyze-dream" style="flex:1;">🌙 Analyze Dream</button>
+                <button type="button" class="btn-secondary" id="btn-clear-dream">Clear</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="split-right">${resultsHtml}</div>
+      </div>
     `;
   }
 
