@@ -830,6 +830,16 @@ body[data-mode="study"] .simple-only {
   background: rgba(255, 107, 0, 0.05);
 }
 
+.data-table.name-compare-table {
+  min-width: 580px;
+}
+
+.data-table.name-compare-table th,
+.data-table.name-compare-table td {
+  white-space: normal;
+  line-height: 1.4;
+}
+
 /* Sarvashtakavarga Grid */
 .sav-grid {
   display: grid;
@@ -2146,4 +2156,187 @@ details.why-accordion[open] > summary::after {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Numerology Calendar Switcher, Detailed Cards, Interactive Lo Shu & Spellings
+   ========================================================================== */
+.num-cal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 18px;
+}
+
+.num-cal-pills {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+}
+
+.num-cal-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.num-cal-btn.active {
+  background: var(--saffron);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
+}
+
+.ad-bs-compare-strip {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3.5px solid var(--marigold);
+  background: var(--bg-surface-inset);
+  display: grid;
+  gap: 6px;
+}
+
+.num-detail-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.num-detail-list strong {
+  color: var(--text-primary);
+}
+
+.num-lucky-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.loshu-cell.clickable {
+  cursor: pointer;
+}
+
+.loshu-cell.clickable:hover {
+  transform: translateY(-2px);
+  border-color: var(--saffron);
+}
+
+.loshu-cell.active-selected {
+  outline: 2.5px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+.loshu-focus-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-inset);
+}
+
+.name-goal-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.name-goal-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.name-goal-btn:hover {
+  border-color: var(--saffron);
+  color: var(--text-primary);
+}
+
+.name-goal-btn.active {
+  background: var(--saffron-soft);
+  border-color: var(--saffron);
+  color: var(--saffron);
+}
+
+.name-suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.name-suggestion-card {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.name-suggestion-card:hover {
+  border-color: var(--saffron);
+  transform: translateY(-1px);
+}
+
+.name-suggestion-card.is-loaded {
+  border-color: var(--saffron);
+  background: var(--saffron-soft);
+}
+
+.name-diff-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .num-cal-bar {
+    padding: 12px;
+  }
+  .num-cal-pills {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .num-cal-btn {
+    flex: 1;
+    text-align: center;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
 }

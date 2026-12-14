@@ -207,6 +207,9 @@
     },
     milanResult: null,
     loShuIncludeDrivers: false,
+    numerologyCal: 'ad',
+    nameNumGoal: 'all',
+    selectedLoShuDigit: null,
     nameNumInput: undefined,
     nameNumVariant: '',
     numerology: null,
@@ -548,10 +551,38 @@
 
   function computeNumerologyAndLalKitab() {
     const b = state.birthInput;
-    const birthNum = NumLK.calculateBirthNumerology(b.year, b.month, b.day, state.kundali);
-    const loShu = NumLK.calculateLoShuGrid(b.year, b.month, b.day, birthNum.mulank, birthNum.bhagyank, state.loShuIncludeDrivers);
+    const bsDate = state.kundali ? state.kundali.bsDate : Eph.adToBs(b.year, b.month, b.day);
+    const now = new Date();
+    const bsNow = Eph.adToBs(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const calMode = state.numerologyCal === 'bs' ? 'bs' : 'ad';
+
+    const birthNum = NumLK.calculateBirthNumerology(b.year, b.month, b.day, state.kundali, {
+      calMode,
+      bsDate,
+      bsNow
+    });
+
+    const activeY = calMode === 'bs' && bsDate ? bsDate.year : b.year;
+    const activeM = calMode === 'bs' && bsDate ? bsDate.month : b.month;
+    const activeD = calMode === 'bs' && bsDate ? bsDate.day : b.day;
+    const loShu = NumLK.calculateLoShuGrid(
+      activeY,
+      activeM,
+      activeD,
+      birthNum.mulank,
+      birthNum.bhagyank,
+      state.loShuIncludeDrivers,
+      { calMode, dateLabel: birthNum.activeDateLabel }
+    );
+
     const primaryName = state.nameNumInput !== undefined ? state.nameNumInput : b.name;
-    const nameNum = NumLK.calculateNameNumerology(primaryName, state.nameNumVariant, birthNum.mulank, birthNum.bhagyank);
+    const nameNum = NumLK.calculateNameNumerology(
+      primaryName,
+      state.nameNumVariant,
+      birthNum.mulank,
+      birthNum.bhagyank,
+      state.nameNumGoal || 'all'
+    );
     state.numerology = { birthNum, loShu, nameNum };
     state.lalKitab = NumLK.analyzeLalKitab(state.kundali);
   }
@@ -626,6 +657,9 @@
       mulank: birthNum ? birthNum.mulank : '',
       bhagyank: birthNum ? birthNum.bhagyank : '',
       personalYear: birthNum ? birthNum.personalYear : '',
+      numerologyCalendar: birthNum ? birthNum.activeCal.toUpperCase() : 'AD',
+      bsMulank: birthNum && birthNum.bsSummary ? birthNum.bsSummary.mulank : '',
+      bsBhagyank: birthNum && birthNum.bsSummary ? birthNum.bsSummary.bhagyank : '',
       loShuMissing: loShu ? loShu.missingDigitsList.join(',') : '',
       nameNumerologyChaldean: nameNum && nameNum.primary ? `${nameNum.primary.chaldean.compound}->${nameNum.primary.chaldean.root}` : '',
       nameNumerologyPythagorean: nameNum && nameNum.primary ? `${nameNum.primary.pythagorean.expression}` : '',
@@ -875,14 +909,19 @@
       });
     }
 
-    // A.D. / B.S. Calendar Mode Toggle on Birth Form
+    // A.D. / B.S. Calendar Mode Toggle on Birth Form (also syncs Numerology calendar)
     document.querySelectorAll('.cal-toggle [data-cal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextCal = btn.getAttribute('data-cal');
         if (nextCal === state.calendarMode) return;
         readFormIntoState();
         state.calendarMode = nextCal;
+        state.numerologyCal = nextCal;
         writeStateIntoForm();
+        if (state.kundali) {
+          computeNumerologyAndLalKitab();
+          UI.renderNumerologyLoShuPanel(state);
+        }
       });
     });
 
@@ -1003,6 +1042,10 @@
     // Reset to Default Profile
     document.getElementById('btn-reset-default').addEventListener('click', () => {
       state.birthInput = { ...DEFAULT_BIRTH_INPUT };
+      state.calendarMode = 'ad';
+      state.numerologyCal = 'ad';
+      state.nameNumGoal = 'all';
+      state.selectedLoShuDigit = null;
       state.nameNumInput = undefined;
       state.nameNumVariant = '';
       try { localStorage.removeItem(PROFILE_STORAGE_KEY); } catch (_) { /* ignore */ }
@@ -1010,6 +1053,7 @@
       state.dashaPath = [];
       state.inspectedDashaKey = null;
       state.lockedHouse = null;
+      state.houseNavHistory = [];
       recomputeAll(true);
     });
 
@@ -1546,7 +1590,46 @@
         return;
       }
 
-      // 14. Kundali Milan Sync Partner A
+      // 14. Numerology Calendar Mode (A.D. vs B.S.), Interactive Lo Shu Tile, Goal Tabs & Spelling Suggestion Apply
+      const numCalBtn = ev.target.closest('[data-num-cal]');
+      if (numCalBtn) {
+        const nextNumCal = numCalBtn.getAttribute('data-num-cal') === 'bs' ? 'bs' : 'ad';
+        if (nextNumCal !== state.numerologyCal) {
+          state.numerologyCal = nextNumCal;
+          state.selectedLoShuDigit = null;
+          computeNumerologyAndLalKitab();
+          UI.renderNumerologyLoShuPanel(state);
+        }
+        return;
+      }
+
+      const loShuBtn = ev.target.closest('[data-loshu-digit]');
+      if (loShuBtn) {
+        state.selectedLoShuDigit = Number(loShuBtn.getAttribute('data-loshu-digit')) || 5;
+        UI.renderNumerologyLoShuPanel(state);
+        return;
+      }
+
+      const numGoalBtn = ev.target.closest('[data-num-goal]');
+      if (numGoalBtn) {
+        state.nameNumGoal = numGoalBtn.getAttribute('data-num-goal') || 'all';
+        computeNumerologyAndLalKitab();
+        UI.updateNameNumerologyResults(state);
+        return;
+      }
+
+      const applyVariantBtn = ev.target.closest('[data-apply-name-variant]');
+      if (applyVariantBtn) {
+        const chosen = applyVariantBtn.getAttribute('data-apply-name-variant') || '';
+        state.nameNumVariant = chosen;
+        const varInput = document.getElementById('inp-num-variant');
+        if (varInput) varInput.value = chosen;
+        computeNumerologyAndLalKitab();
+        UI.updateNameNumerologyResults(state);
+        return;
+      }
+
+      // 15. Kundali Milan Sync Partner A
       if (ev.target.id === 'btn-milan-sync-p1') {
         state.milanPerson1 = { ...state.birthInput };
         UI.renderMilanPanel(state);

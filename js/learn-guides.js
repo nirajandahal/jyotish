@@ -167,21 +167,23 @@
       case 'birth-numerology': {
         const rows = Object.keys(NumLK.NUM_PLANET_MAP).map((d) => {
           const item = NumLK.NUM_PLANET_MAP[d];
-          return `<tr><td class="font-mono"><strong>${d}</strong></td><td>${esc(item.planet)} (${esc(item.sanskrit)})</td><td>${esc(item.strengths)}</td></tr>`;
+          return `<tr><td class="font-mono"><strong>${d}</strong></td><td>${esc(item.planet)} (${esc(item.sanskrit)})</td><td>${esc(item.strengths)}<div class="muted" style="font-size:0.75rem; margin-top:2px;">${esc(item.careerWealth)}</div></td></tr>`;
         }).join('');
+        const activeCalLabel = (num.birthNum.activeCal || 'ad').toUpperCase();
+        const calComp = num.birthNum.calCompareNote ? `<div style="margin-top:6px;">${esc(num.birthNum.calCompareNote)}</div>` : '';
         return {
-          kicker: 'Vedic & Applied Numerology · 1–9 System',
-          title: 'Birth Numerology: Mulank, Bhagyank & Personal Year',
-          inYourChart: `In your profile, your <strong>Mulank (Driver)</strong> is <strong>${num.birthNum.mulank} (${esc(num.birthNum.mulankInfo.planet)})</strong>, your <strong>Bhagyank (Life Path)</strong> is <strong>${num.birthNum.bhagyank} (${esc(num.birthNum.bhagyankInfo.planet)})</strong>, and their relationship is <strong>${esc(num.birthNum.mulankBhagyankRelation)}</strong>. Your <strong>Personal Year ${num.birthNum.personalYear}</strong> invites you to: ${esc(num.birthNum.pyInfo.yearFocus)}`,
+          kicker: `Vedic & Applied Numerology · ${activeCalLabel} Calendar 1–9 System`,
+          title: 'Birth Numerology: Mulank, Bhagyank, Personal Year & A.D./B.S. Dates',
+          inYourChart: `Using your <strong>${activeCalLabel} (${esc(num.birthNum.activeDateLabel)})</strong> date, your <strong>Mulank (Driver)</strong> is <strong>${num.birthNum.mulank} (${esc(num.birthNum.mulankInfo.planet)})</strong>, your <strong>Bhagyank (Life Path)</strong> is <strong>${num.birthNum.bhagyank} (${esc(num.birthNum.bhagyankInfo.planet)})</strong>, and their relationship is <strong>${esc(num.birthNum.mulankBhagyankRelation)}</strong>. Your <strong>Personal Year ${num.birthNum.personalYear}</strong> invites you to: ${esc(num.birthNum.pyInfo.yearFocus)}${calComp}`,
           html: `
             <div class="grid-3" style="margin-bottom:12px;">
-              <div class="step-box"><div class="step-box-label">Mulank (Day Number)</div>From your birth day alone (1–31 → 1–9). Shows your natural instinct, personality, and first half of life.</div>
-              <div class="step-box"><div class="step-box-label">Bhagyank (Life Path)</div>Sum of all digits in YYYY-MM-DD. Shows long-term destiny, career pull, and life lessons.</div>
+              <div class="step-box"><div class="step-box-label">Mulank (Day Number)</div>From your birth day alone (1–31 → 1–9). Shows your natural instinct, personality, and first half of life. Note: B.S. birth days differ from A.D. days!</div>
+              <div class="step-box"><div class="step-box-label">Bhagyank (Life Path)</div>Sum of all digits in your full birth date (A.D. or B.S.). Shows long-term destiny, career pull, and life lessons.</div>
               <div class="step-box"><div class="step-box-label">Personal Year (1–9)</div>Birth day + birth month + current year. Cycles 1→9 every 9 years so you align with the season.</div>
             </div>
             <div class="data-table-wrap">
               <table class="data-table">
-                <thead><tr><th>#</th><th>Ruling Graha</th><th>Core Strengths</th></tr></thead>
+                <thead><tr><th>#</th><th>Ruling Graha</th><th>Core Strengths &amp; Career Fit</th></tr></thead>
                 <tbody>${rows}</tbody>
               </table>
             </div>
@@ -197,26 +199,24 @@
               <strong>Pos ${c.digit} · ${esc(c.meaning.name)}</strong>
               <span class="badge ${c.status === 'missing' ? 'badge-caution' : (c.status === 'repeating' ? 'badge-saffron' : 'badge-benefic')}">${c.count === 0 ? 'Missing' : `${c.count}× Present`}</span>
             </div>
-            <div class="muted" style="font-size:0.78rem; margin-top:4px;">${c.count === 0 ? esc(c.meaning.missing) : esc(c.meaning.repeat)}</div>
+            <div style="font-size:0.8rem; margin-top:5px; line-height:1.5;">${esc(c.detailText)}</div>
           </div>
         `).join('');
 
         return {
-          kicker: 'Lo Shu Magic Square · Complete 1–9 & 6-Plane Guide',
+          kicker: `Lo Shu Magic Square (${(ls.calMode || 'ad').toUpperCase()}) · Complete 1–9 & 8-Plane Guide`,
           title: 'Lo Shu Grid: Every Number (1–9), Plane & Remedy Explained',
-          inYourChart: `In your chart (${ls.includeDrivers ? 'Date + Mulank/Bhagyank' : 'Birth Date digits'}), your <strong>Repeating numbers</strong> are <strong>${ls.repeating.length ? ls.repeating.map((r) => `${r.digit} (${r.count}×)`).join(', ') : 'None'}</strong> and your <strong>Missing numbers</strong> are <strong>${ls.missing.length ? ls.missingDigitsList.join(', ') : 'None (Full Grid)'}</strong>. Missing digits are NOT bad luck—they simply point to habits you build consciously.`,
+          inYourChart: `In your <strong>${(ls.calMode || 'ad').toUpperCase()}</strong> chart (${ls.includeDrivers ? 'Date + Mulank/Bhagyank' : `Digits ${esc(ls.rawDigitsSource)}`}), your <strong>Repeating numbers</strong> are <strong>${ls.repeating.length ? ls.repeating.map((r) => `${r.digit} (${r.count}×)`).join(', ') : 'None'}</strong> and your <strong>Missing numbers</strong> are <strong>${ls.missing.length ? ls.missingDigitsList.join(', ') : 'None (Full Grid)'}</strong>. Missing digits are NOT bad luck—they simply point to habits you build consciously.`,
           html: `
             <div class="step-box" style="margin-bottom:12px;">
               <div class="step-box-label">Why 4-9-2 / 3-5-7 / 8-1-6?</div>
-              <p style="margin:4px 0;">Every row, column, and diagonal in the ancient <strong>Lo Shu 3×3 Magic Square</strong> adds up to <strong>15</strong>. Each position anchors a life skill: Top Row = Mind (4-9-2), Middle Row = Heart/Soul (3-5-7), Bottom Row = Practical Action (8-1-6).</p>
+              <p style="margin:4px 0; line-height:1.55;">Every row, column, and diagonal in the ancient <strong>Lo Shu 3×3 Magic Square</strong> adds up to <strong>15</strong>. Each position anchors a life skill: Top Row = Mind (4-9-2), Middle Row = Heart/Soul (3-5-7), Bottom Row = Practical Action (8-1-6). Switching between A.D. and B.S. shows both your global and traditional digit maps.</p>
             </div>
-            <div class="step-box-label">All 9 Lo Shu Positions (Live Status in Your Grid)</div>
+            <div class="step-box-label">All 9 Lo Shu Positions (Live Detailed Status in Your Grid)</div>
             <div class="grid-2" style="margin-top:6px; margin-bottom:12px;">${allDigitsHtml}</div>
             <div class="step-box">
               <div class="step-box-label">The 6 Planes &amp; 2 Golden/Silver Diagonals</div>
-              ${ls.planes.map((pl) => `<div>• <strong>${esc(pl.name)} (${pl.digits.join('-')}):</strong> ${esc(pl.status)} — ${esc(pl.desc)}</div>`).join('')}
-              <div style="margin-top:6px;">• <strong>4-5-6 Diagonal (Raj Yoga / Will-to-Prosperity):</strong> ${[4, 5, 6].filter((d) => ls.counts[d] > 0).length}/3 active in your grid.</div>
-              <div>• <strong>2-5-8 Diagonal (Earth / Property Stability):</strong> ${[2, 5, 8].filter((d) => ls.counts[d] > 0).length}/3 active in your grid.</div>
+              ${ls.planes.map((pl) => `<div style="margin-top:4px; line-height:1.5;">• <strong>${esc(pl.name)} (${pl.digits.join('-')}):</strong> ${esc(pl.status)} — ${esc(pl.desc)}</div>`).join('')}
             </div>
           `
         };
@@ -226,23 +226,24 @@
         const p = num.nameNum.primary;
         return {
           kicker: 'Applied Sound Vibration · Chaldean & Pythagorean',
-          title: 'Name Numerology: Why Chaldean & Pythagorean Differ',
+          title: 'Name Numerology: Why Chaldean & Pythagorean Differ (Plus Spelling Tweaks)',
           inYourChart: p
-            ? `For <strong>"${esc(p.rawName)}"</strong>, your <strong>Chaldean Compound is ${p.chaldean.compound} → Root ${p.chaldean.root} (${esc(p.chaldean.planet)})</strong> and your <strong>Pythagorean Expression is ${p.pythagorean.expression}</strong>. Compared to your Mulank (${num.birthNum.mulank}) and Bhagyank (${num.birthNum.bhagyank}), the overall alignment is <strong>${esc(p.overallMatch)}</strong>.`
+            ? `For <strong>"${esc(p.rawName)}"</strong>, your <strong>Chaldean Compound is ${p.chaldean.compound} → Root ${p.chaldean.root} (${esc(p.chaldean.planet)})</strong> and your <strong>Pythagorean Expression is ${p.pythagorean.expression}</strong>. Compared to your ${(num.birthNum.activeCal || 'ad').toUpperCase()} Mulank (${num.birthNum.mulank}) and Bhagyank (${num.birthNum.bhagyank}), the overall alignment is <strong>${esc(p.overallMatch)}</strong>.`
             : 'Enter a name in the Name Numerology section to see its personal alignment.',
           html: `
             <div class="grid-2" style="margin-bottom:12px;">
               <div class="step-box">
                 <div class="step-box-label">Chaldean System (1–8)</div>
-                <p style="margin:4px 0;">Derived from ancient Babylonian sound vibration rather than alphabetical order. Letters only receive values <strong>1 through 8</strong> (9 is considered sacred/unassigned to letters). The <strong>two-digit compound number</strong> reveals subtle nuances beneath the single-digit root.</p>
+                <p style="margin:4px 0; line-height:1.55;">Derived from ancient Babylonian sound vibration rather than alphabetical order. Letters only receive values <strong>1 through 8</strong> (9 is considered sacred/unassigned to letters). The <strong>two-digit compound number</strong> reveals subtle nuances in career, reputation, and wealth magnetism.</p>
                 <div class="font-mono" style="font-size:0.74rem; margin-top:6px;">1: A,I,J,Q,Y | 2: B,K,R | 3: C,G,L,S | 4: D,M,T<br/>5: E,H,N,X | 6: U,V,W | 7: O,Z | 8: F,P</div>
               </div>
               <div class="step-box">
-                <div class="step-box-label">Pythagorean System (1–9)</div>
-                <p style="margin:4px 0;">Assigns A=1 through I=9 cyclically and breaks your name into three lenses:</p>
+                <div class="step-box-label">Pythagorean System (1–9) &amp; Spelling Tweaks</div>
+                <p style="margin:4px 0; line-height:1.55;">Assigns A=1 through I=9 cyclically and breaks your name into three lenses:</p>
                 <div>• <strong>Expression (All Letters):</strong> Outer talents &amp; career expression.</div>
                 <div>• <strong>Soul Urge (Vowels):</strong> Inner emotional motivation.</div>
                 <div>• <strong>Personality (Consonants):</strong> First impression you project.</div>
+                <p style="margin:6px 0 0; font-size:0.82rem;">Use the built-in <strong>Spelling Optimizer</strong> on the Numerology page to compare subtle vowel/consonant variations tuned for Career, Wealth, or Relationships.</p>
               </div>
             </div>
           `

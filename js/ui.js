@@ -2260,24 +2260,146 @@
     if (!res) return `<div class="muted">Enter letters A–Z to compute Chaldean &amp; Pythagorean vibrations.</div>`;
     const matchBadgeClass = (m) => m === 'Harmonious' ? 'badge-benefic' : (m === 'Friction' ? 'badge-malefic' : 'badge-caution');
     return `
-      <div class="step-box" style="margin-top:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <strong>${esc(label)}: "${esc(res.rawName)}" (${res.letterCount} letters)</strong>
+      <div class="step-box" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <strong style="font-size:0.98rem;">${esc(label)}: "${esc(res.rawName)}" (${res.letterCount} letters)</strong>
           <span class="badge ${matchBadgeClass(res.overallMatch)}">${esc(res.overallMatch)} vs. Birth Numbers</span>
         </div>
         <div class="grid-2">
           <div class="drishti-item" style="margin-top:0; border-left-color:var(--saffron);">
-            <div class="step-box-label">Chaldean (1–8 Letter System)</div>
-            <div>Compound: <strong class="font-mono">${res.chaldean.compound}</strong> → Root: <strong class="font-mono" style="font-size:1.05rem;">${res.chaldean.root}</strong> (${entityLink('planet', res.chaldean.planet, res.chaldean.planet)})</div>
-            <div class="muted" style="font-size:0.78rem; margin-top:3px;">${esc(res.chaldean.tone)} · vs Mulank: ${esc(res.chVsMulank)} · vs Bhagyank: ${esc(res.chVsBhagyank)}</div>
+            <div class="step-box-label">Chaldean (1–8 Sound &amp; Compound System)</div>
+            <div style="margin-bottom:4px;">Compound: <strong class="font-mono">${res.chaldean.compound}</strong> → Root: <strong class="font-mono" style="font-size:1.08rem;">${res.chaldean.root}</strong> (${entityLink('planet', res.chaldean.planet, res.chaldean.planet)})</div>
+            <div class="muted" style="font-size:0.78rem; margin-bottom:6px;">${esc(res.chaldean.tone)} · vs Mulank: <strong>${esc(res.chVsMulank)}</strong> · vs Bhagyank: <strong>${esc(res.chVsBhagyank)}</strong></div>
+            <div style="font-size:0.83rem; line-height:1.55;"><strong>Compound ${res.chaldean.compound} Meaning:</strong> ${esc(res.chaldean.insight)}</div>
+            <div class="muted" style="font-size:0.8rem; margin-top:5px; line-height:1.5;"><strong>Career &amp; Wealth Pulse:</strong> ${esc(res.chaldean.careerFit)}</div>
           </div>
           <div class="drishti-item" style="margin-top:0; border-left-color:var(--marigold-bright);">
-            <div class="step-box-label">Pythagorean (1–9 Cycle)</div>
-            <div>Expression / Destiny: <strong class="font-mono">${res.pythagorean.expression}</strong>${res.pythagorean.expressionMaster ? ` <span class="badge badge-gold">Master ${res.pythagorean.expressionMaster}</span>` : ''}</div>
-            <div class="muted" style="font-size:0.78rem; margin-top:3px;">Soul Urge (Vowels): <strong>${res.pythagorean.soulUrge}</strong> · Personality (Consonants): <strong>${res.pythagorean.personality}</strong></div>
+            <div class="step-box-label">Pythagorean (1–9 Cycle — 3 Lenses)</div>
+            <div style="margin-bottom:6px;">Expression / Destiny: <strong class="font-mono" style="font-size:1.05rem;">${res.pythagorean.expression}</strong>${res.pythagorean.expressionMaster ? ` <span class="badge badge-gold">Master ${res.pythagorean.expressionMaster}</span>` : ''} · Soul Urge: <strong>${res.pythagorean.soulUrge}</strong> · Personality: <strong>${res.pythagorean.personality}</strong></div>
+            <div style="font-size:0.82rem; line-height:1.52;"><strong>• Outer Expression (${res.pythagorean.expression}):</strong> ${esc(res.pythagorean.expressionInsight)}</div>
+            <div class="muted" style="font-size:0.8rem; margin-top:4px; line-height:1.48;"><strong>• Inner Heart's Desire / Soul Urge (${res.pythagorean.soulUrge}):</strong> ${esc(res.pythagorean.soulInsight)}</div>
+            <div class="muted" style="font-size:0.8rem; margin-top:4px; line-height:1.48;"><strong>• First Impression / Personality (${res.pythagorean.personality}):</strong> ${esc(res.pythagorean.personalityInsight)}</div>
           </div>
         </div>
-        <p style="margin:8px 0 0; font-size:0.84rem;">${esc(res.matchNote)}</p>
+        <p style="margin:10px 0 0; font-size:0.86rem; line-height:1.55;"><strong>How This Spelling Works With Your Birth Numbers:</strong> ${esc(res.matchNote)}</p>
+      </div>
+    `;
+  }
+
+  function renderNameSuggestionsHtml(state) {
+    const { birthNum, nameNum } = state.numerology;
+    const activeGoal = (nameNum && nameNum.goalKey) || state.nameNumGoal || 'all';
+    const suggestions = (nameNum && nameNum.suggestions) || [];
+    const primary = nameNum && nameNum.primary;
+    const loadedVariant = (state.nameNumVariant || '').trim().toLowerCase();
+    const matchBadgeClass = (m) => m === 'Harmonious' ? 'badge-benefic' : (m === 'Friction' ? 'badge-malefic' : 'badge-caution');
+
+    const goalsList = [
+      { id: 'all', label: '✨ All-Round Harmony' },
+      { id: 'career', label: '💼 Career & Authority' },
+      { id: 'wealth', label: '💰 Wealth & Business' },
+      { id: 'relationships', label: '🤝 Relationships & Charm' }
+    ];
+
+    if (!primary) {
+      return `<div class="step-box" style="margin-top:14px;"><div class="muted">Enter a valid name with A–Z letters above to generate tailored spelling options for career, wealth, and birth-number alignment.</div></div>`;
+    }
+
+    const compareRows = [
+      `
+        <tr style="background:var(--bg-surface-inset);">
+          <td><strong>${esc(primary.rawName)}</strong> <span class="badge badge-neutral">Current</span></td>
+          <td class="font-mono">${primary.chaldean.compound} → <strong>${primary.chaldean.root}</strong> (${esc(primary.chaldean.planet)})</td>
+          <td class="font-mono">${primary.pythagorean.expression} / ${primary.pythagorean.soulUrge} / ${primary.pythagorean.personality}</td>
+          <td><span class="badge ${matchBadgeClass(primary.overallMatch)}">${esc(primary.overallMatch)}</span></td>
+          <td style="font-size:0.78rem;">Baseline spelling</td>
+          <td>—</td>
+        </tr>
+      `,
+      ...suggestions.map((s) => {
+        const a = s.analysis;
+        const isLoaded = loadedVariant && loadedVariant === s.suggestedName.toLowerCase();
+        return `
+          <tr>
+            <td><strong>${esc(s.suggestedName)}</strong><div class="muted" style="font-size:0.72rem;">${esc(s.changeSummary)}</div></td>
+            <td class="font-mono">${a.chaldean.compound} → <strong>${a.chaldean.root}</strong> (${esc(a.chaldean.planet)})<div class="muted" style="font-size:0.71rem;">${esc(a.chaldean.tone)}</div></td>
+            <td class="font-mono">${a.pythagorean.expression} / ${a.pythagorean.soulUrge} / ${a.pythagorean.personality}</td>
+            <td><span class="badge ${matchBadgeClass(a.overallMatch)}">${esc(a.overallMatch)}</span> <span class="font-mono muted" style="font-size:0.72rem;">(${s.fitScore}%)</span></td>
+            <td style="font-size:0.78rem;">${s.goalsSupported.map((g) => `<span class="badge badge-gold" style="margin:1px 2px;">${esc(g)}</span>`).join('')}</td>
+            <td>
+              <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.76rem; white-space:nowrap;" data-apply-name-variant="${esc(s.suggestedName)}">
+                ${isLoaded ? '✓ Loaded Above' : '🧪 Compare'}
+              </button>
+            </td>
+          </tr>
+        `;
+      })
+    ].join('');
+
+    return `
+      <div class="step-box" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+          <div>
+            <div class="step-box-label" style="margin-bottom:2px;">✨ Spelling Optimizer for Career, Wealth &amp; Birth Alignment</div>
+            <p class="muted" style="margin:0; font-size:0.84rem; line-height:1.5;">
+              Evaluated against your <strong>${birthNum.activeCal.toUpperCase()} Mulank ${birthNum.mulank} (${esc(birthNum.mulankInfo.planet)})</strong> &amp; <strong>Bhagyank ${birthNum.bhagyank} (${esc(birthNum.bhagyankInfo.planet)})</strong>. Pick a life goal below and compare natural spelling refinements side-by-side without changing your identity.
+            </p>
+          </div>
+        </div>
+
+        <div class="name-goal-pills" role="tablist" aria-label="Name Optimization Goal">
+          ${goalsList.map((g) => `
+            <button type="button" class="name-goal-btn ${activeGoal === g.id ? 'active' : ''}" data-num-goal="${g.id}">${g.label}</button>
+          `).join('')}
+        </div>
+
+        <div class="data-table-wrap" style="margin-bottom:14px;">
+          <table class="data-table name-compare-table">
+            <thead>
+              <tr>
+                <th>Spelling Option</th>
+                <th>Chaldean (Comp → Root)</th>
+                <th>Pythagorean (E / S / P)</th>
+                <th>Birth Fit (${birthNum.mulank} &amp; ${birthNum.bhagyank})</th>
+                <th>Key Growth Focus</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>${compareRows}</tbody>
+          </table>
+        </div>
+
+        <div class="name-suggestions-grid">
+          ${suggestions.map((s, idx) => {
+            const a = s.analysis;
+            const isLoaded = loadedVariant && loadedVariant === s.suggestedName.toLowerCase();
+            return `
+              <div class="name-suggestion-card ${isLoaded ? 'is-loaded' : ''}">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong style="font-size:1.05rem; color:var(--text-primary);">${idx + 1}. "${esc(s.suggestedName)}"</strong>
+                    <span class="badge ${matchBadgeClass(a.overallMatch)}">Alignment ${s.fitScore}/100</span>
+                  </div>
+                  <div style="margin:6px 0; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <span class="name-diff-pill">${esc(s.changeSummary)}</span>
+                    <span class="badge badge-saffron font-mono">Chaldean ${a.chaldean.compound} → ${a.chaldean.root}</span>
+                    <span class="badge badge-gold font-mono">Pythagorean ${a.pythagorean.expression}</span>
+                  </div>
+                  <div style="margin:6px 0; display:flex; gap:5px; flex-wrap:wrap;">
+                    ${s.goalsSupported.map((g) => `<span class="badge badge-neutral">${esc(g)}</span>`).join('')}
+                  </div>
+                  <p style="margin:8px 0 0; font-size:0.83rem; line-height:1.58; color:var(--text-secondary);">${esc(s.whyItHelps)}</p>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px dashed var(--border-subtle);">
+                  <span class="muted" style="font-size:0.75rem;">vs Mulank: <strong>${esc(a.chVsMulank)}</strong> · vs Bhagyank: <strong>${esc(a.chVsBhagyank)}</strong></span>
+                  <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:0.78rem;" data-apply-name-variant="${esc(s.suggestedName)}">
+                    ${isLoaded ? '✓ Loaded in Comparison Box' : '🧪 Test in Variant Box'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
       </div>
     `;
   }
@@ -2287,11 +2409,12 @@
     if (!el || !state.numerology) return;
     const { nameNum } = state.numerology;
     el.innerHTML = renderNameBlockHtml(nameNum.primary, 'Primary Name') +
-      (nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Test') : '');
+      (nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Comparison') : '') +
+      renderNameSuggestionsHtml(state);
   }
 
   /**
-   * 3C. NUMEROLOGY (BIRTH + NAME) & 3x3 LO SHU GRID
+   * 3C. NUMEROLOGY (A.D. + B.S. BIRTH & NAME) & DETAILED 3x3 LO SHU GRID
    */
   function renderNumerologyLoShuPanel(state) {
     const container = document.getElementById('numerology-loshu-container');
@@ -2301,49 +2424,113 @@
     const variantNameVal = state.nameNumVariant || '';
 
     const matchBadgeClass = (m) => m === 'Harmonious' ? 'badge-benefic' : (m === 'Friction' ? 'badge-malefic' : 'badge-caution');
+    const activeCal = birthNum.activeCal || 'ad';
+
+    // Selected Lo Shu digit for interactive tile deep-dive (default to first missing or first repeating or center 5)
+    const defaultDigit = (loShu.missing[0] && loShu.missing[0].digit) || (loShu.repeating[0] && loShu.repeating[0].digit) || 5;
+    const selectedDigit = Number(state.selectedLoShuDigit) || defaultDigit;
+    const selectedCell = loShu.cells.find((c) => c.digit === selectedDigit) || loShu.cells[4];
 
     container.innerHTML = `
+      <!-- CALENDAR SYSTEM SELECTOR (A.D. vs B.S.) -->
+      <div class="num-cal-bar">
+        <div>
+          <strong style="font-size:0.95rem;">📅 Choose Numerology Birth Calendar</strong>
+          <div class="muted" style="font-size:0.8rem; margin-top:2px;">
+            Active Calculation Date: <strong class="font-mono" style="color:var(--text-primary);">${esc(birthNum.activeDateLabel)}</strong>
+          </div>
+        </div>
+        <div class="num-cal-pills" role="group" aria-label="Numerology Calendar Mode">
+          <button type="button" class="num-cal-btn ${activeCal === 'ad' ? 'active' : ''}" data-num-cal="ad">
+            📅 A.D. (Gregorian)
+          </button>
+          <button type="button" class="num-cal-btn ${activeCal === 'bs' ? 'active' : ''}" data-num-cal="bs">
+            🇳🇵 B.S. (Bikram Sambat)
+          </button>
+        </div>
+      </div>
+
       <!-- 1. BIRTH NUMEROLOGY -->
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
-          <span>🔢 Birth Numerology — Mulank (Driver), Bhagyank (Life Path) &amp; Year Cycle</span>
+          <span>🔢 Birth Numerology (${activeCal.toUpperCase()}) — Mulank (Driver), Bhagyank (Life Path) &amp; Year Cycle</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span class="badge ${matchBadgeClass(birthNum.mulankBhagyankRelation)}">Mulank × Bhagyank: ${esc(birthNum.mulankBhagyankRelation)}</span>
             ${readDetailBtn('birth-numerology', '📖 Read in Detail →')}
           </div>
         </div>
 
-        <div class="grid-3" style="margin-top:10px;">
+        ${birthNum.adSummary && birthNum.bsSummary ? `
+          <div class="ad-bs-compare-strip">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong>🔄 A.D. vs. B.S. (Bikram Sambat) Number Comparison</strong>
+              <span class="badge ${birthNum.otherCalSummary && birthNum.otherCalSummary.differs ? 'badge-saffron' : 'badge-benefic'}">
+                ${birthNum.otherCalSummary && birthNum.otherCalSummary.differs ? 'Numbers Differ by Calendar' : 'Same Numbers in Both Calendars'}
+              </span>
+            </div>
+            <div class="grid-2" style="margin-top:4px;">
+              <div style="font-size:0.82rem;">
+                <strong>A.D. (${esc(birthNum.adDateStr)}):</strong>
+                Mulank <strong class="font-mono">${birthNum.adSummary.mulank}</strong>${birthNum.adSummary.mulankMaster ? ` <span class="badge badge-gold">M${birthNum.adSummary.mulankMaster}</span>` : ''} (${esc(birthNum.adSummary.mulankInfo.planet)}) ·
+                Bhagyank <strong class="font-mono">${birthNum.adSummary.bhagyank}</strong>${birthNum.adSummary.bhagyankMaster ? ` <span class="badge badge-gold">M${birthNum.adSummary.bhagyankMaster}</span>` : ''} (${esc(birthNum.adSummary.bhagyankInfo.planet)})
+              </div>
+              <div style="font-size:0.82rem;">
+                <strong>B.S. (${esc(birthNum.bsDateStr)}):</strong>
+                Mulank <strong class="font-mono">${birthNum.bsSummary.mulank}</strong>${birthNum.bsSummary.mulankMaster ? ` <span class="badge badge-gold">M${birthNum.bsSummary.mulankMaster}</span>` : ''} (${esc(birthNum.bsSummary.mulankInfo.planet)}) ·
+                Bhagyank <strong class="font-mono">${birthNum.bsSummary.bhagyank}</strong>${birthNum.bsSummary.bhagyankMaster ? ` <span class="badge badge-gold">M${birthNum.bsSummary.bhagyankMaster}</span>` : ''} (${esc(birthNum.bsSummary.bhagyankInfo.planet)})
+              </div>
+            </div>
+            <div class="muted" style="font-size:0.8rem; line-height:1.5;">${esc(birthNum.calCompareNote)}</div>
+          </div>
+        ` : ''}
+
+        <div class="grid-3" style="margin-top:14px;">
           <div class="step-box">
-            <div class="step-box-label">Mulank (Psychic / Driver)</div>
+            <div class="step-box-label">Mulank (Psychic / Driver · Day ${birthNum.day})</div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong class="font-mono" style="font-size:1.55rem; color:var(--saffron);">${birthNum.mulank}</strong>
+              <strong class="font-mono" style="font-size:1.65rem; color:var(--saffron);">${birthNum.mulank}</strong>
               ${birthNum.mulankMaster ? `<span class="badge badge-gold">Master ${birthNum.mulankMaster}</span>` : ''}
               <span class="badge badge-neutral">${entityLink('planet', birthNum.mulankInfo.planet, `${birthNum.mulankInfo.planet} (${birthNum.mulankInfo.sanskrit})`)}</span>
             </div>
-            <div style="font-size:0.82rem; margin-top:6px;">${esc(birthNum.mulankInfo.traits)}</div>
-            <div class="muted" style="font-size:0.78rem; margin-top:4px;"><strong>Strengths:</strong> ${esc(birthNum.mulankInfo.strengths)}</div>
+            <div class="num-detail-list">
+              <div><strong>Core Personality:</strong> ${esc(birthNum.mulankInfo.personalityDetail)}</div>
+              <div><strong>Career &amp; Money Rhythm:</strong> ${esc(birthNum.mulankInfo.careerWealth)}</div>
+              <div><strong>Relationships:</strong> ${esc(birthNum.mulankInfo.loveStyle)}</div>
+              <div><strong>Watch-Out:</strong> ${esc(birthNum.mulankInfo.watchout)}</div>
+            </div>
+            <div class="num-lucky-row">
+              <span class="badge badge-neutral">Colors: ${esc(birthNum.mulankInfo.luckyGuidance.colors)}</span>
+              <span class="badge badge-neutral">Best Days: ${esc(birthNum.mulankInfo.luckyGuidance.days)}</span>
+            </div>
           </div>
 
           <div class="step-box">
-            <div class="step-box-label">Bhagyank (Life Path / Conductor)</div>
+            <div class="step-box-label">Bhagyank (Life Path / Conductor · Full Date)</div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong class="font-mono" style="font-size:1.55rem; color:var(--marigold-bright);">${birthNum.bhagyank}</strong>
+              <strong class="font-mono" style="font-size:1.65rem; color:var(--marigold-bright);">${birthNum.bhagyank}</strong>
               ${birthNum.bhagyankMaster ? `<span class="badge badge-gold">Master ${birthNum.bhagyankMaster}</span>` : ''}
               <span class="badge badge-neutral">${entityLink('planet', birthNum.bhagyankInfo.planet, `${birthNum.bhagyankInfo.planet} (${birthNum.bhagyankInfo.sanskrit})`)}</span>
             </div>
-            <div style="font-size:0.82rem; margin-top:6px;">${esc(birthNum.bhagyankInfo.traits)}</div>
-            <div class="muted" style="font-size:0.78rem; margin-top:4px;"><strong>Life Direction:</strong> ${esc(birthNum.bhagyankInfo.strengths)}</div>
+            <div class="num-detail-list">
+              <div><strong>Long-Term Destiny:</strong> ${esc(birthNum.bhagyankInfo.personalityDetail)}</div>
+              <div><strong>Where Wealth &amp; Career Mature:</strong> ${esc(birthNum.bhagyankInfo.careerWealth)}</div>
+              <div><strong>Strengths You Grow Into:</strong> ${esc(birthNum.bhagyankInfo.strengths)}</div>
+              <div><strong>Daily Grounding Habit:</strong> ${esc(birthNum.bhagyankInfo.luckyGuidance.habit)}</div>
+            </div>
           </div>
 
           <div class="step-box">
-            <div class="step-box-label">Personal Year (${birthNum.currentYear}) &amp; Month</div>
+            <div class="step-box-label">Personal Year (${birthNum.currentYear} ${activeCal.toUpperCase()}) &amp; Month</div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong class="font-mono" style="font-size:1.55rem; color:var(--benefic);">PY ${birthNum.personalYear}</strong>
+              <strong class="font-mono" style="font-size:1.65rem; color:var(--benefic);">PY ${birthNum.personalYear}</strong>
               <span class="badge badge-saffron font-mono">Personal Month: ${birthNum.personalMonth}</span>
               <span class="badge badge-neutral">${entityLink('planet', birthNum.pyInfo.planet, birthNum.pyInfo.planet)}</span>
             </div>
-            <div style="font-size:0.82rem; margin-top:6px;"><strong>What to Focus on This Year:</strong> ${esc(birthNum.pyInfo.yearFocus)}</div>
+            <div class="num-detail-list">
+              <div><strong>Year ${birthNum.personalYear} Theme:</strong> ${esc(birthNum.pyInfo.yearFocus)}</div>
+              <div><strong>How This Year Unfolds:</strong> ${esc(birthNum.pyInfo.yearDeepDetail)}</div>
+              <div><strong>Current Month (${birthNum.personalMonth} · ${esc(birthNum.pmInfo.planet)}):</strong> ${esc(birthNum.pmInfo.yearFocus)}</div>
+            </div>
           </div>
         </div>
 
@@ -2360,7 +2547,7 @@
       <!-- 2. LO SHU GRID (3x3 MAGIC SQUARE) -->
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
-          <span>⊞ Lo Shu Grid (3×3 Magic Square &amp; Life Planes)</span>
+          <span>⊞ Lo Shu Grid (${activeCal.toUpperCase()} Digits: ${esc(loShu.rawDigitsSource)}) — 3×3 Magic Square &amp; Planes</span>
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
               <input type="checkbox" id="chk-loshu-drivers" ${loShu.includeDrivers ? 'checked' : ''} />
@@ -2370,56 +2557,86 @@
           </div>
         </div>
 
-        <div class="grid-2" style="align-items:start; margin-top:8px;">
+        <div class="grid-2" style="align-items:start; margin-top:10px;">
           <div>
             <div class="loshu-grid" aria-label="3x3 Lo Shu Grid">
               ${loShu.cells.map((c) => `
-                <div class="loshu-cell ${c.status}" title="${esc(c.meaning.name)}">
+                <button type="button" class="loshu-cell clickable ${c.status} ${c.digit === selectedDigit ? 'active-selected' : ''}" data-loshu-digit="${c.digit}" title="Click to inspect Position ${c.digit}: ${esc(c.meaning.name)}">
                   <div class="loshu-digits">${esc(c.repeatedText)}</div>
                   <div class="loshu-pos-label">Pos ${c.digit} (${c.count}×)</div>
-                </div>
+                </button>
               `).join('')}
             </div>
-            <div class="muted" style="text-align:center; font-size:0.78rem;">Standard Lo Shu Layout: Top 4-9-2 · Mid 3-5-7 · Bottom 8-1-6</div>
+            <div class="muted" style="text-align:center; font-size:0.78rem;">Tap any box above to read its full meaning · Layout: Top 4-9-2 · Mid 3-5-7 · Bottom 8-1-6</div>
+
+            <div class="loshu-focus-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                <strong>🔍 Box ${selectedCell.digit}: ${esc(selectedCell.meaning.name)}</strong>
+                <span class="badge ${selectedCell.status === 'missing' ? 'badge-caution' : (selectedCell.status === 'repeating' ? 'badge-saffron' : 'badge-benefic')}">
+                  ${selectedCell.count === 0 ? 'Missing (0×)' : (selectedCell.count === 1 ? 'Balanced (1×)' : `Amplified (${selectedCell.count}×)`)}
+                </span>
+              </div>
+              <div class="muted" style="font-size:0.76rem; margin-bottom:6px;">${esc(selectedCell.meaning.element)}</div>
+              <p style="margin:0 0 8px; font-size:0.84rem; line-height:1.55;"><strong>What This Position Governs:</strong> ${esc(selectedCell.meaning.coreMeaning)}</p>
+              <p style="margin:0; font-size:0.84rem; line-height:1.55;"><strong>In Your ${activeCal.toUpperCase()} Grid:</strong> ${esc(selectedCell.detailText)}</p>
+            </div>
           </div>
 
           <div>
-            <div class="step-box-label">Present / Repeating Amplifications</div>
+            <div class="step-box-label">Repeating / Amplified Numbers (${loShu.repeating.length})</div>
             ${loShu.repeating.length
-              ? loShu.repeating.map((r) => `<div class="drishti-item" style="border-left-color:var(--saffron);"><strong>${esc(r.text)} (${r.count}× ${esc(r.name)}):</strong> ${esc(r.repeat)}</div>`).join('')
-              : `<div class="muted" style="margin-bottom:10px;">No digits repeat multiple times—your active energies stay balanced without over-emphasis.</div>`}
+              ? loShu.repeating.map((r) => `
+                  <div class="drishti-item" style="border-left-color:var(--saffron);">
+                    <strong>${esc(r.text)} (${r.count}× — ${esc(r.name)}):</strong>
+                    <div style="margin-top:4px; line-height:1.55;">${esc(r.repeat)}</div>
+                  </div>`).join('')
+              : `<div class="muted" style="margin-bottom:10px; font-size:0.84rem; line-height:1.5;">No digits repeat multiple times in this ${activeCal.toUpperCase()} grid—each active number flows evenly without excess intensity.</div>`}
 
-            <div class="step-box-label" style="margin-top:12px;">Missing Numbers (${loShu.missing.length ? loShu.missingDigitsList.join(', ') : 'None — Full Grid!'})</div>
+            <div class="step-box-label" style="margin-top:14px;">Balanced Single Numbers (${loShu.presentBalanced.length})</div>
+            ${loShu.presentBalanced.length
+              ? loShu.presentBalanced.map((p) => `
+                  <div class="drishti-item benefic">
+                    <strong>Digit ${p.digit} (1× — ${esc(p.name)}):</strong>
+                    <div style="margin-top:4px; line-height:1.55;">${esc(p.presentOnce)}</div>
+                  </div>`).join('')
+              : `<div class="muted" style="margin-bottom:10px; font-size:0.84rem;">Active numbers appear in repeating clusters rather than single 1× counts.</div>`}
+
+            <div class="step-box-label" style="margin-top:14px;">Missing Numbers (${loShu.missing.length ? loShu.missingDigitsList.join(', ') : 'None — Complete Grid!'})</div>
             ${loShu.missing.length
-              ? loShu.missing.map((m) => `<div class="drishti-item malefic"><strong>Missing ${m.digit} (${esc(m.name)}):</strong> ${esc(m.missing)}</div>`).join('')
-              : `<div class="cancellation-box cancelled">All 9 Lo Shu digits are present!</div>`}
+              ? loShu.missing.map((m) => `
+                  <div class="drishti-item malefic">
+                    <strong>Missing ${m.digit} (${esc(m.name)}):</strong>
+                    <div style="margin-top:4px; line-height:1.55;">${esc(m.missing)}</div>
+                  </div>`).join('')
+              : `<div class="cancellation-box cancelled">All 9 Lo Shu digits are naturally active in this grid!</div>`}
           </div>
         </div>
 
-        <div class="grid-3" style="margin-top:14px;">
+        <div class="step-box-label" style="margin-top:16px;">All 6 Rows/Columns &amp; 2 Prosperity/Stability Diagonals</div>
+        <div class="grid-3" style="margin-top:8px;">
           ${loShu.planes.map((pl) => `
             <div class="step-box">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
                 <strong>${esc(pl.name)}</strong>
                 <span class="badge ${pl.presentCount === 3 ? 'badge-benefic' : (pl.presentCount >= 2 ? 'badge-gold' : 'badge-caution')}">${esc(pl.status)}</span>
               </div>
-              <div class="font-mono muted" style="font-size:0.75rem; margin:3px 0;">Digits: ${pl.digits.join(' – ')}</div>
-              <div style="font-size:0.8rem;">${esc(pl.desc)}</div>
+              <div class="font-mono muted" style="font-size:0.75rem; margin:4px 0 6px;">Digits: ${pl.digits.join(' – ')}</div>
+              <div style="font-size:0.82rem; line-height:1.55;">${esc(pl.desc)}</div>
             </div>
           `).join('')}
         </div>
       </div>
 
-      <!-- 3. NAME NUMEROLOGY (CHALDEAN & PYTHAGOREAN) -->
+      <!-- 3. NAME NUMEROLOGY (CHALDEAN & PYTHAGOREAN + SPELLING OPTIMIZER) -->
       <div class="card">
         <div class="card-title">
-          <span>✍️ Name Numerology — Chaldean (1–8) &amp; Pythagorean (1–9)</span>
+          <span>✍️ Name Numerology — Chaldean (1–8), Pythagorean (1–9) &amp; Growth Spellings</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <span class="badge badge-saffron">Side-by-Side Name Tester</span>
+            <span class="badge badge-saffron">Aligned to ${activeCal.toUpperCase()} (${birthNum.mulank} &amp; ${birthNum.bhagyank})</span>
             ${readDetailBtn('name-numerology', '📖 Read in Detail →')}
           </div>
         </div>
-        <p class="muted" style="margin:4px 0 10px;">Compare your full birth name against a nickname, stage name, or business/brand spelling.</p>
+        <p class="muted" style="margin:4px 0 12px; line-height:1.55;">Explore your full name’s vibration in detail, compare any nickname or brand spelling side-by-side, and review curated spelling adjustments tailored for career, wealth, and alignment.</p>
 
         <div class="grid-2">
           <div class="field">
@@ -2428,13 +2645,14 @@
           </div>
           <div class="field">
             <label for="inp-num-variant">Test Nickname / Brand / Spelling Variant (Optional)</label>
-            <input id="inp-num-variant" type="text" value="${esc(variantNameVal)}" placeholder="e.g. N. Dahal or brand name" />
+            <input id="inp-num-variant" type="text" value="${esc(variantNameVal)}" placeholder="Click 'Test in Variant Box' below or type here" />
           </div>
         </div>
 
         <div id="name-numerology-results">
           ${renderNameBlockHtml(nameNum.primary, 'Primary Name')}
-          ${nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Test') : ''}
+          ${nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Comparison') : ''}
+          ${renderNameSuggestionsHtml(state)}
         </div>
       </div>
     `;

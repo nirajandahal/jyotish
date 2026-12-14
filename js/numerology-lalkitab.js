@@ -1,8 +1,8 @@
 /**
  * Jyotish Vidya Peeth — Cohesive Vedic & Applied Numerology + Lal Kitab Module
- * 1. Birth Numerology (Mulank, Bhagyank, Personal Year & Month, Graha Mapping)
- * 2. Lo Shu Grid (3x3 Magic Square [4-9-2 / 3-5-7 / 8-1-6], Planes, Repeating/Missing)
- * 3. Name Numerology (Chaldean 1-8 & Pythagorean 1-9 + Variant Comparison)
+ * 1. Birth Numerology (A.D. & B.S. Mulank, Bhagyank, Personal Year & Month, Detailed Graha Mapping)
+ * 2. Lo Shu Grid (3x3 Magic Square [4-9-2 / 3-5-7 / 8-1-6], 6 Planes, 2 Diagonals, Detailed 1-9 Readings)
+ * 3. Name Numerology (Chaldean 1-8 & Pythagorean 1-9, Rich Breakdowns & Career/Wealth Spelling Optimizer)
  * 4. Lal Kitab (House-Centric Placements, Karmic Debts / Rin & Everyday Upay)
  */
 (function (global) {
@@ -11,42 +11,163 @@
   const Lore = global.JyotishLore;
 
   const NUM_PLANET_MAP = {
-    1: { planet: 'Sun', sanskrit: 'Surya', element: 'Fire', friends: [1, 2, 3, 9], neutrals: [5], enemies: [4, 6, 7, 8],
-      traits: 'Independent, natural leader, creative, dignified, strong sense of purpose.',
-      strengths: 'Initiative, self-confidence, original vision, integrity.',
-      yearFocus: 'Step into visible leadership, initiate new projects, and back your convictions.' },
-    2: { planet: 'Moon', sanskrit: 'Chandra', element: 'Water', friends: [1, 2, 5], neutrals: [3, 6, 9], enemies: [4, 7, 8],
-      traits: 'Empathic, intuitive, diplomatic, imaginative, sensitive to emotional environments.',
-      strengths: 'Cooperation, emotional intelligence, artistic taste, nurturing calm.',
-      yearFocus: 'Prioritize partnerships, patience, emotional peace, and creative collaboration.' },
-    3: { planet: 'Jupiter', sanskrit: 'Guru', element: 'Ether / Fire', friends: [1, 2, 3, 9], neutrals: [4, 7, 8], enemies: [5, 6],
-      traits: 'Optimistic, expressive, philosophical, generous, natural teacher and communicator.',
-      strengths: 'Wisdom, storytelling, mentoring, ethical clarity, enthusiasm.',
-      yearFocus: 'Expand your voice—teach, write, learn new skills, and share joyful creativity.' },
-    4: { planet: 'Rahu', sanskrit: 'Rahu', element: 'Air', friends: [5, 6, 8], neutrals: [3, 7], enemies: [1, 2, 4, 9],
-      traits: 'Practical builder, unconventional thinker, methodical, detail-oriented, resilient.',
-      strengths: 'Systems design, discipline, endurance, breaking outdated molds.',
-      yearFocus: 'Build solid foundations, organize finances/routines, and commit to steady effort.' },
-    5: { planet: 'Mercury', sanskrit: 'Budha', element: 'Earth', friends: [1, 5, 6], neutrals: [3, 7, 8, 9], enemies: [2, 4],
-      traits: 'Quick-witted, versatile, communicative, curious, commercially agile.',
-      strengths: 'Adaptability, networking, commerce, travel, clever problem-solving.',
-      yearFocus: 'Embrace smart change, travel or upskill, negotiate, and stay mentally flexible.' },
-    6: { planet: 'Venus', sanskrit: 'Shukra', element: 'Water', friends: [4, 5, 6, 8], neutrals: [7, 9], enemies: [1, 2, 3],
-      traits: 'Harmonious, artistic, responsible, affectionate, drawn to beauty and family warmth.',
-      strengths: 'Hospitality, aesthetics, diplomacy, loyalty, steady prosperity.',
-      yearFocus: 'Invest in home, relationships, creative refinement, and balanced responsibility.' },
-    7: { planet: 'Ketu', sanskrit: 'Ketu', element: 'Fire / Ether', friends: [2, 6, 8], neutrals: [1, 3, 5, 9], enemies: [4, 7],
-      traits: 'Introspective, analytical, spiritual, research-minded, values authenticity over noise.',
-      strengths: 'Deep inquiry, intuition, technical/scholarly mastery, inner serenity.',
-      yearFocus: 'Reflect, research deeply, refine expertise, and protect quiet contemplative time.' },
-    8: { planet: 'Saturn', sanskrit: 'Shani', element: 'Air', friends: [4, 5, 6], neutrals: [3, 7], enemies: [1, 2, 8, 9],
-      traits: 'Ambitious, enduring, justice-minded, strategic, builds lasting material legacy.',
-      strengths: 'Executive discipline, realism, resilience under pressure, long-term fairness.',
-      yearFocus: 'Claim financial & career stewardship, honor commitments, and scale steadily.' },
-    9: { planet: 'Mars', sanskrit: 'Mangala', element: 'Fire', friends: [1, 2, 3, 9], neutrals: [5, 6, 7], enemies: [4, 8],
-      traits: 'Courageous, compassionate humanitarian, decisive, energetic, protective.',
-      strengths: 'Fearless action, generosity, finishing cycles cleanly, athletic drive.',
-      yearFocus: 'Complete open chapters, release what no longer fits, and act with generous courage.' }
+    1: {
+      planet: 'Sun', sanskrit: 'Surya', element: 'Fire', friends: [1, 2, 3, 9], neutrals: [5], enemies: [4, 6, 7, 8],
+      traits: 'Independent, self-driven natural leader with clear original vision and quiet dignity.',
+      strengths: 'Initiative, self-confidence, original problem-solving, moral backbone.',
+      personalityDetail: 'Ruled by the Sun (Surya), Number 1 carries pioneer energy. You prefer taking ownership of your path rather than waiting for permission, and you feel most alive when building something original where your decisions visibly shape the outcome.',
+      careerWealth: 'Thrives in leadership, entrepreneurship, product/strategy ownership, architecture, medicine, public service, and independent consulting. Wealth grows fastest when you step out of pure behind-the-scenes support roles and put your name behind high-responsibility projects.',
+      loveStyle: 'Loyal, protective, and generous with loved ones, though pride or busyness can sometimes make you seem guarded. Partnerships flourish when you leave room for your partner’s voice and share vulnerability openly.',
+      watchout: 'Watch out for impatience with slower teammates, over-working alone, or tying all self-worth to external achievement.',
+      luckyGuidance: { colors: 'Warm Saffron, Gold, Sunrise Amber', days: 'Sunday & Thursday', habit: 'Start mornings with clear priorities and 10 minutes of sunlight.' },
+      yearFocus: 'Step into visible leadership, initiate new projects, and back your original convictions.',
+      yearDeepDetail: 'Personal Year 1 opens a brand-new 9-year chapter. Seeds you plant now—new career pitches, independent income streams, health resets, or bold creative starts—set the tone for the next decade. Avoid staying stuck in finished chapters just because they feel familiar.'
+    },
+    2: {
+      planet: 'Moon', sanskrit: 'Chandra', element: 'Water', friends: [1, 2, 5], neutrals: [3, 6, 9], enemies: [4, 7, 8],
+      traits: 'Empathic, intuitive, diplomatic peacemaker with refined emotional and artistic sensitivity.',
+      strengths: 'Cooperation, emotional intelligence, mediation, aesthetic taste, nurturing calm.',
+      personalityDetail: 'Ruled by the Moon (Chandra), Number 2 reads the emotional temperature of a room almost instantly. You connect deeply with people, dislike harsh conflict, and often succeed through gentle persuasion, timing, and thoughtful partnership rather than brute force.',
+      careerWealth: 'Excels in design, psychology, hospitality, HR/people leadership, healthcare, counseling, media, and client-facing partnerships. Finances improve steadily through collaborations, recurring relationships, and trusting measured intuition rather than rushed speculation.',
+      loveStyle: 'Deeply affectionate, attentive, and devoted—emotional safety and warmth matter far more to you than flashy gestures. Guard against absorbing others’ moods or delaying honest conversations to keep temporary peace.',
+      watchout: 'Over-thinking small changes in tone, self-doubt during stressful weeks, or saying "yes" when you need rest.',
+      luckyGuidance: { colors: 'Pearl White, Soft Cream, Pale Mint', days: 'Monday & Friday', habit: 'Protect quiet evening wind-down time and hydrate mindfully.' },
+      yearFocus: 'Prioritize partnerships, patience, emotional balance, and steady behind-the-scenes collaboration.',
+      yearDeepDetail: 'Personal Year 2 slows down Year 1’s sprint so roots can deepen. Growth this year comes through alliances, diplomacy, refining your craft, and letting trust compound—avoid forcing overnight results when patience brings better terms.'
+    },
+    3: {
+      planet: 'Jupiter', sanskrit: 'Guru', element: 'Ether / Fire', friends: [1, 2, 3, 9], neutrals: [4, 7, 8], enemies: [5, 6],
+      traits: 'Optimistic, expressive, philosophical communicator with natural teaching and creative charisma.',
+      strengths: 'Wisdom, storytelling, mentoring, ethical clarity, uplifting enthusiasm.',
+      personalityDetail: 'Ruled by Jupiter (Brihaspati / Guru), Number 3 blends intellect with optimism. You learn quickly by discussing big ideas, have a gift for turning complex topics into memorable stories, and naturally inspire people around you with hope and perspective.',
+      careerWealth: 'Shines in education, finance/advisory, law, writing, content/speaking, management, tech architecture, and consulting. Wealth flows naturally when you pair your big-picture creativity and communication skills with consistent financial follow-through.',
+      loveStyle: 'Warm, playful, and growth-oriented—you crave mentally stimulating conversations, humor, and shared life values. Remember to listen patiently when loved ones just want quiet presence instead of advice.',
+      watchout: 'Spreading energy across too many exciting hobbies at once, or promising more than your weekly schedule comfortably holds.',
+      luckyGuidance: { colors: 'Marigold Yellow, Saffron, Warm Mustard', days: 'Thursday & Tuesday', habit: 'Keep a single priority list so creative energy turns into finished work.' },
+      yearFocus: 'Expand your voice—teach, write, learn high-leverage skills, and share joyful creativity.',
+      yearDeepDetail: 'Personal Year 3 activates social visibility, creative expression, and optimistic expansion. Say yes to networking, publishing, courses, and joyful travel—just keep a light budget guard against celebratory overspending.'
+    },
+    4: {
+      planet: 'Rahu', sanskrit: 'Rahu', element: 'Air', friends: [5, 6, 8], neutrals: [3, 7], enemies: [1, 2, 4, 9],
+      traits: 'Practical builder, unconventional strategist, methodical organizer with stubborn resilience.',
+      strengths: 'Systems thinking, endurance, pattern recognition, breaking outdated rules practically.',
+      personalityDetail: 'Governed by Rahu’s structured yet unconventional edge, Number 4 sees flaws in sloppy systems immediately. You rarely trust fluff—you want proof, reliable workflows, and tangible security, often reinventing traditional methods in unexpectedly smart ways.',
+      careerWealth: 'Strong fit for software engineering, operations, finance/analytics, architecture, law, research, and scaling businesses. Financial prosperity builds reliably through automated saving, solid contracts, and patient compounding rather than overnight windfalls.',
+      loveStyle: 'Steady, fiercely dependable, and protective through actions rather than dramatic speeches. Partners appreciate your loyalty most when you soften rigidity and schedule spontaneous warmth.',
+      watchout: 'Sudden mental restlessness, getting overly skeptical during transitions, or carrying heavy work tension in silence.',
+      luckyGuidance: { colors: 'Slate Blue, Teal, Earthy Neutral', days: 'Saturday & Wednesday', habit: 'Break big ambitions into clean weekly milestones and keep physical workspaces uncluttered.' },
+      yearFocus: 'Build rock-solid systems, organize finances and health routines, and commit to steady execution.',
+      yearDeepDetail: 'Personal Year 4 rewards discipline, craftsmanship, and cleaning up loose ends. It can feel slightly slower on the surface, yet every habit, savings system, or skill foundation laid this year becomes your launchpad for Year 5 breakthroughs.'
+    },
+    5: {
+      planet: 'Mercury', sanskrit: 'Budha', element: 'Earth', friends: [1, 5, 6], neutrals: [3, 7, 8, 9], enemies: [2, 4],
+      traits: 'Quick-witted, adaptable, commercially sharp communicator who thrives on variety and motion.',
+      strengths: 'Versatility, persuasive negotiation, networking, rapid learning, smart agility.',
+      personalityDetail: 'Ruled by Mercury (Budha), Number 5 has an alert, youthful, fast-connecting mind. You read trends early, adapt smoothly to unfamiliar people or cities, and easily bridge different worlds—making you a natural connector, trader, and communicator.',
+      careerWealth: 'Thrives in business, sales, marketing, software/product growth, trading, media, travel, and multi-disciplinary consulting. Money circulates rapidly around Number 5; wealth sticks best when automated savings capture part of your active cashflow.',
+      loveStyle: 'Fun, witty, and freedom-loving—you need breathing room, curiosity, and lively conversation to stay deeply engaged. Grounding impulsive reactions helps long-term bonds stay effortless.',
+      watchout: 'Restlessness, changing direction just before a long-term project matures, or scattered attention across too many tabs.',
+      luckyGuidance: { colors: 'Emerald Green, Mint, Crisp Ivory', days: 'Wednesday & Friday', habit: 'Batch communications and commit to finishing one core milestone before pivoting.' },
+      yearFocus: 'Embrace smart change, network boldly, upskill or travel, and turn adaptability into income.',
+      yearDeepDetail: 'Personal Year 5 breaks stagnation! Expect fresh opportunities, pivots, travels, marketing breakthroughs, and lively new contacts. Stay nimble without scattering your commitments—calculated versatility brings major rewards now.'
+    },
+    6: {
+      planet: 'Venus', sanskrit: 'Shukra', element: 'Water', friends: [4, 5, 6, 8], neutrals: [7, 9], enemies: [1, 2, 3],
+      traits: 'Harmonious, magnetic, responsibility-minded creator drawn to beauty, comfort, and loyalty.',
+      strengths: 'Aesthetic polish, diplomacy, hospitality, financial magnetism, trusted stewardship.',
+      personalityDetail: 'Ruled by Venus (Shukra), Number 6 carries natural grace, taste, and a strong protective instinct for family and community. People feel comfortable opening up around you, and you naturally elevate spaces, brands, and relationships to feel calmer and richer.',
+      careerWealth: 'Excels in design, brand leadership, finance/wealth management, hospitality, healthcare, law, luxury goods, and people-centric business. Number 6 has strong commercial magnetism for both steady earnings and comfortable lifestyle assets.',
+      loveStyle: 'Deeply romantic, devoted, and family-oriented—you express care through reliability, thoughtful gestures, and creating harmony at home. Avoid over-giving to the point of quiet resentment.',
+      watchout: 'Taking responsibility for everyone else’s problems, perfectionism about appearances, or comfort spending.',
+      luckyGuidance: { colors: 'Cream White, Rose Saffron, Soft Sky Blue', days: 'Friday & Wednesday', habit: 'Invest in calm aesthetics at home while keeping clear boundaries with your time.' },
+      yearFocus: 'Invest in relationships, home upgrades, trusted partnerships, and elevated creative value.',
+      yearDeepDetail: 'Personal Year 6 centers on home, family milestones, marriage/partnerships, and harmonious prosperity. Career gains come through service quality, reputation, design polish, and trustworthy collaboration.'
+    },
+    7: {
+      planet: 'Ketu', sanskrit: 'Ketu', element: 'Fire / Ether', friends: [2, 6, 8], neutrals: [1, 3, 5, 9], enemies: [4, 7],
+      traits: 'Insightful, analytical, truth-seeking thinker who values depth, privacy, and genuine mastery.',
+      strengths: 'Deep research, crisp intuition, technical/scholarly mastery, inner composure.',
+      personalityDetail: 'Linked to Ketu’s introspective clarity, Number 7 never stops at surface appearances. You naturally ask "why?", notice subtle patterns others miss, and need regular quiet time to recharge so your intuition and intellect stay razor-sharp.',
+      careerWealth: 'Excels in technology architecture, data science, research, healing, writing, philosophy, law, auditing, and specialized advisory. Wealth grows best when you position yourself as a deep domain specialist rather than chasing loud mass trends.',
+      loveStyle: 'Selective, sincere, and soulful—you prefer one deeply honest connection over dozens of superficial acquaintances. Sharing your inner thoughts gently prevents loved ones from misreading your quietness as distance.',
+      watchout: 'Over-analyzing decisions until momentum stalls, or isolating yourself when stressed instead of leaning on trusted allies.',
+      luckyGuidance: { colors: 'Smoky Quartz, Soft Gold, Sage White', days: 'Monday & Thursday', habit: 'Pair deep solo thinking blocks with regular social connection and grounded exercise.' },
+      yearFocus: 'Refine deep expertise, trust quiet research, upgrade systems, and protect contemplative focus.',
+      yearDeepDetail: 'Personal Year 7 favors inner mastery, specialization, research, spiritual grounding, and quality over noisy hustle. Let go of shallow commitments and sharpen a flagship skill—quiet preparation now sets up Year 8 harvest.'
+    },
+    8: {
+      planet: 'Saturn', sanskrit: 'Shani', element: 'Air', friends: [4, 5, 6], neutrals: [3, 7], enemies: [1, 2, 8, 9],
+      traits: 'Ambitious, resilient, justice-oriented executive built for scale, responsibility, and legacy.',
+      strengths: 'Strategic endurance, realism, institutional leadership, wealth-building discipline.',
+      personalityDetail: 'Ruled by Saturn (Shani), Number 8 thinks in decades rather than weekends. Even when early chapters demand patience and hard-earned lessons, you grow steadily stronger with age—capable of managing complex finances, teams, and high-stakes accountability.',
+      careerWealth: 'Powerful vibration for executive leadership, real estate, banking, corporate law, infrastructure, manufacturing, and entrepreneurship at scale. Financial mastery arrives through ethical fairness, patience, and compound ownership.',
+      loveStyle: 'Committed, protective, and steady in action, though work responsibilities can dominate your attention. Scheduling intentional warmth and softer communication makes partnerships deeply secure.',
+      watchout: 'Carrying too much stress alone, all-or-nothing seriousness, or holding grudges when fairness feels violated.',
+      luckyGuidance: { colors: 'Deep Indigo, Charcoal, Warm Mustard', days: 'Saturday & Friday', habit: 'Honor work-rest balance and pair ambitious targets with generous humility.' },
+      yearFocus: 'Step into financial stewardship, claim earned authority, and structure long-term wealth.',
+      yearDeepDetail: 'Personal Year 8 is a harvest and power year—past discipline turns into measurable career promotions, business expansion, real-estate/financial moves, and leadership recognition. Lead with integrity and clean paperwork.'
+    },
+    9: {
+      planet: 'Mars', sanskrit: 'Mangala', element: 'Fire', friends: [1, 2, 3, 9], neutrals: [5, 6, 7], enemies: [4, 8],
+      traits: 'Courageous, big-hearted humanitarian with magnetic energy, conviction, and finishing power.',
+      strengths: 'Fearless execution, generosity, broad perspective, inspiring leadership under pressure.',
+      personalityDetail: 'Ruled by Mars (Mangala), Number 9 carries warrior courage paired with humanitarian compassion. You hate injustice, step up fearlessly in emergencies, and feel deeply fulfilled when your success also uplifts family, community, or a noble cause.',
+      careerWealth: 'Thrives in leadership, medicine/wellness, defense/engineering, philanthropy, creative direction, sports, law, and global ventures. Wealth expands when you complete cycles cleanly and avoid giving away too much without healthy boundaries.',
+      loveStyle: 'Passionate, protective, and fiercely loyal—you love wholeheartedly and stand up for your people. Learning to pause for 10 seconds before reacting during heated moments transforms relationship harmony.',
+      watchout: 'Holding onto expired obligations out of guilt, fiery impatience, or burning out from carrying everyone’s battles.',
+      luckyGuidance: { colors: 'Coral Red, Terracotta, Warm Gold', days: 'Tuesday & Thursday', habit: 'Channel physical energy into regular movement and close finished loops cleanly.' },
+      yearFocus: 'Complete lingering cycles, release dead weight, and act with generous, decisive courage.',
+      yearDeepDetail: 'Personal Year 9 is the culmination of a 9-year cycle—clear out outdated habits, finish major deliverables, forgive cleanly, and give generously. Making space now ensures Year 1 launches cleanly without old clutter.'
+    }
+  };
+
+  const CHALDEAN_COMPOUND_DETAILS = {
+    10: 'Wheel of Fortune — signals public rise, leadership swings toward honor, and strong resilience when acting with integrity.',
+    14: 'Movement & Commerce — dynamic communication, travel, adaptability, and business flow; reward comes through steady focus rather than speculation.',
+    15: 'The Magician / Venusian Grace — exceptional social charm, artistic taste, hospitality, and effortless attraction of wealth and helpful allies.',
+    19: 'Prince of Heaven — one of the most auspicious sun-lit leadership compounds, gifting authority, honor, recovery from setbacks, and broad success.',
+    21: 'Crown of the Magi — represents gradual elevation to lasting recognition, creative fulfillment, and respect earned after steady maturity.',
+    23: 'Royal Star of the Lion — brings bright intelligence, support from seniors/mentors, fluent communication, and natural entrepreneurial protection.',
+    24: 'Venusian Prosperity — prized for harmonious wealth, supportive love/friendships, aesthetic distinction, and assistance from influential people.',
+    27: 'The Scepter — blends Mars courage with intuitive wisdom; rewards fearless independent leadership and visionary strategy.',
+    32: 'Magical Persuasion — vibrant social magnetism, media/communication agility, networking fortune, and international or cross-cultural reach.',
+    33: 'Fortunate Abundance (24 Octave) — carries warm hospitality, strong commercial flow, leadership grace, and loyal community backing.',
+    37: 'Royal Friendship & Teamwork — supports love, creative alliances, graceful authority, and success when collaborating closely with key partners.',
+    41: 'Strategic Command — sharp communication paired with organized willpower; helps turn specialized ideas into respected public ventures.',
+    42: 'Harmony & Fortune — peaceful relationship magnetism combined with artistic refinement and diplomatic financial progress.',
+    45: 'High Executive Reach — strong intellectual energy and command; works best when balanced with regular rest and clear agreements.',
+    46: 'Crowned Abundance — brings creative recognition, supportive family/partner backing, and steady material uplift.',
+    50: 'Versatile Influence — nimble communication, persuasive reach, broad curiosity, and opportunity through networks and modern media.',
+    51: 'The Warrior’s Rise — commanding presence, decisive breakthroughs in career, and powerful upward mobility.',
+    12: 'The Sacrifice / Service — insightful and patient, yet can attract uncredited hard work unless you set clear boundaries and value your time.',
+    13: 'Transformation & Rebuild — powerful capability for reinvention; demands structured discipline so sudden pivots become deliberate upgrades.',
+    16: 'Shattered Citadel — warns against ego-driven shortcuts or sudden reputational shocks; thrives only through humility and airtight ethics.',
+    18: 'Material vs Spiritual Friction — intense ambition and fighting spirit; watch carefully against legal disputes or burnout.',
+    22: 'Illusion & Vigilance — visionary potential that can drift into anxiety or misplaced trust without disciplined written checks.',
+    26: 'Heavy Partnerships — warns against unequal business partnerships or carrying others’ liabilities without shared accountability.',
+    28: 'Trust & Contract Watch — bright talent that thrives once you avoid vague verbal promises and verify contracts calmly.',
+    29: 'Tested Loyalty — teaches discernment in trusting people; intuition protects you when you stay calm under pressure.',
+    31: 'Solitary Thinker — original mind that can feel misunderstood until deliberately paired with warm outreach and teamwork.',
+    35: 'Restless Ambition — intense drive; keep clear boundaries on financial risk and avoid hasty changes.',
+    38: 'Conflict Resolution — sharp strategic capacity that does best when diplomacy leads before confrontation.',
+    43: 'Upheaval & Renewal — unconventional brilliance that needs calm grounding so progress stays smooth rather than turbulent.',
+    44: 'Heavy Responsibility — serious executive tone; balance heavy obligations with joy and reliable delegation.',
+    48: 'Silent Endurance — deep stamina, yet benefits from uplifting social warmth so life does not feel overly uphill.'
+  };
+
+  const PYTHAGOREAN_DETAILS = {
+    1: 'Signals pioneering drive, self-reliance, and visible personal branding—best for founders, decision-makers, and solo creators.',
+    2: 'Brings diplomacy, intuitive listening, teamwork, and soft persuasion—ideal for partnerships, consulting, and relationship-led careers.',
+    3: 'Radiates creative charm, verbal fluency, storytelling, and optimism—amplifies visibility, teaching, marketing, and writing.',
+    4: 'Projects reliability, methodical precision, and trustworthy execution—reassures employers, banks, and long-term clients.',
+    5: 'Creates magnetic curiosity, agility, and commercial sparkle—great for sales, tech growth, media, travel, and networking.',
+    6: 'Carries warmth, aesthetic elegance, trustworthiness, and prosperous hospitality—great for brands, leadership, and family harmony.',
+    7: 'Conveys quiet authority, analytical depth, and specialist prestige—ideal for research, engineering, medicine, law, and advisory.',
+    8: 'Exudes executive command, material competence, and large-scale ambition—supports corporate rise, real estate, and wealth stewardship.',
+    9: 'Projects generosity, broad vision, artistic depth, and inspiring ideals—resonates in creative leadership, coaching, and public service.',
+    11: 'Master 11 adds charismatic intuition and visionary inspiration, helping your name stand out cleanly in leadership or creative fields.',
+    22: 'Master 22 (Master Builder) amplifies large-scale practical execution, turning ambitious visions into lasting institutions.',
+    33: 'Master 33 amplifies warm mentorship, community goodwill, and uplifting creative service.'
   };
 
   function reduceToDigit(num, keepMaster) {
@@ -76,10 +197,7 @@
     return 'Neutral';
   }
 
-  /**
-   * 1. Birth Numerology (Mulank, Bhagyank, Personal Year & Month)
-   */
-  function calculateBirthNumerology(year, month, day, kundali) {
+  function computeCalendarCore(year, month, day, nowYear, nowMonth) {
     const dayInfo = reduceToDigit(day, true);
     const mulank = dayInfo.root;
     const mulankMaster = (day === 11 || day === 22) ? day : dayInfo.master;
@@ -89,50 +207,108 @@
     const bhagyank = bhagyankInfo.root;
     const bhagyankMaster = bhagyankInfo.master;
 
-    const now = new Date();
-    const curYear = now.getFullYear();
-    const curMonth = now.getMonth() + 1;
-    const pySum = sumDigitsOfString(`${curYear}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`);
+    const pySum = sumDigitsOfString(`${nowYear}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`);
     const personalYear = reduceToDigit(pySum, false).root;
-    const personalMonth = reduceToDigit(personalYear + curMonth, false).root;
+    const personalMonth = reduceToDigit(personalYear + nowMonth, false).root;
 
-    const mulankInfo = NUM_PLANET_MAP[mulank];
-    const bhagyankInfoMap = NUM_PLANET_MAP[bhagyank];
-    const pyInfo = NUM_PLANET_MAP[personalYear];
+    return {
+      year,
+      month,
+      day,
+      mulank,
+      mulankMaster,
+      mulankInfo: NUM_PLANET_MAP[mulank],
+      bhagyank,
+      bhagyankMaster,
+      bhagyankInfo: NUM_PLANET_MAP[bhagyank],
+      personalYear,
+      personalMonth,
+      currentYear: nowYear,
+      currentMonth: nowMonth,
+      pyInfo: NUM_PLANET_MAP[personalYear],
+      pmInfo: NUM_PLANET_MAP[personalMonth],
+      mulankBhagyankRelation: getNumberRelation(mulank, bhagyank)
+    };
+  }
+
+  /**
+   * 1. Birth Numerology (Supports both A.D. & Bikram Sambat B.S. dates with comparison)
+   */
+  function calculateBirthNumerology(year, month, day, kundali, options) {
+    const opts = options || {};
+    const now = new Date();
+    const adNowYear = now.getFullYear();
+    const adNowMonth = now.getMonth() + 1;
+
+    const adCore = computeCalendarCore(year, month, day, adNowYear, adNowMonth);
+    const bsDate = opts.bsDate || (kundali && kundali.bsDate) || null;
+    const bsNow = opts.bsNow || null;
+
+    let bsCore = null;
+    if (bsDate && bsDate.year && bsDate.month && bsDate.day) {
+      const bsCurY = bsNow && bsNow.year ? bsNow.year : (adNowYear + 57);
+      const bsCurM = bsNow && bsNow.month ? bsNow.month : adNowMonth;
+      bsCore = computeCalendarCore(bsDate.year, bsDate.month, bsDate.day, bsCurY, bsCurM);
+    }
+
+    const activeCal = (opts.calMode === 'bs' && bsCore) ? 'bs' : 'ad';
+    const active = activeCal === 'bs' ? bsCore : adCore;
+    const otherCore = activeCal === 'bs' ? adCore : bsCore;
+
+    const adDateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} A.D.`;
+    const bsDateStr = bsDate ? `${bsDate.year}-${String(bsDate.month).padStart(2, '0')}-${String(bsDate.day).padStart(2, '0')} B.S. (${bsDate.monthName} ${bsDate.day})` : '';
 
     // Lagna / Rashi planetary harmony
     let lagnaCompat = '';
     if (kundali) {
       const lagnaLord = kundali.lagna.lordId;
       const moonLord = kundali.planets.Moon.rashi.ruler;
-      const mRel = Lore.PLANETS[mulankInfo.planet].friends.includes(lagnaLord)
+      const mRel = Lore.PLANETS[active.mulankInfo.planet].friends.includes(lagnaLord)
         ? 'Friendly alignment'
-        : (Lore.PLANETS[mulankInfo.planet].enemies.includes(lagnaLord) ? 'Dynamic tension (requires conscious balance)' : 'Neutral working rapport');
-      const bRel = Lore.PLANETS[bhagyankInfoMap.planet].friends.includes(moonLord)
+        : (Lore.PLANETS[active.mulankInfo.planet].enemies.includes(lagnaLord) ? 'Dynamic tension (requires conscious balance)' : 'Neutral working rapport');
+      const bRel = Lore.PLANETS[active.bhagyankInfo.planet].friends.includes(moonLord)
         ? 'Supportive resonance'
-        : (Lore.PLANETS[bhagyankInfoMap.planet].enemies.includes(moonLord) ? 'Contrasting rhythm' : 'Balanced interplay');
-      lagnaCompat = `Mulank (${mulank} · ${mulankInfo.planet}) has ${mRel} with your ${kundali.lagna.rashi.id} Lagna lord ${lagnaLord}; Bhagyank (${bhagyank} · ${bhagyankInfoMap.planet}) shows ${bRel} with your ${kundali.planets.Moon.rashi.id} Moon lord ${moonLord}.`;
+        : (Lore.PLANETS[active.bhagyankInfo.planet].enemies.includes(moonLord) ? 'Contrasting rhythm' : 'Balanced interplay');
+      lagnaCompat = `Mulank (${active.mulank} · ${active.mulankInfo.planet}) has ${mRel} with your ${kundali.lagna.rashi.id} Lagna lord ${lagnaLord}; Bhagyank (${active.bhagyank} · ${active.bhagyankInfo.planet}) shows ${bRel} with your ${kundali.planets.Moon.rashi.id} Moon lord ${moonLord}.`;
+    }
+
+    let calCompareNote = '';
+    if (bsCore) {
+      const mDiff = adCore.mulank !== bsCore.mulank;
+      const bDiff = adCore.bhagyank !== bsCore.bhagyank;
+      if (mDiff || bDiff) {
+        calCompareNote = `Because Bikram Sambat (${bsDateStr}) uses a lunar-solar Sankranti date instead of the Gregorian calendar (${adDateStr}), your B.S. Mulank is ${bsCore.mulank}${bsCore.mulankMaster ? ` (Master ${bsCore.mulankMaster})` : ''} & Bhagyank is ${bsCore.bhagyank}${bsCore.bhagyankMaster ? ` (Master ${bsCore.bhagyankMaster})` : ''}, whereas your A.D. Mulank is ${adCore.mulank} & Bhagyank is ${adCore.bhagyank}. Practitioners in Nepal & India read A.D. for modern career/global branding and B.S. for traditional cultural/family resonance.`;
+      } else {
+        calCompareNote = `Remarkably, both your A.D. (${adDateStr}) and B.S. (${bsDateStr}) dates align on the same Mulank (${adCore.mulank}) and Bhagyank (${adCore.bhagyank}), giving extra consistency across global and traditional rhythms.`;
+      }
     }
 
     return {
-      mulank,
-      mulankMaster,
-      mulankInfo,
-      bhagyank,
-      bhagyankMaster,
-      bhagyankInfo: bhagyankInfoMap,
-      personalYear,
-      personalMonth,
-      currentYear: curYear,
-      currentMonth: curMonth,
-      pyInfo,
-      mulankBhagyankRelation: getNumberRelation(mulank, bhagyank),
+      ...active,
+      activeCal,
+      activeDateLabel: activeCal === 'bs' ? bsDateStr : adDateStr,
+      adDateStr,
+      bsDateStr,
+      adSummary: adCore,
+      bsSummary: bsCore,
+      otherCalSummary: otherCore ? {
+        cal: activeCal === 'bs' ? 'ad' : 'bs',
+        dateStr: activeCal === 'bs' ? adDateStr : bsDateStr,
+        mulank: otherCore.mulank,
+        mulankMaster: otherCore.mulankMaster,
+        mulankPlanet: otherCore.mulankInfo.planet,
+        bhagyank: otherCore.bhagyank,
+        bhagyankMaster: otherCore.bhagyankMaster,
+        bhagyankPlanet: otherCore.bhagyankInfo.planet,
+        differs: otherCore.mulank !== active.mulank || otherCore.bhagyank !== active.bhagyank
+      } : null,
+      calCompareNote,
       lagnaCompat
     };
   }
 
   /**
-   * 2. Lo Shu Grid (3x3 Magic Square)
+   * 2. Lo Shu Grid (3x3 Magic Square — Rich Readings)
    */
   const LOSHU_LAYOUT = [
     [4, 9, 2],
@@ -141,27 +317,142 @@
   ];
 
   const LOSHU_DIGIT_MEANINGS = {
-    1: { name: 'Career, Communication & Self-Expression', missing: 'Practice speaking your ideas clearly and tracking one career goal at a time.', repeat: 'Strong drive and eloquence; guard against over-assertiveness or restlessness.' },
-    2: { name: 'Intuition, Sensitivity & Relationships', missing: 'Build mindful listening habits and daily calm to tune into emotional cues.', repeat: 'Deep empathy and psychic sensitivity; set gentle emotional boundaries.' },
-    3: { name: 'Wisdom, Creativity & Growth', missing: 'Schedule creative study, journaling, or mentoring to keep curiosity active.', repeat: 'Vibrant imagination and expressive flair; channel scattered ideas into one craft.' },
-    4: { name: 'Order, Wealth Discipline & Practical Systems', missing: 'Use checklists, calendars, and automated savings to build practical structure.', repeat: 'Sharp organizational tenacity; avoid rigid perfectionism or worry.' },
-    5: { name: 'Emotional Center, Balance & Adaptability', missing: 'Anchor your week with grounding habits—walking, breathwork, and honest dialogue.', repeat: 'Magnetic versatility and adaptability; keep commitments steady amid change.' },
-    6: { name: 'Home, Family Harmony & Support', missing: 'Nurture family bonds intentionally and create a warm, peaceful living corner.', repeat: 'Deep devotion to loved ones; balance caretaking with personal rest.' },
-    7: { name: 'Spiritual Insight, Research & Reflection', missing: 'Carve out quiet reflection, reading, or nature walks away from screens.', repeat: 'Profound inner wisdom and investigative depth; share trust openly with allies.' },
-    8: { name: 'Practical Wisdom, Finance & Karma', missing: 'Practice patient long-term planning and financial literacy step by step.', repeat: 'High resilience and executive endurance; balance work with joyful play.' },
-    9: { name: 'Ambition, Idealism & Humanitarian Energy', missing: 'Set inspiring stretch goals and volunteer or help a meaningful community cause.', repeat: 'Passionate idealism and courage; pace fiery energy to avoid burnout.' }
+    1: {
+      name: 'Career, Communication & Self-Expression',
+      element: 'Water · North Sector',
+      coreMeaning: 'Position 1 governs how clearly you express your ideas, step into visible career roles, initiate independent action, and listen to others while staying true to your own direction.',
+      presentOnce: 'Appearing once (1), Number 1 gives healthy clarity in speaking your mind and navigating career choices without aggressively bulldozing others. You know how to hold your own calmly.',
+      repeat: 'Repeating 1s (11, 111+) amplify communication drive, self-confidence, and independence—you rarely run short of opinions or initiative! At 3× or more, practice patient listening and write down key decisions so restless nervous energy turns into focused execution instead of scattered debates.',
+      missing: 'Missing Number 1 does NOT block career success; it simply means speaking up directly for your own ambitions may take deliberate practice early in life. You may naturally let louder voices take center stage or second-guess when choosing a clear career direction. Helpful habits: state your viewpoint once cleanly in meetings, track one measurable career milestone per quarter, and keep a small clean water source or glass tumbler on your northern work desk.'
+    },
+    2: {
+      name: 'Intuition, Sensitivity & Relationships',
+      element: 'Earth · Southwest Sector',
+      coreMeaning: 'Position 2 is the emotional antenna of your grid—governing gut instinct, empathy, cooperation, artistic harmony, and how naturally you maintain warm, trust-based partnerships.',
+      presentOnce: 'Having a single 2 grants warm interpersonal tact and balanced gut feelings. You sense people’s emotions accurately without losing your own grounded center.',
+      repeat: 'Repeating 2s (22, 222+) create razor-sharp intuition, vivid empathy, and deep sensitivity to atmosphere and tone. Because you feel others’ stress quickly, protect regular solo quiet time and avoid reading hidden negativity into minor pauses or delayed replies.',
+      missing: 'Missing Number 2 suggests you tend to approach life rationally first rather than leaning purely on gut feeling, and may occasionally overlook subtle emotional cues or rush impatiently during sensitive conversations. Build balance by pausing 10 seconds to listen empathetically before problem-solving, journaling intuition checks, and adding warm earth tones or paired decor in your southwest living corner.'
+    },
+    3: {
+      name: 'Wisdom, Creativity & Growth',
+      element: 'Wood · East Sector',
+      coreMeaning: 'Position 3 reflects Jupiterian wisdom, creative storytelling, optimism, continuous learning, and the joyful spark that helps you grow mentally and socially over time.',
+      presentOnce: 'A single 3 gives steady curiosity, pleasant humor, and practical imagination—you appreciate new ideas and learn efficiently when something genuinely sparks your interest.',
+      repeat: 'Repeating 3s (33, 333+) supercharge imagination, wit, and expressive creativity! Your mind sparks with ideas effortlessly; the key mastery lesson is avoiding scatter by picking one creative or learning project to finish deeply before starting two more.',
+      missing: 'Missing Number 3 doesn’t mean lacking intelligence—it means your growth path prefers proven, practical experience over playful brainstorming, and self-doubt can creep in when pitching creative ideas early. Strengthen Position 3 by keeping a dedicated notebook for new ideas, taking up a joy-first hobby (music, writing, teaching), nurturing green indoor plants in the east, and avoiding harsh self-criticism when learning something new.'
+    },
+    4: {
+      name: 'Order, Wealth Discipline & Practical Systems',
+      element: 'Wood · Southeast Sector',
+      coreMeaning: 'Position 4 anchors organization, practical step-by-step execution, money management, physical tidiness, and the patience to turn abstract dreams into reliable systems.',
+      presentOnce: 'Having one 4 gifts solid practical common sense—you appreciate clear plans, reliable schedules, and getting tangible details done on time without obsession.',
+      repeat: 'Repeating 4s (44, 444+) build remarkable technical endurance, detail focus, and logistical grit. Watch gently against becoming overly rigid with rules or getting lost in small imperfections when "good and shipped" would move you forward faster.',
+      missing: 'Missing Number 4 is very common and simply reveals an intuitive, big-picture or spontaneous style rather than a rigid checklist temperament—meaning messy desks, skipped budgets, or last-minute sprints can occasionally trip up great ideas. Build simple external guardrails: automate savings on payday, use a 3-item daily task list, keep digital folders clean, and place a healthy green plant or wooden organizer in your southeast corner.'
+    },
+    5: {
+      name: 'Emotional Center, Balance & Adaptability',
+      element: 'Earth · Center Core',
+      coreMeaning: 'Sitting at the exact heart of the 3×3 square, Position 5 is the stabilizer that connects mind, heart, and action—governing emotional equilibrium, freedom, versatility, and resilience during change.',
+      presentOnce: 'A single 5 in the center is a major anchor! It helps you bounce back smoothly from surprises, adapt comfortably around different personalities, and hold your emotional balance steady.',
+      repeat: 'Repeating 5s (55, 555+) create magnetic versatility, hunger for variety, and rapid mental agility—you adapt almost anywhere! Channel that high energy intentionally through travel, learning, or business innovation so boredom never nudges you into unnecessary drama.',
+      missing: 'Missing Number 5 (the central anchor) means changes in routine, sudden uncertainty, or emotional stress can temporarily knock your grounding off balance until you consciously reset. You thrive when you create simple stabilizing rituals: regular brisk walks outdoors, breathwork, keeping written goals visible, and leaning on harmonious friendships (or wearing soft green/earth tones) during major life pivots.'
+    },
+    6: {
+      name: 'Home, Family Harmony & Support',
+      element: 'Metal · Northwest Sector',
+      coreMeaning: 'Position 6 represents Venusian warmth, family loyalty, domestic comfort, helpful mentors/allies, and the grace that attracts loyal goodwill and steady resources into your home.',
+      presentOnce: 'Having one 6 indicates natural warmth toward loved ones, sound aesthetic taste, and reliable support from home, family, or trusted mentors when you truly need it.',
+      repeat: 'Repeating 6s (66, 666+) pour extra devotion, caretaking energy, and protective responsibility into family and home life. Be mindful not to carry every relative’s problems on your shoulders or neglect your own quiet rest and boundaries.',
+      missing: 'Missing Number 6 does not prevent a happy family—it highlights a tendency to keep emotional self-reliance high, hide worries instead of asking loved ones for help, or postpone cozy home comforts for "later." Cultivate Position 6 by intentionally calling or dining with family without screens, inviting trustworthy mentors into your corner, and making your daily workspace neat, welcoming, and well-lit.'
+    },
+    7: {
+      name: 'Spiritual Insight, Research & Reflection',
+      element: 'Metal · West Sector',
+      coreMeaning: 'Position 7 governs inner inquiry, intuition born from real experience, analytical truth-seeking, and learning resilience through reflection—often deepening wisdom significantly with age.',
+      presentOnce: 'A single 7 gives thoughtful skepticism paired with genuine curiosity—you verify facts calmly while trusting real inner lessons learned along the way.',
+      repeat: 'Repeating 7s (77, 777+) bring unusually deep investigative, technical, or spiritual insight—you read beneath the surface almost automatically. Pair deep private reflection with open emotional trust in loved ones so occasional disappointment never hardens into chronic cynicism.',
+      missing: 'Missing Number 7 suggests a very practical, action-oriented or outward-facing style that can sometimes skim past quiet reflection, intuition checks, or deeper emotional processing when life gets busy. Nourish Position 7 with 15 minutes of screen-free reflection, reading philosophy or deep craft books, keeping silver/clean metal accents in the west, and trusting that quiet pauses make outward work twice as effective.'
+    },
+    8: {
+      name: 'Practical Wisdom, Finance & Karma',
+      element: 'Earth · Northeast Sector',
+      coreMeaning: 'Position 8 measures financial intuition, worldly judgment, patience with long-term effort, and steady administrative grip over money, property, and commitments.',
+      presentOnce: 'Having one 8 brings conscientious financial sense, fairness, and respect for honest effort—you usually spot poor deals early and build lasting stability step by step.',
+      repeat: 'Repeating 8s (88, 888+) grant formidable stamina, realism, and executive drive around long-term wealth and serious goals. Guard against chronic over-seriousness, restlessness when progress is slow, or measuring every hour purely by productivity.',
+      missing: 'Missing Number 8 indicates money and long-term administrative details may require conscious structure rather than running on autopilot—you might trust too quickly or feel impatient with dry paperwork and compound timelines. Build steady Position 8 strength by reviewing finances monthly, reading every contract carefully, setting realistic 3-year wealth milestones, and pacing ambitious goals into sustainable daily habits.'
+    },
+    9: {
+      name: 'Ambition, Idealism & Humanitarian Energy',
+      element: 'Fire · South Sector',
+      coreMeaning: 'Sitting at the crown of the grid, Position 9 carries Mars courage paired with Jupiterian idealism—governing ambition, reputation, big-picture vision, courage, and desire to make a meaningful mark.',
+      presentOnce: 'A single 9 grants balanced ambition, warm idealism, and natural human decency—you aim high while still valuing fairness and community spirit.',
+      repeat: 'Repeating 9s (99, 999+) bring intense passion, sharp intelligence, and big humanitarian or leadership drive. Keep pacing smartly: direct fiery energy into meaningful high-impact goals and physical movement so you never burn out fighting small daily annoyances.',
+      missing: 'Missing Number 9 is seen more often in 2000s birth dates (which lack century digit 9) and points to a grounded, incremental mindset that sometimes underestimates bold stretch goals or holds back from claiming visible recognition. Awaken Position 9 by writing down one inspiring 5-year vision, volunteering or helping a cause periodically, welcoming warm sunlight/saffron accents, and trusting yourself to aim bigger.'
+    }
   };
 
   const LOSHU_PLANES = [
-    { name: 'Mental Plane (Top Row)', digits: [4, 9, 2], desc: 'Analytical memory, planning, and intellectual clarity.' },
-    { name: 'Emotional / Soul Plane (Middle Row)', digits: [3, 5, 7], desc: 'Heart wisdom, intuition, spirituality, and emotional balance.' },
-    { name: 'Practical / Material Plane (Bottom Row)', digits: [8, 1, 6], desc: 'Real-world execution, career stability, and home wealth.' },
-    { name: 'Thought Plane (Left Column)', digits: [4, 3, 8], desc: 'Conceptualizing ideas and translating vision into structure.' },
-    { name: 'Will Plane (Center Column)', digits: [9, 5, 1], desc: 'Determination, persistence, and inner drive to succeed.' },
-    { name: 'Action Plane (Right Column)', digits: [2, 7, 6], desc: 'Putting plans into motion through people, timing, and care.' }
+    {
+      name: 'Mental Plane (Top Row)',
+      digits: [4, 9, 2],
+      presentDesc: 'Complete Mental Plane (4-9-2): Strong memory, sharp analytical reasoning, creative clarity, and long-range planning come together naturally.',
+      partialDesc: 'Partial Mental Plane: Strong mental sparks exist, supported by intentional notes and calm prioritization when multiple ideas compete.',
+      weakDesc: 'Developing Mental Plane: You learn far better through hands-on real-world experience than dry theory; using simple checklists keeps plans anchored.'
+    },
+    {
+      name: 'Emotional / Soul Plane (Middle Row)',
+      digits: [3, 5, 7],
+      presentDesc: 'Complete Soul Plane (3-5-7): Rare heart-intuition-wisdom harmony—empathetic, resilient, insightful, and emotionally perceptive across life chapters.',
+      partialDesc: 'Partial Soul Plane: Healthy emotional intelligence with steady room to deepen creative expression, reflection, or grounding habits.',
+      weakDesc: 'Developing Soul Plane: You lead with practical duty rather than wearing emotions on your sleeve; carving out joyful hobbies and calm reflection unlocks rich balance.'
+    },
+    {
+      name: 'Practical / Material Plane (Bottom Row)',
+      digits: [8, 1, 6],
+      presentDesc: 'Complete Practical Plane (8-1-6): Powerful worldly grip—combines initiative (1), financial judgment (8), and domestic/ally support (6) to turn plans into real assets.',
+      partialDesc: 'Partial Practical Plane: Good real-world momentum; strengthening whichever of 8, 1, or 6 is missing creates noticeably smoother career and wealth stability.',
+      weakDesc: 'Developing Practical Plane: High ideals benefit strongly from concrete routines—calendar blocking, regular financial reviews, and reliable follow-through.'
+    },
+    {
+      name: 'Thought Plane (Left Column)',
+      digits: [4, 3, 8],
+      presentDesc: 'Complete Thought Plane (4-3-8): Structured thinker able to plan strategies cleanly from initial insight to practical execution.',
+      partialDesc: 'Partial Thought Plane: Balanced conceptual ability; pairing creative brainstorming with structured timelines makes ideas land fast.',
+      weakDesc: 'Developing Thought Plane: You prefer learning in motion rather than prolonged abstract planning—keep quick sketches or bullet outlines to align ideas.'
+    },
+    {
+      name: 'Will Plane (Center Column)',
+      digits: [9, 5, 1],
+      presentDesc: 'Complete Will Plane (9-5-1): Classic Golden Determination arrow—formidable grit, ambition, emotional steadiness, and comeback power after obstacles.',
+      partialDesc: 'Partial Will Plane: Solid personal determination that becomes unstoppable when paired with steady daily habits and patience.',
+      weakDesc: 'Developing Will Plane: Motivation works best in supportive environments and clear accountability milestones rather than relying purely on solo willpower.'
+    },
+    {
+      name: 'Action Plane (Right Column)',
+      digits: [2, 7, 6],
+      presentDesc: 'Complete Action Plane (2-7-6): Smooth mover—turns ideas into real-world results swiftly through intuition, timing, and trusted relationships.',
+      partialDesc: 'Partial Action Plane: Capable execution style; trust thoughtful timing and stay consistent even when early steps feel quiet.',
+      weakDesc: 'Developing Action Plane: Watch against over-thinking before starting—taking one small real step today unlocks momentum fast.'
+    },
+    {
+      name: 'Golden Raj Yoga Diagonal (Prosperity Arrow)',
+      digits: [4, 5, 6],
+      isDiagonal: true,
+      presentDesc: 'Complete 4-5-6 Diagonal (Raj Yoga Arrow): Prized harmony combining system discipline (4), adaptable center (5), and Venusian family/wealth grace (6)—strong indicator of steady prosperity and upward mobility.',
+      partialDesc: 'Partial 4-5-6 Diagonal: Two of the three prosperity pillars are naturally active; building habits around the missing number unlocks remarkable wealth & stability.',
+      weakDesc: 'Developing 4-5-6 Diagonal: Prosperity is built intentionally through structured finances, adaptability, and warm supportive networks.'
+    },
+    {
+      name: 'Silver Earth Diagonal (Property & Stability Arrow)',
+      digits: [2, 5, 8],
+      isDiagonal: true,
+      presentDesc: 'Complete 2-5-8 Diagonal (Earth Arrow): Strong instinct for home, real estate, steady patience, and grounded material judgment over time.',
+      partialDesc: 'Partial 2-5-8 Diagonal: Natural common sense around comfort and savings; patience compounds steadily into lasting assets.',
+      weakDesc: 'Developing 2-5-8 Diagonal: Building long-term asset habits consciously—step-by-step property/savings plans and patient timelines—creates deep security.'
+    }
   ];
 
-  function calculateLoShuGrid(year, month, day, mulank, bhagyank, includeDrivers) {
+  function calculateLoShuGrid(year, month, day, mulank, bhagyank, includeDrivers, calInfo) {
     const rawStr = `${year}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;
     const digits = rawStr.split('').map(Number).filter((d) => d >= 1 && d <= 9);
     if (includeDrivers) {
@@ -172,31 +463,44 @@
     const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
     digits.forEach((d) => { counts[d] += 1; });
 
-    const cells = LOSHU_LAYOUT.flat().map((digit) => ({
-      digit,
-      count: counts[digit],
-      repeatedText: counts[digit] > 0 ? String(digit).repeat(counts[digit]) : '—',
-      status: counts[digit] === 0 ? 'missing' : (counts[digit] === 1 ? 'present' : 'repeating'),
-      meaning: LOSHU_DIGIT_MEANINGS[digit]
-    }));
+    const cells = LOSHU_LAYOUT.flat().map((digit) => {
+      const count = counts[digit];
+      const meaning = LOSHU_DIGIT_MEANINGS[digit];
+      const detailText = count === 0 ? meaning.missing : (count === 1 ? meaning.presentOnce : meaning.repeat);
+      return {
+        digit,
+        count,
+        repeatedText: count > 0 ? String(digit).repeat(count) : '—',
+        status: count === 0 ? 'missing' : (count === 1 ? 'present' : 'repeating'),
+        meaning,
+        detailText
+      };
+    });
 
+    const presentBalanced = [];
     const repeating = [];
     const missing = [];
     for (let d = 1; d <= 9; d++) {
       if (counts[d] === 0) missing.push({ digit: d, ...LOSHU_DIGIT_MEANINGS[d] });
-      else if (counts[d] >= 2) repeating.push({ digit: d, count: counts[d], text: String(d).repeat(counts[d]), ...LOSHU_DIGIT_MEANINGS[d] });
+      else if (counts[d] === 1) presentBalanced.push({ digit: d, count: 1, text: String(d), ...LOSHU_DIGIT_MEANINGS[d] });
+      else repeating.push({ digit: d, count: counts[d], text: String(d).repeat(counts[d]), ...LOSHU_DIGIT_MEANINGS[d] });
     }
 
     const planes = LOSHU_PLANES.map((pl) => {
       const presentCount = pl.digits.filter((d) => counts[d] > 0).length;
-      const status = presentCount === 3 ? 'Complete (Strong)' : (presentCount === 2 ? 'Partial (2/3)' : (presentCount === 1 ? 'Developing (1/3)' : 'Missing (0/3)'));
-      return { ...pl, presentCount, status };
+      const status = presentCount === 3 ? 'Complete (3/3)' : (presentCount === 2 ? 'Partial (2/3)' : (presentCount === 1 ? 'Developing (1/3)' : 'Unfilled (0/3)'));
+      const desc = presentCount === 3 ? pl.presentDesc : (presentCount === 2 ? pl.partialDesc : pl.weakDesc);
+      return { ...pl, presentCount, status, desc };
     });
 
     return {
+      calMode: calInfo && calInfo.calMode ? calInfo.calMode : 'ad',
+      dateLabel: calInfo && calInfo.dateLabel ? calInfo.dateLabel : `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+      rawDigitsSource: rawStr,
       includeDrivers: Boolean(includeDrivers),
       counts,
       cells,
+      presentBalanced,
       repeating,
       missing,
       missingDigitsList: missing.map((m) => m.digit),
@@ -205,7 +509,7 @@
   }
 
   /**
-   * 3. Name Numerology (Chaldean 1-8 & Pythagorean 1-9)
+   * 3. Name Numerology (Chaldean 1-8 & Pythagorean 1-9) + Career/Wealth Spelling Optimizer
    */
   const CHALDEAN_MAP = {
     A: 1, I: 1, J: 1, Q: 1, Y: 1,
@@ -232,6 +536,15 @@
 
   const CHALDEAN_FAVORABLE = new Set([1, 3, 5, 6, 10, 14, 15, 19, 21, 23, 24, 27, 32, 33, 37, 41, 42, 45, 46, 50, 51]);
   const CHALDEAN_CHALLENGING = new Set([12, 13, 16, 18, 22, 26, 28, 29, 31, 35, 38, 43, 44, 48]);
+
+  function getCompoundInsight(compound, root) {
+    if (CHALDEAN_COMPOUND_DETAILS[compound]) return CHALDEAN_COMPOUND_DETAILS[compound];
+    const pInfo = NUM_PLANET_MAP[root] || NUM_PLANET_MAP[1];
+    if (CHALDEAN_FAVORABLE.has(compound)) {
+      return `Fortunate ${pInfo.planet}-ruled compound that channels smooth clarity, public credibility, and supportive momentum into your signature.`;
+    }
+    return `Carries Root ${root} (${pInfo.planet}) traits—rewarding steady, authentic work while channeling ${pInfo.planet}'s core strengths into daily reputation.`;
+  }
 
   function analyzeSingleName(nameStr, mulank, bhagyank) {
     const letters = String(nameStr || '').toUpperCase().replace(/[^A-Z]/g, '').split('');
@@ -263,16 +576,21 @@
     const chVsMulank = getNumberRelation(chaldeanRoot, mulank);
     const chVsBhagyank = getNumberRelation(chaldeanRoot, bhagyank);
     const pyVsMulank = getNumberRelation(pythExpr.root, mulank);
+    const pyVsBhagyank = getNumberRelation(pythExpr.root, bhagyank);
 
     let overallMatch = 'Neutral';
-    let matchNote = `Name vibration (${chaldeanRoot} Chaldean / ${pythExpr.root} Pythagorean) works steadily alongside your Mulank ${mulank} & Bhagyank ${bhagyank}.`;
-    if ((chVsMulank === 'Harmonious' && chVsBhagyank !== 'Friction') || (chVsBhagyank === 'Harmonious' && pyVsMulank === 'Harmonious')) {
+    let matchNote = `Your name’s Chaldean root ${chaldeanRoot} (${NUM_PLANET_MAP[chaldeanRoot].planet}) and Pythagorean Expression ${pythExpr.root} sit on neutral terms with your Mulank ${mulank} & Bhagyank ${bhagyank}. Nothing blocks your progress—it acts as a calm, adaptable frequency whose impact comes largely from your own consistency and habits.`;
+    if ((chVsMulank === 'Harmonious' && chVsBhagyank !== 'Friction') || (chVsBhagyank === 'Harmonious' && chVsMulank !== 'Friction') || (pyVsMulank === 'Harmonious' && chVsBhagyank === 'Harmonious')) {
       overallMatch = 'Harmonious';
-      matchNote = `Strong resonance! Chaldean root ${chaldeanRoot} (${NUM_PLANET_MAP[chaldeanRoot].planet}) harmonizes naturally with your birth numbers (${mulank} & ${bhagyank}), supporting recognition and smooth self-expression.`;
+      matchNote = `Strong alignment! Chaldean root ${chaldeanRoot} (${NUM_PLANET_MAP[chaldeanRoot].planet}) resonates naturally with your Mulank (${mulank} · ${NUM_PLANET_MAP[mulank].planet}) and Bhagyank (${bhagyank} · ${NUM_PLANET_MAP[bhagyank].planet}). In practice, this lowers friction when introducing yourself, signing deals, building a personal brand, and earning recognition for your work.`;
     } else if (chVsMulank === 'Friction' || chVsBhagyank === 'Friction') {
       overallMatch = 'Friction';
-      matchNote = `Mild energetic contrast: Chaldean root ${chaldeanRoot} (${NUM_PLANET_MAP[chaldeanRoot].planet}) carries a different planetary rhythm than Mulank ${mulank} or Bhagyank ${bhagyank}—testing a subtle spelling or nickname variant can smooth public flow.`;
+      matchNote = `Noticeable energetic contrast: Chaldean root ${chaldeanRoot} (${NUM_PLANET_MAP[chaldeanRoot].planet}) pulls in a slightly different rhythm from your Mulank ${mulank} or Bhagyank ${bhagyank}—which can occasionally show up as needing extra repetition before people recognize your value or delays in first-impression breakthroughs. Testing one of the tailored spelling adjustments below can align your public name smoothly with your birth numbers.`;
     }
+
+    const exprKey = pythExpr.master || pythExpr.root;
+    const soulKey = pythSoul.master || pythSoul.root;
+    const persKey = pythPers.master || pythPers.root;
 
     return {
       rawName: nameStr,
@@ -281,28 +599,324 @@
         compound: chaldeanCompound,
         root: chaldeanRoot,
         planet: NUM_PLANET_MAP[chaldeanRoot].planet,
-        tone: chaldeanTone
+        tone: chaldeanTone,
+        insight: getCompoundInsight(chaldeanCompound, chaldeanRoot),
+        careerFit: NUM_PLANET_MAP[chaldeanRoot].careerWealth
       },
       pythagorean: {
         expression: pythExpr.root,
         expressionMaster: pythExpr.master,
         expressionRaw: pythTotal,
+        expressionInsight: PYTHAGOREAN_DETAILS[exprKey] || PYTHAGOREAN_DETAILS[pythExpr.root],
         soulUrge: pythSoul.root,
         soulMaster: pythSoul.master,
+        soulInsight: PYTHAGOREAN_DETAILS[soulKey] || PYTHAGOREAN_DETAILS[pythSoul.root],
         personality: pythPers.root,
-        personalityMaster: pythPers.master
+        personalityMaster: pythPers.master,
+        personalityInsight: PYTHAGOREAN_DETAILS[persKey] || PYTHAGOREAN_DETAILS[pythPers.root]
       },
       overallMatch,
       matchNote,
       chVsMulank,
-      chVsBhagyank
+      chVsBhagyank,
+      pyVsMulank,
+      pyVsBhagyank
     };
   }
 
-  function calculateNameNumerology(primaryName, variantName, mulank, bhagyank) {
+  /**
+   * Generates natural spelling modifications of a person's existing name
+   * and evaluates them for Career, Wealth, Relationships & All-Round Harmony.
+   */
+  const NAME_GOALS = {
+    all: {
+      id: 'all',
+      label: 'All-Round Harmony',
+      targetRoots: [1, 3, 5, 6],
+      bonusCompounds: new Set([10, 14, 15, 19, 21, 23, 24, 32, 33, 37, 41, 46, 50, 51]),
+      summaryLead: 'Harmonizes overall life momentum with your Mulank & Bhagyank'
+    },
+    career: {
+      id: 'career',
+      label: 'Career & Authority',
+      targetRoots: [1, 3, 5, 8],
+      bonusCompounds: new Set([10, 14, 19, 21, 23, 27, 32, 37, 41, 46, 50, 51]),
+      summaryLead: 'Elevates executive presence, leadership clarity & professional recognition'
+    },
+    wealth: {
+      id: 'wealth',
+      label: 'Wealth & Business',
+      targetRoots: [5, 6, 3, 1],
+      bonusCompounds: new Set([15, 24, 32, 33, 41, 42, 45, 50, 51]),
+      summaryLead: 'Strengthens commercial flow, financial magnetism & client trust'
+    },
+    relationships: {
+      id: 'relationships',
+      label: 'Charisma & Relationships',
+      targetRoots: [2, 3, 6, 5],
+      bonusCompounds: new Set([15, 21, 24, 32, 33, 37, 42]),
+      summaryLead: 'Softens first impressions and deepens warmth, charm & loyal rapport'
+    }
+  };
+
+  function generateNaturalSpellingTweaks(rawName) {
+    const clean = String(rawName || '').trim().replace(/\s+/g, ' ');
+    if (!clean || !/[a-zA-Z]/.test(clean)) return [];
+
+    const words = clean.split(' ');
+    const candidates = new Map(); // normalized lowercase -> { text, reason, naturalness }
+
+    function addCandidate(str, reason, naturalness) {
+      const normalized = str.trim().replace(/\s+/g, ' ');
+      if (!normalized) return;
+      if (normalized.toLowerCase() === clean.toLowerCase()) return;
+      const key = normalized.toLowerCase();
+      if (!candidates.has(key) || candidates.get(key).naturalness < naturalness) {
+        candidates.set(key, { text: normalized, reason, naturalness });
+      }
+    }
+
+    // Generate single-step natural vowel & phonetic variations on each word
+    const singleRules = [
+      { re: /([b-df-hj-np-tv-z])a([b-df-hj-np-tv-z])/gi, rep: '$1aa$2', note: (w) => `Extended vowel 'a' → 'aa' in ${w}`, nat: 95 },
+      { re: /i([b-df-hj-np-tv-z])/gi, rep: 'ee$1', note: (w) => `Soft phonetic 'i' → 'ee' in ${w}`, nat: 94 },
+      { re: /ee/gi, rep: 'i', note: (w) => `Streamlined 'ee' → 'i' in ${w}`, nat: 93 },
+      { re: /aa/gi, rep: 'a', note: (w) => `Simplified 'aa' → 'a' in ${w}`, nat: 93 },
+      { re: /u([b-df-hj-np-tv-z])/gi, rep: 'oo$1', note: (w) => `Extended 'u' → 'oo' in ${w}`, nat: 91 },
+      { re: /oo/gi, rep: 'u', note: (w) => `Crisp 'oo' → 'u' in ${w}`, nat: 91 },
+      { re: /([aeiou])n$/i, rep: '$1nn', note: (w) => `Doubled trailing 'n' in ${w}`, nat: 89 },
+      { re: /([aeiou])l$/i, rep: '$1ll', note: (w) => `Doubled trailing 'l' in ${w}`, nat: 92 },
+      { re: /([aeiou])s$/i, rep: '$1ss', note: (w) => `Doubled trailing 's' in ${w}`, nat: 89 },
+      { re: /([aeiou])r$/i, rep: '$1rr', note: (w) => `Doubled trailing 'r' in ${w}`, nat: 88 },
+      { re: /([aeiou])sh$/i, rep: '$1shh', note: (w) => `Added resonant 'h' at end of ${w}`, nat: 88 },
+      { re: /([aeiou])h$/i, rep: '$1', note: (w) => `Trimmed silent trailing 'h' in ${w}`, nat: 91 },
+      { re: /([aeiou])([nrlstmd])([aeiou])/i, rep: '$1$2$2$3', note: (w, m) => `Doubled '${m[2]}' inside ${w}`, nat: 87 },
+      { re: /([b-df-hj-np-tv-z])([nrlstmd])\2/i, rep: '$1$2', note: (w, m) => `Simplified double '${m[2]}' in ${w}`, nat: 91 },
+      { re: /sh/i, rep: 's', note: (w) => `Subtle 'sh' → 's' shift in ${w}`, nat: 83 },
+      { re: /s([aeiou])/i, rep: 'sh$1', note: (w) => `Warm 's' → 'sh' shift in ${w}`, nat: 82 },
+      { re: /ph/i, rep: 'f', note: (w) => `Modernized 'ph' → 'f' in ${w}`, nat: 88 },
+      { re: /f/i, rep: 'ph', note: (w) => `Classic 'f' → 'ph' spelling in ${w}`, nat: 84 },
+      { re: /y$/i, rep: 'i', note: (w) => `Final 'y' → 'i' refinement in ${w}`, nat: 90 },
+      { re: /i$/i, rep: 'ee', note: (w) => `Final 'i' → 'ee' lift in ${w}`, nat: 88 },
+      { re: /a$/i, rep: 'ah', note: (w) => `Warm trailing 'ah' in ${w}`, nat: 88 }
+    ];
+
+    function applyRuleEachMatch(word, rule) {
+      const results = [];
+      if (!rule.re.global) {
+        const m = word.match(rule.re);
+        if (m) {
+          const updated = word.replace(rule.re, rule.rep);
+          if (updated.toLowerCase() !== word.toLowerCase()) results.push({ updated, m });
+        }
+        return results;
+      }
+      const rx = new RegExp(rule.re.source, rule.re.flags);
+      let m;
+      while ((m = rx.exec(word)) !== null) {
+        const before = word.slice(0, m.index);
+        const after = word.slice(m.index + m[0].length);
+        const repText = rule.rep.replace(/\$(\d)/g, (_, idx) => m[Number(idx)] || '');
+        const updated = before + repText + after;
+        if (updated.toLowerCase() !== word.toLowerCase()) results.push({ updated, m });
+        if (m[0].length === 0) rx.lastIndex += 1;
+      }
+      return results;
+    }
+
+    const step1List = [];
+    words.forEach((word, wIdx) => {
+      if (word.length < 2) return;
+      singleRules.forEach((rule) => {
+        applyRuleEachMatch(word, rule).forEach(({ updated, m }) => {
+          const copy = [...words];
+          copy[wIdx] = updated;
+          const full = copy.join(' ');
+          const reason = rule.note(word, m);
+          addCandidate(full, reason, rule.nat);
+          step1List.push({ words: copy, wIdx, reason, nat: rule.nat });
+        });
+      });
+      // Trailing silent 'h' only on natural consonant endings (t, d, k, s)
+      if (/[tdks]$/i.test(word) && !/h$/i.test(word)) {
+        const copyH = [...words];
+        copyH[wIdx] = `${word}h`;
+        addCandidate(copyH.join(' '), `Added subtle silent 'h' at end of ${word}`, 87);
+        step1List.push({ words: copyH, wIdx, reason: `Added silent 'h' to ${word}`, nat: 87 });
+      }
+      if (/a$/i.test(word)) {
+        const copyAA = [...words];
+        copyAA[wIdx] = `${word}a`;
+        addCandidate(copyAA.join(' '), `Extended ending 'a' → 'aa' in ${word}`, 86);
+      }
+    });
+
+    // If multi-word name, also include clean initial-style professional signatures
+    if (words.length >= 2) {
+      const first = words[0];
+      const last = words[words.length - 1];
+      addCandidate(`${first[0].toUpperCase()}. ${last}`, 'Professional Initial + Surname format (ideal for signatures & LinkedIn)', 86);
+      addCandidate(`${first} ${last[0].toUpperCase()}.`, 'First Name + Surname Initial format (crisp personal brand)', 85);
+    }
+
+    // Two-step tweaks across DIFFERENT words (or natural vowel+ending combination) so combinations stay clean & readable
+    step1List.slice(0, 18).forEach((s1) => {
+      s1.words.forEach((word, wIdx) => {
+        if (word.length < 2) return;
+        if (wIdx === s1.wIdx && s1.words.length > 1) return; // avoid stacking 2 tweaks on same word when surname exists
+        for (let r = 0; r < 11; r++) {
+          const rule = singleRules[r];
+          applyRuleEachMatch(word, rule).slice(0, 1).forEach(({ updated, m }) => {
+            const copy2 = [...s1.words];
+            copy2[wIdx] = updated;
+            addCandidate(copy2.join(' '), `${s1.reason} + ${rule.note(word, m)}`, Math.max(78, s1.nat - 7));
+          });
+        }
+      });
+    });
+
+    return Array.from(candidates.values());
+  }
+
+  function scoreNameCandidate(analysis, mulank, bhagyank, goalKey, naturalness) {
+    const goal = NAME_GOALS[goalKey] || NAME_GOALS.all;
+    let score = 40;
+
+    if (analysis.chVsMulank === 'Harmonious') score += 18;
+    else if (analysis.chVsMulank === 'Neutral') score += 6;
+    else score -= 12;
+
+    if (analysis.chVsBhagyank === 'Harmonious') score += 16;
+    else if (analysis.chVsBhagyank === 'Neutral') score += 5;
+    else score -= 10;
+
+    if (analysis.pyVsMulank === 'Harmonious') score += 7;
+    if (analysis.pyVsBhagyank === 'Harmonious') score += 6;
+
+    if (CHALDEAN_FAVORABLE.has(analysis.chaldean.compound)) score += 14;
+    else if (CHALDEAN_CHALLENGING.has(analysis.chaldean.compound)) score -= 14;
+
+    if (goal.bonusCompounds.has(analysis.chaldean.compound)) score += 10;
+    if (goal.targetRoots.includes(analysis.chaldean.root)) score += 9;
+    if (goal.targetRoots.includes(analysis.pythagorean.expression)) score += 5;
+    if (analysis.pythagorean.expressionMaster) score += 4;
+
+    score += Math.round((naturalness - 85) * 0.45);
+    return Math.max(18, Math.min(99, score));
+  }
+
+  function detectSupportedGoals(analysis, mulank, bhagyank) {
+    const tags = [];
+    const chRoot = analysis.chaldean.root;
+    const comp = analysis.chaldean.compound;
+    const pyExp = analysis.pythagorean.expression;
+
+    if ([1, 3, 5, 8].includes(chRoot) || NAME_GOALS.career.bonusCompounds.has(comp)) {
+      tags.push('Career & Authority');
+    }
+    if ([5, 6, 3, 1].includes(chRoot) || NAME_GOALS.wealth.bonusCompounds.has(comp) || [5, 6, 8].includes(pyExp)) {
+      tags.push('Wealth & Business');
+    }
+    if ([2, 3, 6].includes(chRoot) || NAME_GOALS.relationships.bonusCompounds.has(comp) || [2, 6].includes(pyExp)) {
+      tags.push('Relationships & Charm');
+    }
+    if (analysis.overallMatch === 'Harmonious') {
+      tags.push('Birth-Chart Harmony');
+    }
+    return tags.length ? tags.slice(0, 3) : ['Balanced Growth'];
+  }
+
+  function buildSuggestionReasonText(baseAnalysis, sugAnalysis, changeSummary, mulank, bhagyank, goalKey) {
+    const goal = NAME_GOALS[goalKey] || NAME_GOALS.all;
+    const rootInfo = NUM_PLANET_MAP[sugAnalysis.chaldean.root];
+    const mInfo = NUM_PLANET_MAP[mulank];
+    const bInfo = NUM_PLANET_MAP[bhagyank];
+
+    const shiftNote = baseAnalysis
+      ? `Shifts your Chaldean compound from ${baseAnalysis.chaldean.compound} (Root ${baseAnalysis.chaldean.root}) to ${sugAnalysis.chaldean.compound} → Root ${sugAnalysis.chaldean.root} (${rootInfo.planet}), and sets Pythagorean Expression to ${sugAnalysis.pythagorean.expression}${sugAnalysis.pythagorean.expressionMaster ? ` (Master ${sugAnalysis.pythagorean.expressionMaster})` : ''}.`
+      : `Resonates at Chaldean ${sugAnalysis.chaldean.compound} → Root ${sugAnalysis.chaldean.root} (${rootInfo.planet}) and Pythagorean Expression ${sugAnalysis.pythagorean.expression}.`;
+
+    const birthFit = sugAnalysis.overallMatch === 'Harmonious'
+      ? `Because ${rootInfo.planet} (Root ${sugAnalysis.chaldean.root}) harmonizes with your Mulank ${mulank} (${mInfo.planet}) and Bhagyank ${bhagyank} (${bInfo.planet}), it smooths public visibility and helps people trust your work faster.`
+      : `It balances ${rootInfo.planet} strengths cleanly with your birth numbers (${mulank} & ${bhagyank}), avoiding jarring friction.`;
+
+    const compoundText = getCompoundInsight(sugAnalysis.chaldean.compound, sugAnalysis.chaldean.root);
+
+    return `${shiftNote} ${birthFit} ${goal.summaryLead}: ${compoundText}`;
+  }
+
+  function suggestNameSpellings(primaryName, mulank, bhagyank, goalKey) {
+    const baseAnalysis = analyzeSingleName(primaryName, mulank, bhagyank);
+    const goal = goalKey && NAME_GOALS[goalKey] ? goalKey : 'all';
+    const rawCandidates = generateNaturalSpellingTweaks(primaryName);
+    if (!rawCandidates.length) return [];
+
+    const scored = rawCandidates.map((cand) => {
+      const analysis = analyzeSingleName(cand.text, mulank, bhagyank);
+      if (!analysis) return null;
+      const fitScore = scoreNameCandidate(analysis, mulank, bhagyank, goal, cand.naturalness);
+      return {
+        suggestedName: cand.text,
+        changeSummary: cand.reason,
+        naturalness: cand.naturalness,
+        fitScore,
+        analysis,
+        goalsSupported: detectSupportedGoals(analysis, mulank, bhagyank),
+        whyItHelps: buildSuggestionReasonText(baseAnalysis, analysis, cand.reason, mulank, bhagyank, goal)
+      };
+    }).filter(Boolean);
+
+    // Prefer genuine non-abbreviated spelling variants before initial shortcuts, sorted by fitScore
+    scored.sort((a, b) => {
+      const aAbbr = a.suggestedName.includes('.') ? 1 : 0;
+      const bAbbr = b.suggestedName.includes('.') ? 1 : 0;
+      if (aAbbr !== bAbbr && (b.fitScore - a.fitScore) < 12) return aAbbr - bAbbr;
+      if (b.fitScore !== a.fitScore) return b.fitScore - a.fitScore;
+      return b.naturalness - a.naturalness;
+    });
+
+    // Pick up to 5 options with diverse Chaldean roots/compounds so user gets genuine choices to compare
+    const picked = [];
+    const seenCompound = new Set();
+    const seenRootCount = {};
+
+    for (const item of scored) {
+      const comp = item.analysis.chaldean.compound;
+      const root = item.analysis.chaldean.root;
+      if (seenCompound.has(comp)) continue;
+      if ((seenRootCount[root] || 0) >= 2 && picked.length < 4) continue;
+      if (baseAnalysis && comp === baseAnalysis.chaldean.compound && item.analysis.pythagorean.expression === baseAnalysis.pythagorean.expression) {
+        continue;
+      }
+      seenCompound.add(comp);
+      seenRootCount[root] = (seenRootCount[root] || 0) + 1;
+      picked.push(item);
+      if (picked.length >= 5) break;
+    }
+
+    // Fallback if fewer than 3 distinct compounds matched
+    if (picked.length < 3) {
+      for (const item of scored) {
+        if (!picked.some((p) => p.suggestedName.toLowerCase() === item.suggestedName.toLowerCase())) {
+          picked.push(item);
+          if (picked.length >= 4) break;
+        }
+      }
+    }
+
+    return picked;
+  }
+
+  function calculateNameNumerology(primaryName, variantName, mulank, bhagyank, goalKey) {
+    const primary = analyzeSingleName(primaryName, mulank, bhagyank);
+    const variant = variantName && variantName.trim() ? analyzeSingleName(variantName.trim(), mulank, bhagyank) : null;
+    const suggestions = suggestNameSpellings(primaryName, mulank, bhagyank, goalKey || 'all');
     return {
-      primary: analyzeSingleName(primaryName, mulank, bhagyank),
-      variant: variantName && variantName.trim() ? analyzeSingleName(variantName.trim(), mulank, bhagyank) : null
+      primary,
+      variant,
+      goalKey: goalKey || 'all',
+      goalMeta: NAME_GOALS[goalKey || 'all'] || NAME_GOALS.all,
+      suggestions
     };
   }
 
@@ -413,9 +1027,12 @@
   global.JyotishNumerologyLalKitab = {
     NUM_PLANET_MAP,
     LOSHU_LAYOUT,
+    LOSHU_DIGIT_MEANINGS,
+    NAME_GOALS,
     calculateBirthNumerology,
     calculateLoShuGrid,
     calculateNameNumerology,
+    suggestNameSpellings,
     analyzeLalKitab
   };
 })(window);
