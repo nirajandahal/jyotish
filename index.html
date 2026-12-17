@@ -11,81 +11,85 @@
   <link rel="stylesheet" href="styles/components.css" />
 </head>
 <body data-mode="simple" data-theme="parchment">
-  <!-- Sticky Top Navigation & Mode Switcher -->
+  <!-- Compact Top Navigation & Mode Switcher -->
   <header class="top-header">
     <div class="top-header-inner">
       <div class="brand">
         <div class="brand-emblem font-devanagari" aria-hidden="true">ॐ</div>
-        <div>
-          <h1 class="brand-title">Jyotish Vidya Peeth <span class="font-devanagari" style="font-weight:400; color: var(--marigold-bright);">ज्योतिष विद्या पीठ</span></h1>
-          <div class="brand-subtitle">
-            <span>Vedic Astrology · Janma Kundali (Birth Chart) · Panchang</span>
-            <span class="font-mono study-only" id="header-ayanamsa-pill" style="color: var(--marigold-bright);"></span>
-          </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Jyotish Vidya Peeth <span class="font-devanagari brand-sanskrit">ज्योतिष</span></h1>
+          <span class="font-mono study-only" id="header-ayanamsa-pill" style="font-size:0.68rem; color: var(--marigold-bright);"></span>
         </div>
       </div>
 
       <div class="header-controls">
         <div class="mode-switcher" role="group" aria-label="Experience Mode">
-          <button type="button" class="mode-btn active" id="btn-mode-simple" data-mode="simple">✨ Simple Mode</button>
-          <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Pandit / Study Mode</button>
-        </div>
-        <div class="saved-profiles-ctrl" title="Switch Saved Birth Charts">
-          <span style="font-size:0.78rem;">🗂️</span>
-          <select id="header-saved-profiles" class="saved-profiles-select" aria-label="Saved Profiles"></select>
+          <button type="button" class="mode-btn active" id="btn-mode-simple" data-mode="simple">✨ Simple</button>
+          <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Pandit</button>
         </div>
         <button type="button" class="theme-toggle-btn" id="btn-open-pinned" title="View Pinned Insights &amp; Notes">
           <span>📌</span>
           <span id="pinned-count-label">Pinned (0)</span>
         </button>
-        <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" title="Toggle Sacred Parchment / Temple Night Dark Mode">
+        <button type="button" class="theme-toggle-btn icon-only-btn" id="btn-theme-toggle" title="Toggle Sacred Parchment / Temple Night Dark Mode" aria-label="Toggle Light/Dark Theme">
           <span id="theme-toggle-icon">🌙</span>
-          <span id="theme-toggle-label">Dark Mode</span>
+          <span id="theme-toggle-label" class="sr-only">Dark Mode</span>
         </button>
       </div>
     </div>
 
     <nav class="nav-tabs-bar" aria-label="Primary Sections">
-      <button type="button" class="nav-tab active" data-tab="kundali">☸ Janma Kundali (Birth Chart)</button>
-      <button type="button" class="nav-tab" data-tab="daily">🌅 Panchang &amp; Daily Horoscope</button>
-      <button type="button" class="nav-tab" data-tab="dasha">⏳ Dasha (Life Chapters)</button>
-      <button type="button" class="nav-tab" data-tab="numerology">🔢 Numerology &amp; Lo Shu</button>
+      <button type="button" class="nav-tab active" data-tab="kundali">☸ Kundali</button>
+      <button type="button" class="nav-tab" data-tab="daily">🌅 Horoscope</button>
+      <button type="button" class="nav-tab" data-tab="dasha">⏳ Dasha</button>
+      <button type="button" class="nav-tab" data-tab="numerology">🔢 Numerology</button>
       <button type="button" class="nav-tab" data-tab="lalkitab">📕 Lal Kitab</button>
-      <button type="button" class="nav-tab" data-tab="dream">🌙 Dream Analysis (Swapna Shastra)</button>
-      <button type="button" class="nav-tab study-only" data-tab="milan">💞 Kundali Milan (36-Pt Match)</button>
-      <button type="button" class="nav-tab study-only" data-tab="varga">◈ Shodashvarga (Divisional Charts)</button>
-      <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas, Ashtakavarga &amp; Jaimini</button>
-      <button type="button" class="nav-tab" data-tab="encyclopedia">📚 Learn &amp; Guides</button>
-      <button type="button" class="nav-tab" data-tab="news">📡 Cosmic News &amp; APIs</button>
+      <button type="button" class="nav-tab" data-tab="dream">🌙 Dreams</button>
+      <button type="button" class="nav-tab study-only" data-tab="milan">💞 Milan</button>
+      <button type="button" class="nav-tab study-only" data-tab="varga">◈ Varga</button>
+      <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas</button>
+      <button type="button" class="nav-tab" data-tab="encyclopedia">📚 Learn</button>
+      <button type="button" class="nav-tab" data-tab="news">📡 News</button>
     </nav>
   </header>
 
   <main class="app-container">
-    <!-- Collapsible Birth Profile Summary & Editor Bar (Always pre-loaded with Nirash on first load) -->
-    <section id="janma-profile-bar" class="birth-bar" aria-label="Birth Chart Details">
+    <!-- Compact Birth Profile Summary Strip (Modal opens on Edit Details) -->
+    <section id="janma-profile-bar" class="birth-bar birth-bar-compact" aria-label="Birth Chart Details">
       <div class="birth-summary-row">
         <div class="birth-summary-info">
-          <span class="badge badge-saffron">🪷 Janma Profile</span>
-          <strong class="font-vedic" id="profile-summary-name" style="font-size: 1rem;">Nirash</strong>
+          <strong class="font-vedic" id="profile-summary-name">Sample Chart</strong>
+          <span class="muted summary-dot" aria-hidden="true">·</span>
           <span class="muted" id="active-profile-meta"></span>
         </div>
         <div class="birth-summary-actions">
-          <button type="button" class="btn-secondary" id="btn-save-profile" title="Bookmark this chart in your browser (up to 5)">🔖 Save to Browser</button>
-          <button type="button" class="btn-secondary" id="btn-share-url" title="Copy shareable link to this Kundali">🔗 Share URL</button>
-          <button type="button" class="btn-secondary" id="btn-print-patrika" title="Print / Save One-Page Kundali PDF">🖨️ Print / Save PDF</button>
-          <button type="button" class="btn-primary" id="btn-toggle-birth-editor" aria-expanded="false">✏️ Enter Your Birth Details</button>
+          <button type="button" class="btn-primary btn-compact" id="btn-toggle-birth-editor" aria-expanded="false">✏️ Edit Details</button>
+          <button type="button" class="btn-secondary btn-compact" id="btn-save-profile" title="Bookmark this chart in your browser (up to 5)">🔖 Save</button>
+          <button type="button" class="btn-secondary btn-compact" id="btn-share-url" title="Copy shareable link to this Kundali">🔗 Share</button>
+          <button type="button" class="btn-secondary btn-compact" id="btn-print-patrika" title="Print / Save One-Page Kundali PDF">🖨️ PDF</button>
         </div>
       </div>
 
-      <div id="birth-editor-panel" class="birth-editor-panel" hidden>
-        <div id="saved-profiles-bar" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px;"></div>
+      <div id="birth-modal-backdrop" class="drawer-backdrop"></div>
+      <div id="birth-editor-panel" class="birth-editor-panel birth-editor-modal" role="dialog" aria-modal="true" aria-labelledby="birth-modal-title" hidden>
+        <div class="birth-modal-head">
+          <div>
+            <h2 id="birth-modal-title" class="font-vedic" style="margin:0; font-size:1.08rem;">🪷 Enter or Edit Birth Details</h2>
+            <div class="muted" style="font-size:0.78rem;">Updates your Janma Kundali, Dasha timeline, Numerology, Lo Shu &amp; Lal Kitab instantly.</div>
+          </div>
+          <button type="button" class="btn-secondary btn-compact" id="btn-close-birth-modal" aria-label="Close Birth Details">✕ Close</button>
+        </div>
+        <div class="saved-profiles-strip">
+          <div id="saved-profiles-bar" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;"></div>
+          <select id="header-saved-profiles" class="saved-profiles-select" aria-label="Saved Profiles"></select>
+        </div>
         <div class="split-layout">
           <div id="editor-form-slot" class="split-left">
             <div id="birth-form-shell">
               <form id="birth-form" class="birth-grid birth-grid-simple">
                 <div class="field">
                   <label for="inp-name">Your Name</label>
-                  <input id="inp-name" type="text" value="Nirash" placeholder="Your Name" />
+                  <input id="inp-name" type="text" value="Sample Chart" placeholder="Your Name" />
                 </div>
 
                 <div class="field dob-field">
@@ -169,7 +173,7 @@
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
                   <button type="button" class="btn-secondary" id="btn-use-now">Use Current Moment (Prashna)</button>
                   <button type="button" class="btn-secondary" id="btn-sample-chart">Load Sample Chart</button>
-                  <button type="button" class="btn-secondary" id="btn-reset-default" title="Restore Nirash default profile &amp; clear saved changes">Reset Default (Nirash)</button>
+                  <button type="button" class="btn-secondary" id="btn-reset-default" title="Restore default Sample Chart &amp; clear saved changes">Reset Default</button>
                 </div>
               </details>
             </div>
@@ -184,9 +188,9 @@
 
     <!-- TAB 1: DAILY HOROSCOPE & TODAY'S PANCHANG -->
     <section id="panel-daily" class="section-panel">
-      <div id="daily-panchang-banner" class="card-elevated" style="margin-bottom: 18px;"></div>
+      <div id="daily-panchang-banner" class="card-elevated" style="margin-bottom: 14px;"></div>
 
-      <!-- 42% / 58% Split: 12 Rashi Selector Left -> Live Horoscope Right -->
+      <!-- 45% / 55% Split: 4x3 Rashi Selector Left -> Live Horoscope Right -->
       <div class="split-layout">
         <div class="card split-left">
           <div class="card-title">
@@ -194,13 +198,14 @@
             <button type="button" class="btn-secondary" id="btn-sync-natal-moon" style="padding:5px 10px; font-size:0.76rem;">Sync to My Moon</button>
           </div>
           <div id="daily-rashi-selector" class="rashi-grid"></div>
+          <div id="daily-rashi-helper" style="margin-top:12px;"></div>
         </div>
 
         <div id="daily-reading-container" class="split-right"></div>
       </div>
 
       <!-- Embedded Live Cosmic Feed Preview -->
-      <div class="card" style="margin-top: 20px;">
+      <div class="card" style="margin-top: 14px;">
         <div class="card-title">
           <span>📡 Live Cosmic &amp; Panchang Wire</span>
           <div style="display:flex; align-items:center; gap:10px;">
@@ -304,10 +309,11 @@
 
     <!-- Trust & Ethical Calculation Disclaimer Footer -->
     <footer class="trust-footer" aria-label="Calculation Transparency & Disclaimer">
-      <div>
+      <div class="trust-footer-top">
         <span class="badge badge-gold badge-wrap font-mono">Chitrapaksha (Lahiri) Ayanamsa · Sidereal Nirayana Ephemeris</span>
+        <span class="muted" style="font-size:0.72rem;">Beta transparency: Chart &amp; feedback interactions send anonymous usage metrics to improve accuracy and clarity.</span>
       </div>
-      <div class="prose-block" style="font-size:0.78rem;">
+      <div class="prose-block" style="font-size:0.78rem; max-width:none;">
         Jyotish Vidya Peeth offers reflective self-awareness rooted in classical Vedic astronomy and texts. Insights are educational and not a substitute for professional medical, financial, or legal advice.
       </div>
     </footer>

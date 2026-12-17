@@ -921,7 +921,7 @@
   }
 
   /**
-   * 4. Lal Kitab Module (House-Centric Placements, Karmic Debts / Rin & Everyday Upay)
+   * 4. Lal Kitab Module (Detailed House-Centric Interpretations, Rin Breakdown & Upay)
    */
   const LAL_KITAB_PAKKA_GHAR = {
     Sun: [1, 5],
@@ -935,84 +935,284 @@
     Ketu: [6]
   };
 
-  const LAL_KITAB_HOUSE_NOTES = {
-    Sun: { good: [1, 4, 5, 8, 9, 11], note: 'Governs vitality, government, and paternal grace; strongest in 1st/5th/9th/11th.' },
-    Moon: { good: [1, 2, 3, 4, 7, 9], note: 'Governs mind, mother, and liquid wealth; Pakka Ghar is 4th.' },
-    Mars: { good: [1, 2, 3, 5, 6, 9, 10], note: 'Governs courage, brothers, and blood energy; 3rd/8th Pakka Ghar.' },
-    Mercury: { good: [1, 2, 4, 5, 6, 7], note: 'Governs intellect, trade, sisters/daughters; Pakka Ghar 7th.' },
-    Jupiter: { good: [1, 2, 4, 5, 8, 9, 12], note: 'Governs wisdom, ancestors, and gold/fortune; strongest in 2/5/9/12.' },
-    Venus: { good: [1, 2, 3, 4, 7, 12], note: 'Governs spouse, luxury, and artistry; exalted in 12th, Pakka Ghar 7th.' },
-    Saturn: { good: [2, 3, 7, 8, 10, 11, 12], note: 'Governs karma, buildings, and endurance; Pakka Ghar 8th & 10th.' },
-    Rahu: { good: [3, 6, 11, 12], note: 'Governs sudden breakthroughs and foreign horizons; calmest in 3/6/12.' },
-    Ketu: { good: [4, 6, 9, 12], note: 'Governs intuition, sons/spiritual insight, and detachment; Pakka Ghar 6th.' }
+  const LAL_KITAB_HOUSE_THEMES = {
+    1: { domain: 'Self, Health & Reputation', vibe: 'personal presence, confidence, and life direction' },
+    2: { domain: 'Wealth, Family & Speech', vibe: 'stored resources, ancestral lineage, and spoken honesty' },
+    3: { domain: 'Courage, Siblings & Effort', vibe: 'daily initiative, siblings/peers, and communication' },
+    4: { domain: 'Home, Mother & Peace', vibe: 'domestic sanctuary, maternal bond, property, and emotional rest' },
+    5: { domain: 'Intellect, Creativity & Progeny', vibe: 'creative spark, learning, romance, and children' },
+    6: { domain: 'Work, Rivals & Resilience', vibe: 'daily duty, service habits, health discipline, and problem-solving' },
+    7: { domain: 'Marriage & Public Partnerships', vibe: 'spouse harmony, business contracts, and mutual trust' },
+    8: { domain: 'Transformation & Hidden Reserves', vibe: 'longevity, research, crisis resilience, and shared finances' },
+    9: { domain: 'Fortune, Elders & Dharma', vibe: 'mentors, higher philosophy, fatherly grace, and travel' },
+    10: { domain: 'Career, Karma & Authority', vibe: 'profession, public standing, and long-term achievement' },
+    11: { domain: 'Income, Allies & Fulfillment', vibe: 'financial gains, social circles, and realized ambitions' },
+    12: { domain: 'Rest, Sleep & Foreign Horizons', vibe: 'quiet reflection, expenditure balance, dreams, and distant places' }
   };
+
+  const LAL_KITAB_HOUSE_NOTES = {
+    Sun: {
+      good: [1, 4, 5, 8, 9, 11],
+      core: 'vitality, dignity, fatherly grace, and honest leadership',
+      benefic: 'Grants clear self-respect, straightforward integrity, leadership trust, and support from seniors or institutions.',
+      shadow: 'If strained or unsupported, can bring impatience with authority, over-pride, or energy dips from irregular sleep.',
+      upay: {
+        default: 'Offer morning water (Arghya) to the rising Sun, maintain honest commitments, and avoid harsh arrogance.',
+        kendra: 'Keep copper vessel water at night and drink or water plants at dawn; show gratitude toward father figures.',
+        dusthana: 'Offer wheat or jaggery gently on Sundays and wear clean bright morning colors; never start major tasks in anger.'
+      }
+    },
+    Moon: {
+      good: [1, 2, 3, 4, 7, 9],
+      core: 'mind, mother, emotional calm, and liquid cashflow',
+      benefic: 'Supports intuition, warm maternal/family care, artistic sensitivity, and steady liquid cashflow.',
+      shadow: 'Under stress or malefic company, can create over-thinking, restless sleep, or fluctuating savings.',
+      upay: {
+        default: 'Touch mother’s or elders’ feet respectfully, conserve clean drinking water, and keep silver near your workspace.',
+        kendra: 'Sip water from a silver or spotless glass tumbler and nurture plants calmly in the evening.',
+        dusthana: 'Donate milk, rice, or white sweets occasionally on Mondays and avoid wasting clean water at home.'
+      }
+    },
+    Mars: {
+      good: [1, 2, 3, 5, 6, 9, 10],
+      core: 'courage, siblings, physical stamina, and protective drive',
+      benefic: 'Energizes bold initiative, property instincts, athletic vigor, and loyal defense of family and peers.',
+      shadow: 'When restless (Mars Bad), can show up as sharp impatience, sibling/partner arguments, or rushed financial risks.',
+      upay: {
+        default: 'Channel energy into daily movement, speak gently with younger siblings/peers, and share sweet treats (jaggery/boondi) kindly.',
+        kendra: 'Keep kitchen spaces tidy, avoid eating rushed standing meals, and practice 5 calm breaths before heated replies.',
+        dusthana: 'Donate red lentils or sweet food quietly on Tuesdays and keep sharp tools neatly stored away from sleeping spaces.'
+      }
+    },
+    Mercury: {
+      good: [1, 2, 4, 5, 6, 7],
+      core: 'intellect, trade, clear speech, and sisters/daughters',
+      benefic: 'Sharpens wit, persuasion, commercial skill, accurate paperwork, and harmonious ties with sisters or daughters.',
+      shadow: 'When scattered or afflicted, can manifest as nervous over-analysis, messy finances, or promises made too quickly.',
+      upay: {
+        default: 'Keep oral hygiene crisp, honor promises made in conversation, and care for green leafy plants at home.',
+        kendra: 'Support sisters, daughters, or students with thoughtful small gifts and keep financial ledgers organized.',
+        dusthana: 'Feed green fodder to cows/birds on Wednesdays and keep broken or unused electronics out of your bedroom.'
+      }
+    },
+    Jupiter: {
+      good: [1, 2, 4, 5, 8, 9, 12],
+      core: 'wisdom, ancestors, ethical wealth, and peaceful guidance',
+      benefic: 'Attracts trustworthy mentors, steady prosperity, good character, and natural protection during tight corners.',
+      shadow: 'When weighed down by crowding in 6/10, can lead to feeling under-appreciated or postponing wise advice for quick shortcuts.',
+      upay: {
+        default: 'Apply a pinch of turmeric/saffron water on forehead or respect teachers/elders; keep sacred books elevated and dust-free.',
+        kendra: 'Donate yellow lentils (chana dal) or saffron/turmeric calmly on Thursdays and share honest wisdom freely.',
+        dusthana: 'Offer gratitude at a clean sacred space/temple, plant or water a peepal/banana tree, and avoid boasting.'
+      }
+    },
+    Venus: {
+      good: [1, 2, 3, 4, 7, 12],
+      core: 'spouse harmony, artistry, comfort, and steady prosperity',
+      benefic: 'Cultivates charm, tasteful home surroundings, affectionate marriage warmth, and smooth commercial appeal.',
+      shadow: 'When tested in 6/9-type seats, can lean toward comfort spending, neglecting self-care, or unspoken partnership friction.',
+      upay: {
+        default: 'Keep personal attire crisp, ironed, and clean; speak appreciatively with your spouse or loved ones daily.',
+        kendra: 'Care for white flowers or feed birds/cows respectfully on Fridays; keep bedroom uncluttered and soothing.',
+        dusthana: 'Donate fragrant white items (curd, rice, or clean cotton cloth) quietly and practice calm mutual respect at home.'
+      }
+    },
+    Saturn: {
+      good: [2, 3, 7, 8, 10, 11, 12],
+      core: 'endurance, buildings/assets, fairness, and karmic reward',
+      benefic: 'Builds lasting assets, real-estate instincts, deep craftsmanship, fairness toward workers, and major career longevity.',
+      shadow: 'When hurried or neglected, can feel like slow recognition, shoulder/joint tension, or holding onto stubborn worry.',
+      upay: {
+        default: 'Treat helpers, drivers, and service workers with genuine respect; avoid cutting corners or misleading vulnerable people.',
+        kendra: 'Light a small sesame/mustard oil lamp calmly on Saturday evenings and keep footwear neatly organized.',
+        dusthana: 'Offer mustard oil, black sesame, or warm meals to people in need on Saturdays and keep living corners well-aired.'
+      }
+    },
+    Rahu: {
+      good: [3, 6, 11, 12],
+      core: 'unconventional breakthroughs, foreign reach, and sharp foresight',
+      benefic: 'Sparks inventive problem-solving, bold technology/foreign breakthroughs, and unexpected rise in competitive arenas.',
+      shadow: 'If agitated, creates sudden mental overthinking, foggy illusions about quick money, or clutter at home.',
+      upay: {
+        default: 'Keep your bedsheet, workspace, and stairways completely clutter-free; feed stray dogs or birds periodically.',
+        kendra: 'Keep a small clean solid silver piece or square near you and verify financial contracts calmly without rushing.',
+        dusthana: 'Avoid hoarding broken metal/clutter under the bed; offer coconut or coarse grains quietly in charity and sleep on time.'
+      }
+    },
+    Ketu: {
+      good: [4, 6, 9, 12],
+      core: 'intuition, spiritual depth, sons/mentees, and quiet clarity',
+      benefic: 'Deepens razor-sharp intuition, research focus, spiritual calm, and detachment from petty distractions.',
+      shadow: 'If unsettled, can show up as sudden restlessness, cold distance with peers, or unexplained foot/joint sensitivity.',
+      upay: {
+        default: 'Feed two-toned dogs or street animals kindly, keep a clean warm towel/blanket donated occasionally, and practice quiet breathwork.',
+        kendra: 'Honor mentors and spiritual teachers with humility and avoid abrupt impulsive exits from solid commitments.',
+        dusthana: 'Donate black-and-white sesame sweets or warm blankets simply, and step outside barefoot on clean morning grass.'
+      }
+    }
+  };
+
+  function getLalKitabHouseSlot(h) {
+    if ([1, 4, 7, 10].includes(h)) return 'kendra';
+    if ([6, 8, 12].includes(h)) return 'dusthana';
+    return 'default';
+  }
 
   function analyzeLalKitab(kundali) {
     const p = kundali.planets;
     const h = (id) => p[id].d1House;
+
+    // Count occupancy & check Lal Kitab house connections (1-7 opposition + co-occupancy)
+    const houseCount = {};
+    for (let i = 1; i <= 12; i++) houseCount[i] = 0;
+    Lore.PLANET_ORDER.forEach((pid) => { houseCount[h(pid)] += 1; });
 
     const placements = Lore.PLANET_ORDER.map((pid) => {
       const ep = p[pid];
       const lkHouse = ep.d1House;
       const isPakka = LAL_KITAB_PAKKA_GHAR[pid].includes(lkHouse);
       const lkRule = LAL_KITAB_HOUSE_NOTES[pid];
+      const houseMeta = LAL_KITAB_HOUSE_THEMES[lkHouse];
       const isFavorableHouse = lkRule.good.includes(lkHouse);
+      const slot = getLalKitabHouseSlot(lkHouse);
       const status = isPakka ? 'Pakka Ghar (Anchored)' : (isFavorableHouse ? 'Supportive House' : 'Requires Conscious Upay');
+
+      // Lal Kitab "Awakened" vs "Quiet/Sleeping (Soya Hua)" indicator:
+      // A planet awakens when sharing its house, opposing an occupied 7th-away house, or sitting in its Pakka Ghar.
+      const oppHouse = ((lkHouse + 5) % 12) + 1;
+      const isAwakened = isPakka || houseCount[lkHouse] >= 2 || houseCount[oppHouse] >= 1;
+      const awakeningState = isAwakened ? 'Awakened (Active)' : 'Quiet (Waiting for Habit/Trigger)';
+      const awakeningNote = isAwakened
+        ? (isPakka
+          ? `Sitting in its own Pakka Ghar (House ${lkHouse}), ${pid} is naturally awake and steady—its ${lkRule.core} themes activate cleanly on their own.`
+          : `Awakened by co-occupancy or 7th-house link (H${oppHouse}), meaning ${pid} expresses its ${houseMeta.domain.toLowerCase()} lessons visibly in daily life.`)
+        : `Sitting solo without direct house-aspect pressure, ${pid} behaves like a calm "quiet/sleeping" planet—its ${lkRule.core} gifts stay gentle until you consciously activate them through routine and the Upay below.`;
+
+      const beneficExpression = `In House ${lkHouse} (${houseMeta.domain}), ${pid} brings ${lkRule.benefic.charAt(0).toLowerCase()}${lkRule.benefic.slice(1)} Especially highlights ${houseMeta.vibe}.`;
+      const shadowCaution = `${lkRule.shadow} In House ${lkHouse}, watch how this touches ${houseMeta.domain.toLowerCase()}.`;
+      const specificUpay = lkRule.upay[slot] || lkRule.upay.default;
+
       return {
         planet: pid,
         sanskrit: ep.info.sanskrit,
         house: lkHouse,
+        houseDomain: houseMeta.domain,
+        pakkaHouses: LAL_KITAB_PAKKA_GHAR[pid],
         parashariSign: ep.rashi.id,
         status,
         isPakka,
         isFavorableHouse,
-        note: lkRule.note
+        isAwakened,
+        awakeningState,
+        awakeningNote,
+        beneficExpression,
+        shadowCaution,
+        specificUpay,
+        note: `House ${lkHouse} (${houseMeta.domain}): ${lkRule.core.charAt(0).toUpperCase()}${lkRule.core.slice(1)}.`
       };
     });
 
-    // Karmic Debts (Rin) Checks based on Lal Kitab principles
+    // Expanded Karmic Debts (Rin) Checks based on Lal Kitab principles
     const rinList = [
       {
         name: 'Pitri Rin (Ancestral / Wisdom Debt)',
         active: [2, 5, 9, 12].includes(h('Mercury')) || [2, 5, 9, 12].includes(h('Venus')) || [2, 5, 9, 12].includes(h('Rahu')) || h('Jupiter') === 6 || h('Jupiter') === 10,
         trigger: `Checked Jupiter (H${h('Jupiter')}) & ancestral houses 2/5/9/12 (Mercury H${h('Mercury')}, Venus H${h('Venus')}, Rahu H${h('Rahu')}).`,
+        whyTriggered: `In Lal Kitab, Houses 2, 5, 9, and 12 belong naturally to Jupiter (lineage, elders, teachers, and ethical legacy). When Mercury, Venus, or Rahu occupies these seats—or Jupiter sits in House 6 or 10—the chart signals a Pitri Rin lesson to consciously honor ancestral wisdom.`,
+        dailyLifeSigns: 'Can show up as delayed recognition from mentors/elders, unexpected gray/white maintenance expenses around old family property, or feeling disconnected from family traditions until consciously bridged.',
         meaning: 'Indicates lessons around honoring family heritage, elders, teachers, and ethical commitments across generations.',
-        remedy: 'Offer gratitude and simple charity (yellow lentils, turmeric, or books) with family participation; keep sacred spaces clean and respect elders.'
+        remedy: 'Offer gratitude and simple charity (yellow lentils, turmeric, or books) with family participation; keep sacred spaces clean and respect elders.',
+        stepByStepUpay: [
+          'Pool small voluntary contributions from family members occasionally to donate food, books, or support a local place of learning or temple.',
+          'Keep elders’ blessings active—touch their feet or call regularly, and never let sacred texts gather dust in neglect.',
+          'Light a clean ghee lamp calmly at dusk or offer yellow chana dal on Thursdays.'
+        ]
       },
       {
         name: 'Matri Rin (Maternal & Emotional Debt)',
         active: h('Ketu') === 4 || h('Saturn') === 4 || (h('Moon') === 4 && (h('Rahu') === 4 || h('Ketu') === 4)) || h('Moon') === 8,
         trigger: `Checked 4th House (Home/Mother) & Moon (H${h('Moon')}, Ketu H${h('Ketu')}, Saturn H${h('Saturn')}).`,
+        whyTriggered: `House 4 and the Moon govern maternal nourishment, domestic peace, and clean water. Ketu or Saturn in House 4, Moon in House 8, or Moon paired with Rahu/Ketu in House 4 highlights karmic care around emotional grounding and home sanctuary.`,
+        dailyLifeSigns: 'May surface as domestic restlessness, worry over mother’s health/comfort, leaking home plumbing/water waste, or feeling emotionally unsettled even when career goes well.',
         meaning: 'Highlights sensitivity around maternal care, domestic peace, or clean water conservation.',
-        remedy: 'Serve mother or maternal figures thoughtfully, avoid wasting clean water, and keep a quiet, clutter-free sanctuary at home.'
+        remedy: 'Serve mother or maternal figures thoughtfully, avoid wasting clean water, and keep a quiet, clutter-free sanctuary at home.',
+        stepByStepUpay: [
+          'Fix dripping taps immediately and avoid wasting clean water anywhere at home.',
+          'Serve your mother or maternal elders warmly, and keep clean milk or silver utensils calmly honored.',
+          'Keep the northeast and center of your home airy, spotless, and free of stagnant clutter.'
+        ]
       },
       {
         name: 'Stri Rin (Spouse & Partnership Debt)',
         active: h('Sun') === 2 || h('Sun') === 7 || h('Moon') === 2 || h('Rahu') === 2 || h('Rahu') === 7 || h('Venus') === 6,
         trigger: `Checked Venus (H${h('Venus')}) & partnership/family houses 2/7 (Sun H${h('Sun')}, Rahu H${h('Rahu')}).`,
+        whyTriggered: `Venus and Houses 2 & 7 reflect family harmony and mutual dignity in marriage/partnerships. Placements such as Venus in House 6 or Sun/Rahu in House 2 or 7 trigger Stri Rin—teaching patient, respectful partnership habits.`,
+        dailyLifeSigns: 'Can appear as sharp words during tired evenings, recurring misunderstandings about shared finances/household roles, or taking a partner’s quiet support for granted.',
         meaning: 'Points to karmic lessons in mutual respect, speaking gently in partnerships, and honoring commitments.',
-        remedy: 'Practice calm, respectful speech at home; feed birds or cows white grains/fodder and keep personal attire neat and fresh.'
+        remedy: 'Practice calm, respectful speech at home; feed birds or cows white grains/fodder and keep personal attire neat and fresh.',
+        stepByStepUpay: [
+          'Speak appreciatively and calmly during disagreements—never mock or dismiss a spouse or partner.',
+          'Keep personal clothes, shoes, and bedroom sheets freshly laundered and neat.',
+          'Occasionally feed birds or cows white rice, millet, or green fodder on Fridays with family harmony in mind.'
+        ]
       },
       {
         name: 'Kanya / Bua Rin (Sisters, Daughters & Intellect)',
         active: h('Moon') === 3 || h('Moon') === 6 || h('Mars') === 3 || h('Rahu') === 3 || h('Saturn') === 3 || h('Mercury') === 8 || h('Mercury') === 12,
         trigger: `Checked Mercury (H${h('Mercury')}) & 3rd/6th houses (Moon H${h('Moon')}, Mars H${h('Mars')}, Saturn H${h('Saturn')}).`,
+        whyTriggered: `Mercury and Houses 3 & 6 represent sisters, daughters, nieces, speech, and contracts. Moon, Mars, Rahu, or Saturn in House 3/6 (or Mercury in House 8/12) prompts mindful kindness and honest communication.`,
+        dailyLifeSigns: 'Often manifests as communication friction with siblings/extended relatives, nervous hesitation before speaking up, or missed opportunities from unclear verbal commitments.',
         meaning: 'Calls for warm support toward sisters, daughters, nieces, and honest communication.',
-        remedy: 'Offer thoughtful small gifts or kindness to sisters/young girls, care for green plants, and keep promises made in conversation.'
+        remedy: 'Offer thoughtful small gifts or kindness to sisters/young girls, care for green plants, and keep promises made in conversation.',
+        stepByStepUpay: [
+          'Offer sincere support, small sweets, or educational gifts to sisters, daughters, nieces, or young girls periodically.',
+          'Keep only realistic promises in conversation and verify written details calmly.',
+          'Tend healthy green plants near your study/work desk and feed birds green moong/millet on Wednesdays.'
+        ]
       },
       {
         name: 'Swa-Karma Rin (Self-Discipline & Action Debt)',
         active: h('Venus') === 5 || h('Saturn') === 5 || h('Rahu') === 1 || h('Saturn') === 1,
         trigger: `Checked 1st & 5th houses (Saturn H${h('Saturn')}, Rahu H${h('Rahu')}, Venus H${h('Venus')}).`,
+        whyTriggered: `Houses 1 and 5 govern personal character, creative judgment, and integrity under pressure. Saturn or Rahu in House 1, or Saturn/Venus in House 5 checks whether patience and humility guide your self-expression.`,
+        dailyLifeSigns: 'Can feel like impatience when progress is gradual, over-focus on image, or repeating the same tough lessons until consistent routines replace shortcuts.',
         meaning: 'Encourages humility, steady ethical labor, and releasing shortcuts or stubborn pride.',
-        remedy: 'Practice consistent service to working people/elders, feed stray dogs or birds, and maintain steady daily routines.'
+        remedy: 'Practice consistent service to working people/elders, feed stray dogs or birds, and maintain steady daily routines.',
+        stepByStepUpay: [
+          'Respect honest working people, junior staff, and elders equally—tip fairly and keep arrogance out of leadership.',
+          'Keep your promises to yourself: regular waking hours, honest work ethics, and calm self-accountability.',
+          'Feed stray dogs or birds simple bread/grain kindly on Saturdays.'
+        ]
       }
     ];
 
     const activeDebts = rinList.filter((r) => r.active);
     const remedies = activeDebts.length
-      ? activeDebts.map((r) => ({ title: r.name, action: r.remedy }))
-      : [{ title: 'Balanced Baseline (No Major Rin Flagged)', action: 'Continue daily gratitude, feeding birds/animals occasionally, keeping home clean, and practicing honest speech.' }];
+      ? activeDebts.map((r) => ({ title: r.name, action: r.remedy, steps: r.stepByStepUpay }))
+      : [{
+          title: 'Balanced Baseline (No Major Rin Flagged)',
+          action: 'Continue daily gratitude, feeding birds/animals occasionally, keeping home clean, and practicing honest speech.',
+          steps: [
+            'Keep living spaces airy and free of stagnant broken items.',
+            'Practice respectful speech with family, partners, and service workers.',
+            'Share simple voluntary charity (food, water, or books) during auspicious festivals.'
+          ]
+        }];
+
+    const pakkaCount = placements.filter((x) => x.isPakka).length;
+    const awakenedCount = placements.filter((x) => x.isAwakened).length;
+    const quietPlanets = placements.filter((x) => !x.isAwakened).map((x) => `${x.planet} (H${x.house})`);
+    const pakkaPlanets = placements.filter((x) => x.isPakka).map((x) => `${x.planet} (H${x.house})`);
+
+    const pakkaAndSleepingOverview = {
+      pakkaCount,
+      pakkaPlanets,
+      awakenedCount,
+      quietCount: placements.length - awakenedCount,
+      quietPlanets,
+      pakkaExplanation: 'In Lal Kitab, every planet has one or more Pakka Ghar ("permanent home"). When a planet sits in its Pakka Ghar, it feels naturally settled and protective—like someone working from their own well-organized office.',
+      sleepingExplanation: 'A planet sitting solo without house-sharing or direct 7th-house opposition pressure is described as "Quiet / Sleeping (Soya Hua)". This is NOT negative—it simply waits calmly to be awakened through everyday positive habits, Upay, or supportive age/transit cycles.'
+    };
 
     return {
       placements,
@@ -1020,6 +1220,7 @@
       activeDebts,
       activeDebtNames: activeDebts.map((d) => d.name.split(' (')[0]),
       remedies,
+      pakkaAndSleepingOverview,
       disclaimer: 'Lal Kitab Upay are traditional cultural and mindfulness practices designed for positive habit alignment—not medical, legal, or financial guarantees.'
     };
   }

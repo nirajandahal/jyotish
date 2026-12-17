@@ -372,6 +372,27 @@
 
     // Personalized Daily Outlook
     const h = Engine.getDailyHoroscopeForRashi(selectedDailyRashi, panchang, kundali);
+
+    // Balance left selector card cleanly with natal Moon quick-sync summary
+    const helperEl = document.getElementById('daily-rashi-helper');
+    if (helperEl) {
+      const natalMoonR = kundali.planets.Moon.rashi;
+      const isNatalMatch = natalMoonR.index === selectedDailyRashi;
+      helperEl.innerHTML = `
+        <div class="step-box" style="border-left:3px solid ${isNatalMatch ? 'var(--benefic)' : 'var(--marigold)'};">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+            <strong style="font-size:0.82rem;">${isNatalMatch ? '🪷 Matched to Your Birth Moon Sign' : `🪷 Your Birth Moon: ${esc(natalMoonR.id)} (${esc(natalMoonR.english)})`}</strong>
+            <span class="badge ${h.chandraFavorable ? 'badge-benefic' : 'badge-caution'}" style="font-size:0.68rem;">${esc(h.energyScore)}% Flow</span>
+          </div>
+          <div class="muted" style="font-size:0.78rem; line-height:1.48;">
+            ${isNatalMatch
+              ? `Viewing today's forecast for your natal Chandra Rashi (${esc(natalMoonR.id)}). Best window: ${esc(panchang.abhijitWindow)}.`
+              : `Comparing ${esc(h.rashi.id)} against today's Moon in ${esc(moonRashi.id)}. Tap "Sync to My Moon" above anytime to jump back to your birth sign.`}
+          </div>
+        </div>
+      `;
+    }
+
     const out = document.getElementById('daily-reading-container');
     out.innerHTML = `
       <div class="card">
@@ -1171,6 +1192,9 @@
       list[0];
 
     const interp = Engine.interpretDashaPeriod(inspectedPeriod, kundali);
+    const activeChain = Engine.findActiveDashaChain(kundali.dashaRoot, nowJD);
+    const activeBlend = Engine.buildActiveDashaBlend(activeChain, kundali);
+    const archetypes = Engine.DASHA_LIFE_ARCHETYPES || {};
 
     const cardsHtml = list.map((p, idx) => {
       const key = p.lineage.join('>');
@@ -1178,6 +1202,9 @@
       const isActiveNow = nowJD >= p.startJD && nowJD < p.endJD;
       const canDrill = p.level < 4;
       const planetColor = semanticPlanetDot(p.planet);
+      const arch = archetypes[p.planet] || {};
+      const pHouse = kundali.planets[p.planet].d1House;
+      const pDomain = (Engine.HOUSE_PLAIN_DOMAINS[pHouse] || '').split(',').slice(0, 2).join(',');
       return `
         <div class="dasha-card ${isInspected ? 'inspected' : ''} ${isActiveNow ? 'active-now' : ''}" data-dasha-inspect="${esc(key)}">
           <div>
@@ -1186,10 +1213,11 @@
               ${isActiveNow ? '<span class="active-pulse">ACTIVE NOW</span>' : ''}
             </div>
             <div class="font-mono muted" style="font-size:0.76rem; margin-top:4px;">${esc(p.startLabel)} → ${esc(p.endLabel)}</div>
-            <div class="muted" style="font-size:0.78rem; margin-top:3px;">Lineage: ${esc(p.lineage.join(' / '))}</div>
+            <p class="dasha-card-blurb">${esc(arch.shortChapterBlurb || '')}</p>
+            <div class="muted" style="font-size:0.76rem; margin-top:4px;">In your chart: <strong>H${pHouse}</strong> (${esc(pDomain)}) · ${esc(kundali.planets[p.planet].rashi.id)}</div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
-            <span class="badge badge-neutral">H${kundali.planets[p.planet].d1House} · ${esc(kundali.planets[p.planet].rashi.id)}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+            <span class="badge badge-neutral">${esc(p.lineage.join(' / '))}</span>
             ${canDrill ? `<button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.76rem;" data-dasha-drill="${idx}">Explore Sub-Periods →</button>` : `<span class="badge badge-gold">Prana (Level 5)</span>`}
           </div>
         </div>
@@ -1198,6 +1226,18 @@
 
     const container = document.getElementById('dasha-explorer-container');
     container.innerHTML = `
+      ${activeBlend ? `
+        <div class="card-elevated" style="margin-bottom:18px; border-left:4px solid var(--saffron);">
+          <div class="card-title">
+            <span>⏳ Your Active Time Chapter Right Now: ${esc(activeBlend.headline)}</span>
+            <span class="active-pulse">HAPPENING NOW</span>
+          </div>
+          <div class="font-mono muted" style="font-size:0.78rem; margin-bottom:8px;">${esc(activeBlend.subline)}</div>
+          <p style="margin:0 0 8px; font-size:0.92rem; line-height:1.6;">${esc(activeBlend.seasonNarrative)}</p>
+          <p class="muted" style="margin:0; font-size:0.84rem; line-height:1.55;"><strong>Short-Term Focus:</strong> ${esc(activeBlend.shortTermPulse)}</p>
+        </div>
+      ` : ''}
+
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
           <span>⏳ 5-Level Vimshottari Dasha Explorer — ${esc(currentLevelName)}</span>
@@ -1206,7 +1246,7 @@
             ${readDetailBtn('dasha', '📖 Read in Detail →')}
           </div>
         </div>
-        <p class="muted" style="margin:4px 0 12px;">Click any Dasha card to inspect its Kundali interpretation in place while keeping all 9 sibling periods visible. Click <strong>"Explore Sub-Periods →"</strong> to drill through Mahadasha → Antardasha → Pratyantardasha → Sookshma → Prana.</p>
+        <p class="muted" style="margin:4px 0 12px;">Every life cycle blends a major multi-year era (<strong>Mahadasha</strong>) with faster sub-chapters (<strong>Antardasha → Pratyantardasha</strong>). Click any card below to inspect what it brings in your chart, or click <strong>"Explore Sub-Periods →"</strong> to zoom into shorter timelines.</p>
 
         <div class="dasha-breadcrumbs">
           ${crumbs.map((c, idx) => `
@@ -1218,30 +1258,48 @@
         <div class="dasha-grid">${cardsHtml}</div>
       </div>
 
-      <div class="card-elevated">
+      <div class="card-elevated" style="margin-bottom:18px;">
         <div class="card-title">
-          <span>🔍 Inspected Period: ${entityLink('planet', interp.planet, `${interp.planet} (${interp.sanskrit})`)} — ${esc(interp.lineageStr)}</span>
+          <span>🔍 ${inspectedPeriod && nowJD >= inspectedPeriod.startJD && nowJD < inspectedPeriod.endJD ? 'Active Chapter' : 'Inspected Period'}: ${entityLink('planet', interp.planet, `${interp.planet} (${interp.sanskrit})`)} — ${esc(interp.lineageStr)}</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             ${signalPillHtml(kundali.deductions[interp.planet] ? kundali.deductions[interp.planet].statusTone : 'effort')}
-            ${pinBtnHtml(`dasha-${interp.planet}`, `Dasha Period: ${interp.lineageStr}`, interp.themes)}
+            ${pinBtnHtml(`dasha-${interp.planet}`, `Dasha Period: ${interp.lineageStr}`, interp.plainMeaning)}
           </div>
         </div>
-        <div class="grid-3" style="margin-top:10px;">
-          <div class="step-box">
-            <div class="step-box-label">Natal Placement &amp; Dispositor</div>
-            <div>Occupies House <strong>${entityLink('house', interp.d1House, `H${interp.d1House}`)}</strong> in <strong>${entityLink('rashi', kundali.planets[interp.planet].rashiIndex, interp.rashi)}</strong></div>
-            <div class="muted" style="font-size:0.8rem; margin-top:4px;">Nakshatra: ${entityLink('nakshatra', kundali.planets[interp.planet].nakshatraIndex, interp.nakshatra)} (Lord ${entityLink('planet', interp.nakLord, interp.nakLord)})</div>
-          </div>
-          <div class="step-box">
-            <div class="step-box-label">What This Means for You</div>
-            <div>${esc(interp.themes)}</div>
-          </div>
-          <div class="step-box">
-            <div class="step-box-label">Practical Takeaway</div>
-            <div>${esc(interp.upaya)}</div>
-            <div class="font-devanagari" style="margin-top:4px; color:var(--marigold-bright);">${esc(interp.mantra)}</div>
+
+        <div class="step-box" style="margin-top:10px; border-left:3.5px solid var(--saffron);">
+          <div class="step-box-label">1. What This Dasha Means (Plain English)</div>
+          <p style="margin:4px 0 0; font-size:0.9rem; line-height:1.6;">${esc(interp.plainMeaning)}</p>
+          <div class="muted" style="font-size:0.79rem; margin-top:8px;">
+            Natal Seat: House <strong>${entityLink('house', interp.d1House, `H${interp.d1House}`)}</strong> in <strong>${entityLink('rashi', kundali.planets[interp.planet].rashiIndex, interp.rashi)}</strong> ·
+            Nakshatra: ${entityLink('nakshatra', kundali.planets[interp.planet].nakshatraIndex, interp.nakshatra)} (Lord ${entityLink('planet', interp.nakLord, interp.nakLord)})
           </div>
         </div>
+
+        <div style="margin-top:14px;">
+          <div class="step-box-label">2. Key Life Highlights During This Period</div>
+          <div class="dasha-highlights-grid">
+            ${(interp.lifeHighlights || []).map((hl) => `
+              <div class="dasha-highlight-item">
+                <div style="font-weight:700; font-size:0.86rem; margin-bottom:4px; color:var(--text-primary);">${hl.icon} ${esc(hl.area)}</div>
+                <div style="font-size:0.83rem; line-height:1.55; color:var(--text-secondary);">${esc(hl.text)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="step-box" style="border-left:3px solid var(--caution);">
+            <div class="step-box-label">3. Watchouts &amp; Mindful Boundaries</div>
+            <div style="font-size:0.84rem; line-height:1.55;">${esc(interp.watchoutTip)}</div>
+          </div>
+          <div class="step-box" style="border-left:3px solid var(--benefic);">
+            <div class="step-box-label">Practical Growth Tip &amp; Grounded Habit</div>
+            <div style="font-size:0.84rem; line-height:1.55;">${esc(interp.growthHabit)}</div>
+            <div class="font-devanagari" style="margin-top:5px; font-size:0.86rem; color:var(--marigold-bright);">${esc(interp.mantra)}</div>
+          </div>
+        </div>
+
         <details class="why-accordion">
           <summary>🔍 See Why &amp; How (Dignity, Lordship &amp; Classical Dasha Result)</summary>
           <div class="why-accordion-body">
@@ -1251,6 +1309,27 @@
           </div>
         </details>
         ${feedbackBarHtml(`dasha-${interp.planet}`)}
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🗺️ How Each of the 9 Dashas Shapes Life Chapters (120-Year Vimshottari Cycle)</span>
+          <span class="badge badge-gold">Quick Life Guide</span>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          ${Object.keys(archetypes).map((pl) => {
+            const a = archetypes[pl];
+            return `
+              <div class="step-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                  <strong style="color:${semanticPlanetDot(pl)};">${Lore.PLANETS[pl].symbol} ${esc(pl)} Dasha</strong>
+                  <span class="badge badge-neutral font-mono">${a.years} yrs</span>
+                </div>
+                <div style="font-size:0.82rem; line-height:1.52; color:var(--text-secondary);">${esc(a.shortChapterBlurb)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
       </div>
     `;
   }
@@ -2580,6 +2659,15 @@
               <p style="margin:0 0 8px; font-size:0.84rem; line-height:1.55;"><strong>What This Position Governs:</strong> ${esc(selectedCell.meaning.coreMeaning)}</p>
               <p style="margin:0; font-size:0.84rem; line-height:1.55;"><strong>In Your ${activeCal.toUpperCase()} Grid:</strong> ${esc(selectedCell.detailText)}</p>
             </div>
+
+            <div class="step-box-label" style="margin-top:14px;">Balanced Single Numbers (${loShu.presentBalanced.length})</div>
+            ${loShu.presentBalanced.length
+              ? loShu.presentBalanced.map((p) => `
+                  <div class="drishti-item benefic">
+                    <strong>Digit ${p.digit} (1× — ${esc(p.name)}):</strong>
+                    <div style="margin-top:4px; line-height:1.55;">${esc(p.presentOnce)}</div>
+                  </div>`).join('')
+              : `<div class="muted" style="margin-bottom:10px; font-size:0.84rem;">Active numbers appear in repeating clusters rather than single 1× counts.</div>`}
           </div>
 
           <div>
@@ -2591,15 +2679,6 @@
                     <div style="margin-top:4px; line-height:1.55;">${esc(r.repeat)}</div>
                   </div>`).join('')
               : `<div class="muted" style="margin-bottom:10px; font-size:0.84rem; line-height:1.5;">No digits repeat multiple times in this ${activeCal.toUpperCase()} grid—each active number flows evenly without excess intensity.</div>`}
-
-            <div class="step-box-label" style="margin-top:14px;">Balanced Single Numbers (${loShu.presentBalanced.length})</div>
-            ${loShu.presentBalanced.length
-              ? loShu.presentBalanced.map((p) => `
-                  <div class="drishti-item benefic">
-                    <strong>Digit ${p.digit} (1× — ${esc(p.name)}):</strong>
-                    <div style="margin-top:4px; line-height:1.55;">${esc(p.presentOnce)}</div>
-                  </div>`).join('')
-              : `<div class="muted" style="margin-bottom:10px; font-size:0.84rem;">Active numbers appear in repeating clusters rather than single 1× counts.</div>`}
 
             <div class="step-box-label" style="margin-top:14px;">Missing Numbers (${loShu.missing.length ? loShu.missingDigitsList.join(', ') : 'None — Complete Grid!'})</div>
             ${loShu.missing.length
@@ -2613,7 +2692,7 @@
         </div>
 
         <div class="step-box-label" style="margin-top:16px;">All 6 Rows/Columns &amp; 2 Prosperity/Stability Diagonals</div>
-        <div class="grid-3" style="margin-top:8px;">
+        <div class="grid-4" style="margin-top:8px;">
           ${loShu.planes.map((pl) => `
             <div class="step-box">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -2659,12 +2738,13 @@
   }
 
   /**
-   * 3D. LAL KITAB MODULE (HOUSES, RIN / KARMIC DEBTS & PRACTICAL UPAY)
+   * 3D. LAL KITAB MODULE (DETAILED HOUSES, PAKKA GHAR/SLEEPING, RIN & UPAY)
    */
   function renderLalKitabPanel(state) {
     const container = document.getElementById('lalkitab-container');
     if (!container || !state.lalKitab) return;
     const lk = state.lalKitab;
+    const pk = lk.pakkaAndSleepingOverview || {};
 
     container.innerHTML = `
       <div class="card-elevated" style="margin-bottom:18px;">
@@ -2672,44 +2752,101 @@
           <span>📕 Lal Kitab — House-Centric Kundali, Karmic Debts (Rin) &amp; Upay</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span class="badge ${lk.activeDebts.length ? 'badge-caution' : 'badge-benefic'}">${lk.activeDebts.length} Active Rin Indicator${lk.activeDebts.length === 1 ? '' : 's'}</span>
+            <span class="badge badge-gold">${pk.pakkaCount || 0} Pakka Ghar</span>
             ${readDetailBtn('lalkitab', '📖 Read in Detail →')}
           </div>
         </div>
-        <p style="margin:6px 0;">Unlike classical Parashari Jyotish (which focuses heavily on movable Rashi sign lordships and degrees), <strong>Lal Kitab</strong> treats the 12 houses as fixed natural seats (<em>Kalpurush</em>: House 1 = Aries through House 12 = Pisces) and reads each planet primarily by the <strong>house number it occupies</strong> and its <em>Pakka Ghar</em> (permanent home).</p>
-        <div class="muted" style="font-size:0.8rem;">⚠️ <strong>Guidance Note:</strong> ${esc(lk.disclaimer)}</div>
+        <p style="margin:6px 0; line-height:1.58;">Unlike classical Parashari Jyotish (which emphasizes movable zodiac sign rulers and planetary degrees), <strong>Lal Kitab</strong> treats the 12 houses as fixed natural seats (<em>Kalpurush</em>: House 1 = Aries through House 12 = Pisces) and reads each planet directly by the <strong>house it occupies</strong>, its <em>Pakka Ghar</em>, and everyday behavioral harmony.</p>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="step-box">
+            <div class="step-box-label">🏠 Pakka Ghar ("Permanent Home") vs. Upay Seats</div>
+            <div style="font-size:0.84rem; line-height:1.55;">${esc(pk.pakkaExplanation || '')}</div>
+            <div class="muted" style="font-size:0.79rem; margin-top:6px;">
+              <strong>In Your Chart:</strong> ${pk.pakkaPlanets && pk.pakkaPlanets.length ? esc(pk.pakkaPlanets.join(', ')) + ' sit directly in their own Pakka Ghar.' : 'Planets sit outside their Pakka Ghar seats, meaning simple conscious habits keep energy flowing smoothly.'}
+            </div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">✨ Awakened vs. Quiet ("Sleeping") Planets</div>
+            <div style="font-size:0.84rem; line-height:1.55;">${esc(pk.sleepingExplanation || '')}</div>
+            <div class="muted" style="font-size:0.79rem; margin-top:6px;">
+              <strong>Chart Status:</strong> ${pk.awakenedCount || 0} Awakened · ${pk.quietCount || 0} Quiet${pk.quietPlanets && pk.quietPlanets.length ? ` (${esc(pk.quietPlanets.join(', '))})` : ''}.
+            </div>
+          </div>
+        </div>
+
+        <div class="muted" style="font-size:0.8rem; margin-top:10px;">⚠️ <strong>Guidance Note:</strong> ${esc(lk.disclaimer)}</div>
       </div>
 
-      <!-- Karmic Debts (Rin) -->
+      <!-- Expanded Karmic Debts (Rin) -->
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
-          <span>⚖️ Lal Kitab Karmic Debts (Rin Audit)</span>
+          <span>⚖️ Lal Kitab Karmic Debts (Expanded Rin Breakdown)</span>
           <span class="badge badge-saffron">${lk.rinList.length} Classical Checks</span>
         </div>
-        <div class="grid-2" style="margin-top:10px;">
+        <div class="grid-2 rin-grid-2" style="margin-top:10px;">
           ${lk.rinList.map((r) => `
-            <div class="step-box">
+            <div class="step-box" style="${r.active ? 'border-left:3.5px solid var(--caution);' : 'border-left:3.5px solid var(--benefic);'}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <strong>${esc(r.name)}</strong>
+                <strong style="font-size:0.95rem;">${esc(r.name)}</strong>
                 <span class="badge ${r.active ? 'badge-caution' : 'badge-benefic'}">${r.active ? 'Active Indicator' : 'Clear'}</span>
               </div>
-              <div class="study-only muted font-mono" style="font-size:0.74rem; margin:4px 0;">${esc(r.trigger)}</div>
-              <div style="margin-top:5px; font-size:0.84rem;">${esc(r.meaning)}</div>
-              ${r.active ? `<div class="drishti-item" style="border-left-color:var(--saffron); margin-top:8px;"><strong>Suggested Lal Kitab Upay:</strong> ${esc(r.remedy)}</div>` : ''}
+              <div style="margin-top:8px; font-size:0.84rem; line-height:1.55;">
+                <strong>Why This Is Checked:</strong> ${esc(r.whyTriggered || r.meaning)}
+              </div>
+              <div class="muted" style="margin-top:6px; font-size:0.82rem; line-height:1.52;">
+                <strong>How It Shows Up in Daily Life:</strong> ${esc(r.dailyLifeSigns || r.meaning)}
+              </div>
+              <div class="study-only muted font-mono" style="font-size:0.73rem; margin-top:6px;">${esc(r.trigger)}</div>
+              ${r.active && r.stepByStepUpay ? `
+                <div class="drishti-item" style="border-left-color:var(--saffron); margin-top:10px;">
+                  <strong>Step-by-Step Practical Upay:</strong>
+                  <ul style="margin:6px 0 0 18px; padding:0; display:grid; gap:4px; font-size:0.82rem;">
+                    ${r.stepByStepUpay.map((st) => `<li>${esc(st)}</li>`).join('')}
+                  </ul>
+                </div>` : ''}
             </div>
           `).join('')}
         </div>
       </div>
 
-      <!-- Lal Kitab House Placements -->
+      <!-- Detailed Per-Planet / Per-House Lal Kitab Analysis -->
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
-          <span>🏠 Lal Kitab House-by-House Graha Placements</span>
-          <span class="badge badge-gold">House-Centric View</span>
+          <span>🪐 Planet-by-House Detailed Readings (All 9 Grahas)</span>
+          <span class="badge badge-gold">Positive, Caution &amp; Upay</span>
         </div>
-        <div class="data-table-wrap" style="margin-top:10px;">
-          <table class="data-table">
+        <div class="lk-detail-grid" style="margin-top:10px;">
+          ${lk.placements.map((pl) => `
+            <div class="step-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                <strong>${entityLink('planet', pl.planet, `${pl.planet} (${pl.sanskrit})`)} in ${entityLink('house', pl.house, `House ${pl.house}`)}</strong>
+                <span class="badge ${pl.isPakka ? 'badge-gold' : (pl.isFavorableHouse ? 'badge-benefic' : 'badge-caution')}">${esc(pl.status)}</span>
+              </div>
+              <div class="muted" style="font-size:0.76rem; margin-bottom:8px;">
+                ${esc(pl.houseDomain)} · ${esc(pl.awakeningState)} · Pakka Ghar: House ${pl.pakkaHouses.join(' / ')}
+              </div>
+              <div style="display:grid; gap:6px; font-size:0.83rem; line-height:1.55;">
+                <div><strong style="color:var(--benefic);">✓ Positive Expression:</strong> ${esc(pl.beneficExpression)}</div>
+                <div><strong style="color:var(--caution);">⚠ Watchout / Caution:</strong> ${esc(pl.shadowCaution)}</div>
+                <div><strong style="color:var(--saffron);">🪷 Practical Upay:</strong> ${esc(pl.specificUpay)}</div>
+                <div class="muted" style="font-size:0.79rem;"><strong>Awakening Note:</strong> ${esc(pl.awakeningNote)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Quick Summary Table + Practical Everyday Remedies -->
+      <div class="card">
+        <div class="card-title">
+          <span>🪷 Summary Table &amp; Consolidated Upay Plan</span>
+          <span class="badge badge-benefic">Non-Alarmist &amp; Grounded</span>
+        </div>
+        <div class="data-table-wrap" style="margin-top:10px; margin-bottom:14px;">
+          <table class="data-table name-compare-table">
             <thead>
-              <tr><th>Graha</th><th>Lal Kitab House</th><th>Parashari Sign</th><th>House Status</th><th>Lal Kitab Principle</th></tr>
+              <tr><th>Graha</th><th>Lal Kitab House</th><th>Parashari Sign</th><th>House Status</th><th>Awakening State</th><th>Core Theme</th></tr>
             </thead>
             <tbody>
               ${lk.placements.map((pl) => `
@@ -2718,25 +2855,18 @@
                   <td><strong>${entityLink('house', pl.house, `House ${pl.house}`)}</strong></td>
                   <td>${esc(pl.parashariSign)}</td>
                   <td><span class="badge ${pl.isPakka ? 'badge-gold' : (pl.isFavorableHouse ? 'badge-benefic' : 'badge-caution')}">${esc(pl.status)}</span></td>
-                  <td style="white-space:normal; min-width:240px;">${esc(pl.note)}</td>
+                  <td style="font-size:0.78rem;">${esc(pl.awakeningState)}</td>
+                  <td style="font-size:0.8rem;">${esc(pl.note)}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         </div>
-      </div>
-
-      <!-- Practical Everyday Remedies -->
-      <div class="card">
-        <div class="card-title">
-          <span>🪷 Practical Lal Kitab Upay (Everyday Alignment)</span>
-          <span class="badge badge-benefic">Non-Alarmist &amp; Grounded</span>
-        </div>
-        <div class="grid-2" style="margin-top:10px;">
+        <div class="grid-2">
           ${lk.remedies.map((rem) => `
             <div class="drishti-item" style="border-left-color:var(--marigold-bright); margin-top:0;">
               <div class="step-box-label">${esc(rem.title)}</div>
-              <div>${esc(rem.action)}</div>
+              <div style="font-size:0.84rem; line-height:1.55;">${esc(rem.action)}</div>
             </div>
           `).join('')}
         </div>
@@ -2771,18 +2901,27 @@
     }).join('');
 
     const dreamerName = df.name || state.birthInput.name || 'Dreamer';
+    const exploreSymbols = Swapna.SYMBOL_DICT.slice(0, 16);
     const resultsHtml = res ? `
       <div id="dream-results" class="card-elevated">
-        <!-- Simple Mode View (Layman-Friendly, Warm, Everyday English) -->
+        <!-- Simple Mode View (Layman-Friendly, Deep, Everyday English) -->
         <div class="simple-only">
           <div class="card-title">
             <span>🌙 What Your Dream Means — ${esc(dreamerName)}</span>
             <span class="badge badge-saffron">${esc(res.tone)}</span>
           </div>
 
-          <p class="prose-block" style="margin:8px 0 12px; font-size:0.98rem; line-height:1.55;">
+          <p class="prose-block" style="margin:8px 0 10px; font-size:0.96rem; line-height:1.6;">
             <strong>In Simple Words:</strong> ${esc(res.simpleVerdict || res.verdictSummary)}
           </p>
+
+          ${res.deepPsychology ? `
+            <div class="step-box" style="margin-bottom:12px; border-left:3.5px solid var(--saffron);">
+              <div class="step-box-label">🧠 Emotional &amp; Subconscious Deep Dive</div>
+              <p style="margin:4px 0 6px; font-size:0.86rem; line-height:1.58;">${esc(res.deepPsychology)}</p>
+              <p class="muted" style="margin:0; font-size:0.82rem; line-height:1.5;">${esc(res.contrastNote || '')}</p>
+            </div>
+          ` : ''}
 
           ${res.simpleChartNote ? `
             <div class="cancellation-box partial" style="margin-bottom:12px;">
@@ -2791,27 +2930,55 @@
           ` : ''}
 
           <div class="step-box" style="margin-bottom:14px;">
-            <div class="step-box-label">🕰️ Does the Time of Your Dream Matter?</div>
-            <div>${esc(res.simplePraharNote || res.praharTiming)}</div>
+            <div class="step-box-label">🕰️ Time of Dream &amp; Timing Window</div>
+            <div style="font-size:0.85rem; line-height:1.55;">${esc(res.simplePraharNote || res.praharTiming)}</div>
           </div>
 
-          <div class="step-box-label">🔍 Symbol-by-Symbol Everyday Meaning (${res.simpleReadings.length} Found)</div>
+          ${res.lifeAreaSignals && res.lifeAreaSignals.length ? `
+            <div class="step-box-label">🌍 What This Dream Mirrors Across Real Life</div>
+            <div class="dasha-highlights-grid" style="margin-bottom:14px;">
+              ${res.lifeAreaSignals.map((sig) => `
+                <div class="dasha-highlight-item">
+                  <div style="font-weight:700; font-size:0.84rem; margin-bottom:4px;">${sig.icon} ${esc(sig.area)}</div>
+                  <div style="font-size:0.82rem; line-height:1.52; color:var(--text-secondary);">${esc(sig.text)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="step-box-label">🔍 Detailed Symbol-by-Symbol Breakdown (${res.simpleReadings.length} Found)</div>
           ${res.simpleReadings.map((sr) => `
             <div class="drishti-item" style="border-left-color:var(--saffron);">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
                 <strong>${esc(sr.plainTitle || sr.title)}</strong>
                 ${sr.simpleTheme ? `<span class="badge badge-gold">Life Theme: ${esc(sr.simpleTheme)}</span>` : ''}
               </div>
-              <div style="margin-top:5px;"><strong>What it usually means:</strong> ${esc(sr.text)}</div>
-              ${sr.simpleStep ? `<div class="muted" style="margin-top:5px; font-size:0.84rem;"><strong>Simple step for today:</strong> ${esc(sr.simpleStep)}</div>` : ''}
+              <div style="margin-top:5px; line-height:1.55;"><strong>Core Meaning for Your Tone:</strong> ${esc(sr.text)}</div>
+              ${sr.peacefulMeaning && sr.anxiousMeaning ? `
+                <div class="muted" style="margin-top:5px; font-size:0.8rem; line-height:1.48;">
+                  <div>• <strong>If calm:</strong> ${esc(sr.peacefulMeaning)}</div>
+                  <div>• <strong>If stressful:</strong> ${esc(sr.anxiousMeaning)}</div>
+                </div>
+              ` : ''}
+              ${sr.simpleStep ? `<div class="muted" style="margin-top:5px; font-size:0.83rem;"><strong>Simple step for today:</strong> ${esc(sr.simpleStep)}</div>` : ''}
             </div>
           `).join('')}
 
-          <div class="step-box" style="margin-top:12px;">
-            <div class="step-box-label">🌿 Practical Takeaway for Today</div>
-            <ul style="margin:4px 0 0; padding-left:18px;">
-              ${(res.simpleRemedies || res.remedies).map((rem) => `<li style="margin-bottom:4px;">${esc(rem)}</li>`).join('')}
-            </ul>
+          <div class="grid-2" style="margin-top:14px;">
+            ${res.reflectionPrompts && res.reflectionPrompts.length ? `
+              <div class="step-box">
+                <div class="step-box-label">💭 3 Questions to Ask Yourself Today</div>
+                <ul style="margin:4px 0 0; padding-left:18px; font-size:0.83rem; line-height:1.55;">
+                  ${res.reflectionPrompts.map((q) => `<li style="margin-bottom:5px;">${esc(q)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
+            <div class="step-box">
+              <div class="step-box-label">🌿 Practical Grounding Steps</div>
+              <ul style="margin:4px 0 0; padding-left:18px; font-size:0.83rem; line-height:1.55;">
+                ${(res.simpleRemedies || res.remedies).map((rem) => `<li style="margin-bottom:5px;">${esc(rem)}</li>`).join('')}
+              </ul>
+            </div>
           </div>
           ${studyCtaButton('Switch to Pandit / Study Mode: See Classical Swapna Shastra, Graha & Upay →')}
         </div>
@@ -2826,7 +2993,15 @@
             </div>
           </div>
 
-          <p style="margin:6px 0 12px; font-size:0.96rem;"><strong>Overview:</strong> ${esc(res.verdictSummary)}</p>
+          <p style="margin:6px 0 12px; font-size:0.96rem; line-height:1.6;"><strong>Overview:</strong> ${esc(res.verdictSummary)}</p>
+
+          ${res.deepPsychology ? `
+            <div class="step-box" style="margin-bottom:12px;">
+              <div class="step-box-label">🧠 Psychological &amp; Contrast Synthesis</div>
+              <p style="margin:4px 0 6px; font-size:0.85rem; line-height:1.55;">${esc(res.deepPsychology)}</p>
+              <p class="muted" style="margin:0; font-size:0.81rem; line-height:1.5;">${esc(res.contrastNote || '')}</p>
+            </div>
+          ` : ''}
 
           ${res.chartContextNote ? `
             <div class="cancellation-box partial" style="margin-bottom:14px;">
@@ -2857,7 +3032,12 @@
                 <strong>${esc(pr.title)}</strong>
                 <span class="badge badge-neutral">${esc(pr.dosha)} · ${pr.grahas.map((g) => entityLink('planet', g, g)).join(', ')}</span>
               </div>
-              <div style="margin-top:5px;">${esc(pr.text)}</div>
+              <div style="margin-top:5px; line-height:1.55;">${esc(pr.text)}</div>
+              ${pr.peacefulMeaning && pr.anxiousMeaning ? `
+                <div class="muted" style="margin-top:4px; font-size:0.79rem;">
+                  <strong>Peaceful:</strong> ${esc(pr.peacefulMeaning)} | <strong>Anxious:</strong> ${esc(pr.anxiousMeaning)}
+                </div>
+              ` : ''}
               <div class="muted" style="margin-top:5px; font-size:0.8rem;"><strong>Upay:</strong> ${esc(pr.upay)}</div>
             </div>
           `).join('')}
@@ -2874,11 +3054,11 @@
       <div class="empty-preview-card">
         <div class="badge badge-gold" style="margin-bottom:8px;">Instant Dream Meaning Preview</div>
         <h3 class="font-vedic" style="margin:4px 0 8px; font-size:1.08rem;">What Your Dream Reading Reveals</h3>
-        <p class="muted" style="margin:0 0 10px;">Type a few words or tap quick symbols on the left—or click below to preview a sample interpretation right here:</p>
+        <p class="muted" style="margin:0 0 10px;">Type a few words or tap quick symbols on the left—or tap any motif in the Dream Symbol Explorer below—to uncover:</p>
         <ul class="empty-preview-list">
-          <li><strong>Plain-English Meaning:</strong> Warm psychological &amp; symbolic insight without fear-based superstitions.</li>
-          <li><strong>Personal Chart Context:</strong> Links recurring symbols gently to your active life phase when available.</li>
-          <li><strong>Actionable Next Step:</strong> One calm, everyday step you can take today.</li>
+          <li><strong>Deep Psychological &amp; Symbolic Meaning:</strong> Why your sleeping mind picked that imagery, plus calm vs. anxious contrast.</li>
+          <li><strong>Life Area Signals:</strong> How the dream connects to work decisions, close relationships, and emotional rest.</li>
+          <li><strong>Personal Chart Context &amp; Reflection Questions:</strong> Links gently to your active Dasha/Moon plus 3 waking questions to reflect on.</li>
         </ul>
         <button type="button" class="btn-primary" id="btn-preview-sample-dream">👁️ Preview Sample Dream</button>
       </div>
@@ -2941,6 +3121,26 @@
         </div>
 
         <div class="split-right">${resultsHtml}</div>
+      </div>
+
+      <!-- Interactive Dream Symbol Explorer Library -->
+      <div class="card" style="margin-top:18px;">
+        <div class="card-title">
+          <span>📚 Explore Popular Dream Symbols (Tap Any Motif for Instant Meaning)</span>
+          <span class="badge badge-gold">${exploreSymbols.length} Essential Motifs</span>
+        </div>
+        <p class="muted" style="margin:4px 0 12px;">Curious about a specific symbol even if you aren't typing a full dream yet? Click any card below to load its full peaceful vs. stressful breakdown and chart context above.</p>
+        <div class="dream-explorer-grid">
+          ${exploreSymbols.map((sym) => `
+            <button type="button" class="dream-symbol-card" data-dream-explore="${esc(sym.id)}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%;">
+                <strong style="font-size:0.9rem; color:var(--text-primary); text-align:left;">${esc(sym.chip || sym.title.split(' (')[0])}</strong>
+                <span class="badge badge-neutral" style="font-size:0.68rem;">${esc((sym.grahas || []).slice(0, 2).join(' · '))}</span>
+              </div>
+              <div class="muted" style="font-size:0.79rem; line-height:1.45; text-align:left;">${esc(sym.simplePeaceful)}</div>
+            </button>
+          `).join('')}
+        </div>
       </div>
     `;
   }

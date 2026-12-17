@@ -17,18 +17,18 @@
   // Exact North Indian Diamond House Geometry inside 440x440 inner chart square (40..400, center 220,220)
   // ViewBox -32 -12 504 464 gives generous room for outer Gochar (Transit) chips without edge clipping
   const HOUSES_GEOM = {
-    1:  { pts: '220,40 310,130 220,220 130,130', cx: 220, cy: 130, rashiPos: [220, 64], housePos: [220, 198], gocharPos: [220, 18], gocharAnchor: 'middle' },
-    2:  { pts: '40,40 220,40 130,130',          cx: 130, cy: 76,  rashiPos: [130, 56], housePos: [130, 114], gocharPos: [130, 18], gocharAnchor: 'middle' },
-    3:  { pts: '40,40 130,130 40,220',          cx: 76,  cy: 130, rashiPos: [58, 130], housePos: [110, 130], gocharPos: [30, 130], gocharAnchor: 'end' },
-    4:  { pts: '40,220 130,130 220,220 130,310',cx: 130, cy: 220, rashiPos: [64, 220], housePos: [198, 220], gocharPos: [30, 220], gocharAnchor: 'end' },
-    5:  { pts: '40,220 130,310 40,400',         cx: 76,  cy: 310, rashiPos: [58, 310], housePos: [110, 310], gocharPos: [30, 310], gocharAnchor: 'end' },
-    6:  { pts: '40,400 130,310 220,400',        cx: 130, cy: 364, rashiPos: [130, 386],housePos: [130, 330], gocharPos: [130, 424], gocharAnchor: 'middle' },
-    7:  { pts: '130,310 220,220 310,310 220,400',cx: 220,cy: 310, rashiPos: [220, 386],housePos: [220, 244], gocharPos: [220, 424], gocharAnchor: 'middle' },
-    8:  { pts: '220,400 310,310 400,400',       cx: 310, cy: 364, rashiPos: [310, 386],housePos: [310, 330], gocharPos: [310, 424], gocharAnchor: 'middle' },
-    9:  { pts: '400,400 310,310 400,220',       cx: 364, cy: 310, rashiPos: [382, 310],housePos: [330, 310], gocharPos: [410, 310], gocharAnchor: 'start' },
-    10: { pts: '220,220 310,130 400,220 310,310',cx: 310,cy: 220, rashiPos: [376, 220],housePos: [244, 220], gocharPos: [410, 220], gocharAnchor: 'start' },
-    11: { pts: '400,220 310,130 400,40',        cx: 364, cy: 130, rashiPos: [382, 130],housePos: [330, 130], gocharPos: [410, 130], gocharAnchor: 'start' },
-    12: { pts: '400,40 310,130 220,40',         cx: 310, cy: 76,  rashiPos: [310, 56], housePos: [310, 114], gocharPos: [310, 18], gocharAnchor: 'middle' }
+    1:  { pts: '220,40 310,130 220,220 130,130', cx: 220, cy: 130, rashiPos: [220, 62], housePos: [220, 200], gocharPos: [220, 18], gocharAnchor: 'middle' },
+    2:  { pts: '40,40 220,40 130,130',          cx: 130, cy: 78,  rashiPos: [130, 52], housePos: [130, 116], gocharPos: [130, 18], gocharAnchor: 'middle' },
+    3:  { pts: '40,40 130,130 40,220',          cx: 78,  cy: 130, rashiPos: [52, 130], housePos: [112, 130], gocharPos: [30, 130], gocharAnchor: 'end' },
+    4:  { pts: '40,220 130,130 220,220 130,310',cx: 130, cy: 220, rashiPos: [62, 220], housePos: [200, 220], gocharPos: [30, 220], gocharAnchor: 'end' },
+    5:  { pts: '40,220 130,310 40,400',         cx: 78,  cy: 310, rashiPos: [52, 310], housePos: [112, 310], gocharPos: [30, 310], gocharAnchor: 'end' },
+    6:  { pts: '40,400 130,310 220,400',        cx: 130, cy: 362, rashiPos: [130, 388],housePos: [130, 328], gocharPos: [130, 424], gocharAnchor: 'middle' },
+    7:  { pts: '130,310 220,220 310,310 220,400',cx: 220,cy: 310, rashiPos: [220, 388],housePos: [220, 242], gocharPos: [220, 424], gocharAnchor: 'middle' },
+    8:  { pts: '220,400 310,310 400,400',       cx: 310, cy: 362, rashiPos: [310, 388],housePos: [310, 328], gocharPos: [310, 424], gocharAnchor: 'middle' },
+    9:  { pts: '400,400 310,310 400,220',       cx: 362, cy: 310, rashiPos: [388, 310],housePos: [328, 310], gocharPos: [410, 310], gocharAnchor: 'start' },
+    10: { pts: '220,220 310,130 400,220 310,310',cx: 310,cy: 220, rashiPos: [378, 220],housePos: [242, 220], gocharPos: [410, 220], gocharAnchor: 'start' },
+    11: { pts: '400,220 310,130 400,40',        cx: 362, cy: 130, rashiPos: [388, 130],housePos: [328, 130], gocharPos: [410, 130], gocharAnchor: 'start' },
+    12: { pts: '400,40 310,130 220,40',         cx: 310, cy: 78,  rashiPos: [310, 52], housePos: [310, 116], gocharPos: [310, 18], gocharAnchor: 'middle' }
   };
 
   function renderNorthIndianChart(container, kundali, options) {
@@ -178,13 +178,14 @@
 
       if (res.length) {
         const isKendra = (h === 1 || h === 4 || h === 7 || h === 10);
-        const perRow = isKendra ? 3 : 2;
+        const isSideTri = (h === 3 || h === 5 || h === 9 || h === 11);
+        const perRow = isKendra ? 3 : (isSideTri && res.length <= 3 ? 1 : 2);
         const rows = [];
         for (let i = 0; i < res.length; i += perRow) {
           rows.push(res.slice(i, i + perRow));
         }
-        const rowStep = (!isKendra && rows.length >= 2) ? 13 : 15;
-        const chipSize = (!isKendra && res.length >= 3) ? 'font-size="9.5"' : 'font-size="11"';
+        const rowStep = (!isKendra && rows.length >= 2) ? 15 : 17.5;
+        const chipSize = (!isKendra && res.length >= 3) ? 'font-size="11.5"' : 'font-size="13.5"';
         const startY = g.cy - ((rows.length - 1) * rowStep) / 2;
         rows.forEach((row, rIdx) => {
           const y = startY + rIdx * rowStep;
@@ -194,7 +195,7 @@
             if (p.combust) tags.push('C');
             const suffix = tags.length ? `(${tags.join('')})` : '';
             const c = p.aspectColor || '#10B981';
-            return `<tspan fill="${c}" ${chipSize} class="chart-planet-chip" data-planet="${p.id}" data-house="${h}">●${p.info.abbr}${suffix}</tspan>`;
+            return `<tspan fill="${c}" ${chipSize} font-weight="700" class="chart-planet-chip" data-planet="${p.id}" data-house="${h}">●${p.info.abbr}${suffix}</tspan>`;
           }).join(' ');
           svg += `<text x="${g.cx}" y="${y}" text-anchor="middle" dominant-baseline="middle">${span}</text>`;
         });

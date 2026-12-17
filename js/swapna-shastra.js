@@ -581,10 +581,49 @@
       ? `Dreams about ${plainLeadTitles} happen to almost everyone when your mind is tired, stressed, or adjusting to a change. In everyday terms, this is NOT a bad omen—it is your brain letting off steam around ${themePhrases} and nudging you to take things calmly.`
       : `Seeing ${plainLeadTitles} in a dream is a healthy sign of your mind sorting out feelings, new ideas, and personal growth—especially around ${themePhrases}.`;
 
+    const primaryEntry = matchedEntries[0];
+    const primaryGraha = rulingGrahas[0] || 'Moon';
+    const secondaryGraha = rulingGrahas[1] || primaryGraha;
+    const primaryTheme = PLANET_LAYMAN_THEMES[primaryGraha] || 'inner clarity and balance';
+    const secondaryTheme = PLANET_LAYMAN_THEMES[secondaryGraha] || 'everyday peace of mind';
+
+    const deepPsychology = isAnxious
+      ? `Your subconscious uses vivid imagery like ${plainLeadTitles} as a pressure-relief valve. When waking life puts quiet strain on ${primaryTheme}, the sleeping mind turns abstract worry into concrete stories so you wake up noticing what actually needs care. Treat the emotional tension inside the dream as a helpful dashboard light—not a prediction of harm.`
+      : `Dreaming of ${plainLeadTitles} with a calm or neutral tone signals quiet integration beneath the surface. Your mind is connecting memories and desires around ${primaryTheme} with ${secondaryTheme}, often preceding a clearer decision, fresh creative spark, or emotional relief in waking life.`;
+
+    const contrastNote = `Same symbol, opposite tone: If ${toPlainTitle(primaryEntry.title).toLowerCase()} appeared calm, bright, or non-threatening, classical Swapna Shastra reads it positively (${primaryEntry.simplePeaceful}). If it felt chaotic, frightening, or exhausting, psychology and Shastra read it as an alert to pause and restore balance (${primaryEntry.simpleAnxious}).`;
+
+    const lifeAreaSignals = [
+      {
+        area: 'Work, Decisions & Direction',
+        icon: '💼',
+        text: `Look closely at where you may be over-extending energy or postponing one clear choice around ${primaryTheme}. ${praharObj.value === 'Brahma Muhurta (3 AM – Sunrise)' ? 'Because early-morning dreams stay sharpest, act calmly on any clear insight today.' : 'Notice what keeps repeating in your thoughts over the next few days.'}`
+      },
+      {
+        area: 'Relationships & Unspoken Feelings',
+        icon: '🤝',
+        text: `${rulingGrahas.includes('Moon') || rulingGrahas.includes('Venus') || rulingGrahas.includes('Jupiter') ? 'This dream leans strongly toward close bonds, trust, and family dynamics—an honest, gentle check-in with someone you care about clears subtle air.' : `Reflect on whether ${secondaryTheme} has left unspoken tension or a boundary you want to set calmly with someone close.`}`
+      },
+      {
+        area: 'Sleep Quality, Stress & Energy',
+        icon: '🧘',
+        text: `${isAnxious ? 'Anxious imagery often peaks after late screen time, heavy late dinners, or unresolved daytime stress. Tonight, prioritize hydration, quiet wind-down time, and steady rest.' : 'Your emotional antenna is observant right now—protect 15 minutes of quiet breathing or morning sunlight so your intuition stays clear.'}`
+      }
+    ];
+
+    const reflectionPrompts = [
+      `Where in waking life right now am I experiencing feelings similar to the dream's ${isAnxious ? 'tension or urgency' : 'calm or curiosity'}?`,
+      `What is one small unfinished conversation, task, or boundary around ${primaryTheme.split(',')[0]} that I have been putting off?`,
+      `If the main symbol (${toPlainTitle(primaryEntry.title)}) were giving me one friendly piece of advice this morning, what would it be?`
+    ];
+
     const simpleReadings = matchedEntries.map((e) => ({
       title: e.title,
       plainTitle: toPlainTitle(e.title),
       text: isAnxious ? e.simpleAnxious : e.simplePeaceful,
+      peacefulMeaning: e.simplePeaceful,
+      anxiousMeaning: e.simpleAnxious,
+      classicalNote: e.pandit,
       simpleStep: toLaymanStep(e.upay),
       simpleTheme: (e.grahas || []).map((g) => (PLANET_LAYMAN_THEMES[g] || '').split(',')[0]).filter(Boolean).slice(0, 2).join(' · '),
       grahas: e.grahas
@@ -595,6 +634,8 @@
       dosha: e.dosha,
       grahas: e.grahas,
       text: e.pandit,
+      peacefulMeaning: e.simplePeaceful,
+      anxiousMeaning: e.simpleAnxious,
       upay: e.upay
     }));
 
@@ -616,6 +657,10 @@
       tone,
       verdictSummary,
       simpleVerdict,
+      deepPsychology,
+      contrastNote,
+      lifeAreaSignals,
+      reflectionPrompts,
       simpleReadings,
       panditReadings,
       chartContextNote,

@@ -1266,6 +1266,99 @@
     };
   }
 
+  const DASHA_LIFE_ARCHETYPES = {
+    Sun: {
+      years: 6,
+      shortChapterBlurb: 'A focused 6-year visibility chapter centered on personal authority, career clarity, self-respect, and stepping up as a decision-maker. Fatherly ties, institutions, and leadership roles become clearer.',
+      archetype: 'leadership, clarity, self-respect, and stepping into visible authority',
+      career: 'Encourages taking ownership, leading projects visibly, gaining support from senior mentors or institutions, and clarifying your long-term vocation.',
+      relationships: 'Brings pride and protectiveness into family life; warmth grows fastest when you listen patiently and share credit generously with partners.',
+      money: 'Rewarding for steady career progression, government/institutional ties, and building reputation-backed earning power rather than quick speculation.',
+      health: 'Highlights heart vitality, eyesight, posture, and sleep regularity—morning sunlight and steady daily rhythm keep stress low.',
+      watchout: 'Watch out for ego clashes with authority figures or pushing yourself to burnout out of pride.'
+    },
+    Moon: {
+      years: 10,
+      shortChapterBlurb: 'A nourishing 10-year emotional and intuitive chapter where home, family closeness, public sensitivity, and creative flow take center stage. Inner peace shapes outward success.',
+      archetype: 'emotional intelligence, home roots, intuition, and public connection',
+      career: 'Favors people-facing roles, nurturing/advisory services, hospitality, design, creative communication, and careers responding to public rhythms.',
+      relationships: 'Deepens emotional bonding, family closeness, and maternal or home milestones; honest, calm dialogue prevents silent mood swings.',
+      money: 'Brings fluctuating or cyclical cashflow that rewards liquid savings, home/property prudence, and trust-based collaborations.',
+      health: 'Sensitizes sleep quality, hydration, digestion, and emotional calm—quiet evening routines and time near nature restore you quickly.',
+      watchout: 'Guard against over-thinking small shifts in tone or making big decisions solely from temporary emotional lows.'
+    },
+    Mars: {
+      years: 7,
+      shortChapterBlurb: 'An energetic 7-year chapter of courage, decisive action, property/asset drives, and cutting through delays. Great for bold starts when channeled with calm patience.',
+      archetype: 'decisive courage, physical drive, initiative, and cutting through hesitation',
+      career: 'Energizes engineering, strategy, competitive execution, property/operations, athletics, and launching independent bold initiatives.',
+      relationships: 'Brings passion, loyalty, and protective action; pause briefly during heated debates so direct honesty stays constructive rather than sharp.',
+      money: 'Strong chapter for acquiring assets/real estate, tackling debt decisively, and bold effort—avoid impulsive high-leverage bets.',
+      health: 'Boosts stamina and physical vigor when channeled into regular exercise; watch inflammation, rushed meals, and driving impatience.',
+      watchout: 'Avoid rushing into conflicts, breaking alliances impulsively, or neglecting rest when adrenaline runs high.'
+    },
+    Mercury: {
+      years: 17,
+      shortChapterBlurb: 'A nimble 17-year chapter of learning, communication, technology, business trade, and strategic networking. Growth comes rapidly through sharp ideas, writing, and adaptability.',
+      archetype: 'intellect, communication, commercial agility, and smart adaptability',
+      career: 'Ideal for technology, writing, teaching, sales/marketing, analytics, trade, negotiations, and mastering high-leverage new skills.',
+      relationships: 'Makes social life lively and curious; relationships feel lighter when witty dialogue is matched with genuine emotional presence.',
+      money: 'Activates trade, consulting, commissions, diversified income streams, and smart budgeting—keep contracts clear and double-check details.',
+      health: 'Stimulates the nervous system and mental pace; guard against screen fatigue, restless late nights, and over-analyzing choices.',
+      watchout: 'Watch out for scattering your attention across too many side ideas at once instead of finishing flagship commitments.'
+    },
+    Jupiter: {
+      years: 16,
+      shortChapterBlurb: 'An uplifting 16-year wisdom and expansion chapter—bringing mentors, teaching/learning growth, ethical prosperity, family milestones, and protective long-term fortune.',
+      archetype: 'wisdom, optimism, ethical growth, mentorship, and lasting expansion',
+      career: 'Supports teaching, advisory, law, finance, leadership, international expansion, and earning respect through competence and fairness.',
+      relationships: 'Brings warmth, shared values, marriage/family milestones, and supportive mentors or elders who genuinely open doors for you.',
+      money: 'Traditionally the most protective Dasha for steady wealth compounding, long-term investments, education ROI, and generous prosperity.',
+      health: 'Generally uplifting and restorative; stay mindful of rich food, sugar/liver balance, and keeping an active daily walking habit.',
+      watchout: 'Avoid over-optimism that skips practical budgets or saying yes to more obligations than your calendar holds.'
+    },
+    Venus: {
+      years: 20,
+      shortChapterBlurb: 'A rich 20-year chapter of relationships, creativity, lifestyle comfort, artistic refinement, and financial magnetism. Love, collaborations, and beauty flourish.',
+      archetype: 'harmony, artistry, relationships, comfort, and magnetic goodwill',
+      career: 'Lifts design, media, hospitality, client relationships, luxury/lifestyle businesses, consulting, and creative collaborations.',
+      relationships: 'Major chapter for romance, partnership depth, marriage harmony, social charm, and creating beauty and warmth at home.',
+      money: 'Favors commercial appeal, steady lifestyle upgrades, creative income, and helpful allies—balance comfort spending with automated saving.',
+      health: 'Supports pleasant recovery and emotional ease; balance indulgent meals/late evenings with mindful hydration and steady movement.',
+      watchout: 'Guard against people-pleasing to avoid necessary boundaries or overspending for short-term comfort.'
+    },
+    Saturn: {
+      years: 19,
+      shortChapterBlurb: 'A grounding 19-year mastery chapter built on patience, structural discipline, steady responsibility, and durable real-world rewards. Hard work compounds deeply with time.',
+      archetype: 'discipline, patience, structural mastery, and durable real-world results',
+      career: 'Rewards patient craftsmanship, long-term leadership, operations, law/engineering, and building systems that endure far beyond hype.',
+      relationships: 'Tests superficial bonds while strengthening loyal, mature commitments built on accountability, shared work, and quiet respect.',
+      money: 'Delivers slow, rock-solid compounding through real estate, disciplined saving, debt reduction, and earned seniority—patience wins.',
+      health: 'Points toward bones, joints, teeth, posture, and pacing stress; consistent routines, stretching, and steady rest make you resilient.',
+      watchout: 'Do not mistake early delays for failure—avoid gloomy self-criticism or carrying every burden alone without delegating.'
+    },
+    Rahu: {
+      years: 18,
+      shortChapterBlurb: 'A dynamic 18-year breakthrough chapter filled with big ambitions, unconventional pivots, modern tech/foreign horizons, and sudden leaps out of familiar routines.',
+      archetype: 'ambition, breakthroughs, unconventional paths, and crossing new horizons',
+      career: 'Accelerates modern tech, foreign/remote opportunities, media/scale, entrepreneurial pivots, and breaking out of narrow comfort zones.',
+      relationships: 'Attracts fascinating, unconventional people and cross-cultural ties; clear honesty keeps excitement grounded in real trust.',
+      money: 'Creates sharp upward leaps and unexpected opportunities—pair bold ambition with strict written rules so speculation never traps you.',
+      health: 'Heightens mental speed and curiosity; protect steady sleep, clean food routines, and calm breathwork to prevent anxious overwhelm.',
+      watchout: 'Watch out for chasing shiny shortcuts, over-promising, or letting restlessness make you abandon solid progress too early.'
+    },
+    Ketu: {
+      years: 7,
+      shortChapterBlurb: 'An introspective 7-year clarifying chapter focused on deep specialization, intuition, releasing outdated attachments, and uncovering quiet inner confidence.',
+      archetype: 'insight, specialization, inner clarity, and shedding unaligned baggage',
+      career: 'Excellent for deep research, technical mastery, spiritual/healing arts, auditing, writing, and quiet behind-the-scenes excellence.',
+      relationships: 'Shifts focus from noisy crowds toward fewer, deeply authentic bonds; communicate openly so private quietness is not misread.',
+      money: 'Encourages simplifying clutter, trimming leaky expenses, and earning from specialized expertise rather than loud self-promotion.',
+      health: 'Draws attention to subtle immunity, gut sensitivity, and mental stillness—meditation, nature walks, and clean nutrition work wonders.',
+      watchout: 'Guard against sudden detachment from practical responsibilities or self-doubt when external applause feels quieter.'
+    }
+  };
+
   /**
    * Personalized Dasha Interpretation for any clicked Dasha Period
    */
@@ -1273,6 +1366,69 @@
     const pId = period.planet;
     const ep = kundali.planets[pId];
     const ded = kundali.deductions[pId];
+    const arch = DASHA_LIFE_ARCHETYPES[pId] || DASHA_LIFE_ARCHETYPES.Sun;
+    const ruled = ep.funcNature.ruledHouses || [];
+    const houseDomain = HOUSE_PLAIN_DOMAINS[ep.d1House] || 'key personal growth';
+    const ruledText = ruled.length
+      ? `In your chart it also rules ${ruled.map((rh) => `${ord(rh)} House (${HOUSE_PLAIN_DOMAINS[rh].split(',')[0]})`).join(' & ')}, directly activating those life areas.`
+      : `As a Lunar Node, it amplifies the themes of its ${ord(ep.d1House)} House seat and its sign lord (${ep.rashi.ruler}).`;
+
+    const partnersInHouse = kundali.houses[ep.d1House - 1].residents
+      .filter((r) => r.id !== pId)
+      .map((r) => r.id);
+    const yutiContext = partnersInHouse.length
+      ? ` Sharing House ${ep.d1House} with ${partnersInHouse.join(' & ')} blends their energy directly into this period.`
+      : '';
+
+    let subPeriodBridge = '';
+    if (period.lineage && period.lineage.length > 1) {
+      const mdLord = period.lineage[0];
+      const mdInfo = Lore.PLANETS[mdLord];
+      if (mdLord === pId) {
+        subPeriodBridge = ` Within your ${mdLord} Mahadasha, this ${pId} sub-period intensifies your core ${mdLord} themes directly.`;
+      } else if (mdInfo && mdInfo.friends.includes(pId)) {
+        subPeriodBridge = ` Inside your ${mdLord} Mahadasha, ${pId} works as a natural ally—helping opportunities land smoothly with less resistance.`;
+      } else if (mdInfo && mdInfo.enemies.includes(pId)) {
+        subPeriodBridge = ` Inside your ${mdLord} Mahadasha, ${pId} introduces a brisk shift in pace—balancing two different styles brings breakthroughs.`;
+      } else {
+        subPeriodBridge = ` Inside your ${mdLord} Mahadasha, ${pId} adds a practical, balanced sub-theme focused on ${houseDomain}.`;
+      }
+    }
+
+    const strengthLabel = ded && ded.statusTone === 'supportive'
+      ? 'Strong, supportive chart dignity helps this period open helpful doors.'
+      : (ded && ded.statusTone === 'sensitive'
+        ? 'Needs mindful pacing because this placement carries extra sensitivity in your birth chart.'
+        : 'Rewards steady, consistent effort—turning lessons into tangible long-term maturity.');
+
+    const plainMeaning = `${period.levelName || 'This chapter'} of ${pId} (${ep.info.sanskrit}) emphasizes ${arch.archetype}. Placed in your ${ord(ep.d1House)} House (${houseDomain}) in ${ep.rashi.english} (${ep.dignity}), it channels energy right into ${houseDomain}. ${ruledText}${yutiContext}${subPeriodBridge} ${strengthLabel}`;
+
+    const lifeHighlights = [
+      {
+        area: 'Career & Purpose',
+        icon: '💼',
+        text: `${arch.career} Chart focus: ${ord(ep.d1House)} House (${houseDomain.split(',')[0]}) activation${ruled.length ? ` alongside ${ruled.map((rh) => `${ord(rh)} house`).join(' & ')} goals` : ''}.`
+      },
+      {
+        area: 'Relationships & Family',
+        icon: '🤝',
+        text: `${arch.relationships}${ep.d1House === 7 || ep.d1House === 2 || ep.d1House === 4 || ruled.includes(7) || ruled.includes(4) ? ' Expect extra focus on home, close family, or committed partnerships during this chapter.' : ''}`
+      },
+      {
+        area: 'Money & Growth',
+        icon: '💰',
+        text: `${arch.money}${ep.d1House === 2 || ep.d1House === 11 || ruled.includes(2) || ruled.includes(11) ? ' Financial houses are directly lit up—track cashflow and long-term assets closely.' : ''}`
+      },
+      {
+        area: 'Mindset & Health Focus',
+        icon: '🧘',
+        text: `${arch.health}`
+      }
+    ];
+
+    const watchoutTip = `${arch.watchout} (${ded.matrixEntry.warning})`;
+    const growthHabit = `${ep.info.upaya}`;
+
     return {
       planet: pId,
       sanskrit: ep.info.sanskrit,
@@ -1283,11 +1439,46 @@
       nakshatra: ep.nakshatra.id,
       nakLord: ep.nakshatra.dashaLord,
       themes: ded.matrixEntry.simpleSummary,
+      plainMeaning,
+      lifeHighlights,
+      watchoutTip,
+      growthHabit,
       classicalSpectrum: ded.matrixEntry.spectrum,
       caution: ded.matrixEntry.warning,
       upaya: ep.info.upaya,
       mantra: ep.info.mantra,
       lineageStr: period.lineage.join(' → ')
+    };
+  }
+
+  function buildActiveDashaBlend(chain, kundali) {
+    if (!chain || !chain.length) return null;
+    const md = chain[0];
+    const ad = chain[1] || chain[0];
+    const pd = chain[2] || ad;
+    const mdArch = DASHA_LIFE_ARCHETYPES[md.planet] || DASHA_LIFE_ARCHETYPES.Sun;
+    const adArch = DASHA_LIFE_ARCHETYPES[ad.planet] || DASHA_LIFE_ARCHETYPES.Sun;
+    const mdHouse = kundali.planets[md.planet].d1House;
+    const adHouse = kundali.planets[ad.planet].d1House;
+    const pdHouse = kundali.planets[pd.planet].d1House;
+
+    const sameMDAD = md.planet === ad.planet;
+    const seasonNarrative = sameMDAD
+      ? `You are in a pure ${md.planet}–${md.planet} chapter (${md.startLabel} to ${ad.endLabel}). ${mdArch.shortChapterBlurb} In your chart, this spotlights House ${mdHouse} (${HOUSE_PLAIN_DOMAINS[mdHouse]}) intensely—setting the foundational tone for the years ahead.`
+      : `Your main multi-year era is ${md.planet} Mahadasha (through ${md.endLabel}), which centers your growth on ${mdArch.archetype} via House ${mdHouse} (${HOUSE_PLAIN_DOMAINS[mdHouse].split(',')[0]}). Within this bigger backdrop, your active ${ad.planet} Antardasha (through ${ad.endLabel}) brings a focused season of ${adArch.archetype}, activating House ${adHouse} (${HOUSE_PLAIN_DOMAINS[adHouse]}).`;
+
+    const shortTermPulse = `Your fast-moving Pratyantardasha (${pd.planet}, through ${pd.endLabel}) colors day-to-day focus around House ${pdHouse} (${HOUSE_PLAIN_DOMAINS[pdHouse].split(',')[0]})—making this a practical window for ${DASHA_LIFE_ARCHETYPES[pd.planet].archetype}.`;
+
+    return {
+      md,
+      ad,
+      pd,
+      headline: sameMDAD
+        ? `${md.planet} Mahadasha · Opening ${ad.planet} Phase`
+        : `${md.planet} Mahadasha → ${ad.planet} Antardasha`,
+      subline: `Pratyantardasha: ${pd.planet} (until ${pd.endLabel})`,
+      seasonNarrative,
+      shortTermPulse
     };
   }
 
@@ -1570,6 +1761,8 @@
     evaluateGocharStatus,
     getDailyHoroscopeForRashi,
     interpretDashaPeriod,
+    buildActiveDashaBlend,
+    DASHA_LIFE_ARCHETYPES,
     buildSimpleProfileContent,
     calculateKundaliMilan,
     getAspectedHouses,
