@@ -168,12 +168,20 @@
     `).join('');
   }
 
+  function syncBodyDrawerLock() {
+    const pinnedOpen = document.getElementById('pinned-drawer')?.classList.contains('open');
+    const refOpen = document.getElementById('ref-drawer')?.classList.contains('open');
+    const sheetOpen = document.getElementById('mobile-house-sheet')?.classList.contains('open');
+    document.body.classList.toggle('drawer-open', Boolean(pinnedOpen || refOpen || sheetOpen));
+  }
+
   function openPinnedDrawer(state) {
     renderPinnedDrawer(state);
     const bd = document.getElementById('pinned-backdrop');
     const dr = document.getElementById('pinned-drawer');
     if (bd) bd.classList.add('open');
     if (dr) dr.classList.add('open');
+    syncBodyDrawerLock();
   }
 
   function closePinnedDrawer() {
@@ -181,6 +189,7 @@
     const dr = document.getElementById('pinned-drawer');
     if (bd) bd.classList.remove('open');
     if (dr) dr.classList.remove('open');
+    syncBodyDrawerLock();
   }
 
   function signalPillHtml(tone, customLabel) {
@@ -275,6 +284,7 @@
     `;
     backdrop.classList.add('open');
     sheet.classList.add('open');
+    syncBodyDrawerLock();
   }
 
   function closeMobileHouseSheet() {
@@ -282,6 +292,7 @@
     const sheet = document.getElementById('mobile-house-sheet');
     if (backdrop) backdrop.classList.remove('open');
     if (sheet) sheet.classList.remove('open');
+    syncBodyDrawerLock();
   }
 
   /**
@@ -1832,6 +1843,7 @@
     const drawer = document.getElementById('ref-drawer');
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
+    syncBodyDrawerLock();
   }
 
   const drawerHistory = [];
@@ -1858,6 +1870,7 @@
     const drawer = document.getElementById('ref-drawer');
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
+    syncBodyDrawerLock();
   }
 
   function drawerBack(state) {
@@ -1875,6 +1888,7 @@
     const drawer = document.getElementById('ref-drawer');
     drawer.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
+    syncBodyDrawerLock();
   }
 
   /**
@@ -2365,8 +2379,14 @@
     `;
   }
 
+  function getEffectiveNumerology(state) {
+    return state.browsedNumerology || state.numerology;
+  }
+
   function renderNameSuggestionsHtml(state) {
-    const { birthNum, nameNum } = state.numerology;
+    const eff = getEffectiveNumerology(state);
+    if (!eff) return '';
+    const { birthNum, nameNum } = eff;
     const activeGoal = (nameNum && nameNum.goalKey) || state.nameNumGoal || 'all';
     const suggestions = (nameNum && nameNum.suggestions) || [];
     const primary = nameNum && nameNum.primary;
@@ -2484,60 +2504,239 @@
   }
 
   function updateNameNumerologyResults(state) {
+    const statusWrap = document.getElementById('num-browser-status-wrap');
+    if (statusWrap) statusWrap.innerHTML = renderNumBrowserStatusHtml(state);
     const el = document.getElementById('name-numerology-results');
-    if (!el || !state.numerology) return;
-    const { nameNum } = state.numerology;
+    const eff = getEffectiveNumerology(state);
+    if (!el || !eff) return;
+    const { nameNum } = eff;
     el.innerHTML = renderNameBlockHtml(nameNum.primary, 'Primary Name') +
       (nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Comparison') : '') +
       renderNameSuggestionsHtml(state);
   }
 
-  /**
-   * 3C. NUMEROLOGY (A.D. + B.S. BIRTH & NAME) & DETAILED 3x3 LO SHU GRID
-   */
-  function renderNumerologyLoShuPanel(state) {
-    const container = document.getElementById('numerology-loshu-container');
-    if (!container || !state.numerology) return;
-    const { birthNum, loShu, nameNum } = state.numerology;
-    const primaryNameVal = state.nameNumInput !== undefined ? state.nameNumInput : state.birthInput.name;
+  function renderNumBrowserStatusHtml(state) {
+    const eff = getEffectiveNumerology(state);
+    const isCustom = Boolean(eff && eff.isCustom);
+    const savedName = (state.birthInput && state.birthInput.name) || 'Sample Chart';
+    const savedDate = state.numerology && state.numerology.birthNum ? state.numerology.birthNum.activeDateLabel : '';
+    return `
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="badge ${isCustom ? 'badge-saffron' : 'badge-neutral'}">
+          ${isCustom ? `🔍 Previewing Custom Values · Saved Chart (${esc(savedName)}) Unchanged` : `✓ Showing Your Chart (${esc(savedName)} · ${esc(savedDate)})`}
+        </span>
+        ${isCustom ? `
+          <button type="button" class="btn-primary" id="btn-nb-apply-kundali" style="padding:5px 11px; font-size:0.77rem;">💾 Save as My Main Chart</button>
+          <button type="button" class="btn-secondary" id="btn-nb-reset" style="padding:5px 11px; font-size:0.77rem;">🔄 Reset to My Chart</button>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderNumerologyBrowserBarHtml(state) {
+    const NumLK = global.JyotishNumerologyLalKitab;
+    const activeCal = state.numerologyCal === 'bs' ? 'bs' : 'ad';
+    const nb = state.numBrowser || {};
+    const curY = Number(nb.year) || (activeCal === 'bs' ? 2052 : 1995);
+    const curM = Number(nb.month) || (activeCal === 'bs' ? 2 : 5);
+    const curD = Number(nb.day) || (activeCal === 'bs' ? 1 : 15);
+    const yMin = activeCal === 'bs' ? 1980 : 1923;
+    const yMax = activeCal === 'bs' ? 2092 : 2035;
+    const adMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mOpts = activeCal === 'bs'
+      ? Eph.BS_MONTHS.map((bm, i) => `<option value="${i + 1}" ${(i + 1) === curM ? 'selected' : ''}>${i + 1} · ${bm.name}</option>`).join('')
+      : adMonths.map((nm, i) => `<option value="${i + 1}" ${(i + 1) === curM ? 'selected' : ''}>${i + 1} · ${nm}</option>`).join('');
+    const maxDays = activeCal === 'bs' ? Eph.getBsMonthDays(curY, curM) : new Date(curY, curM, 0).getDate();
+
+    const yearOpts = [];
+    for (let y = yMax; y >= yMin; y--) {
+      yearOpts.push(`<option value="${y}" ${y === curY ? 'selected' : ''}>${y}</option>`);
+    }
+    const dayOpts = [];
+    for (let d = 1; d <= maxDays; d++) {
+      dayOpts.push(`<option value="${d}" ${d === Math.min(maxDays, curD) ? 'selected' : ''}>${d}</option>`);
+    }
+
+    const digitOpts = [`<option value="auto" ${!nb.mulankOverride || nb.mulankOverride === 'auto' ? 'selected' : ''}>Auto (from Day)</option>`];
+    const bhagyankOpts = [`<option value="auto" ${!nb.bhagyankOverride || nb.bhagyankOverride === 'auto' ? 'selected' : ''}>Auto (from Date)</option>`];
+    for (let n = 1; n <= 9; n++) {
+      const pName = NumLK.NUM_PLANET_MAP[n].planet;
+      digitOpts.push(`<option value="${n}" ${String(nb.mulankOverride) === String(n) ? 'selected' : ''}>${n} · ${pName}</option>`);
+      bhagyankOpts.push(`<option value="${n}" ${String(nb.bhagyankOverride) === String(n) ? 'selected' : ''}>${n} · ${pName}</option>`);
+    }
+
+    const baseLoShu = state.numerology && state.numerology.loShu;
+    const missingStr = baseLoShu && baseLoShu.missingDigitsList.length ? baseLoShu.missingDigitsList.join('') : '56';
+    const isOpen = state.numBrowserOpen !== false;
+
+    return `
+      <div class="card num-browser-card" style="margin-bottom:16px;">
+        <div class="num-browser-head">
+          <div>
+            <strong style="font-size:0.95rem;">📅 Edit Birth Date, Name or Browse Other Combinations</strong>
+            <div id="num-browser-status-wrap" style="margin-top:4px;">
+              ${renderNumBrowserStatusHtml(state)}
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-nb-toggle" style="padding:6px 12px; font-size:0.78rem; white-space:nowrap;">
+            ${isOpen ? '▴ Minimize Form' : '▾ Edit Date / Browse Options'}
+          </button>
+        </div>
+
+        <div id="num-browser-body" style="${isOpen ? '' : 'display:none;'}">
+          <p class="muted" style="margin:6px 0 10px; font-size:0.81rem; line-height:1.5;">
+            Edit the birth date, name, or numbers below to preview <strong>Birth Numerology</strong>, <strong>Lo Shu Grid</strong>, and <strong>Name Numerology</strong> immediately—or click <strong>Save as My Main Chart</strong> to update your full Kundali too.
+          </p>
+
+          <div class="num-browser-grid">
+            <div class="field" style="margin:0;">
+              <label for="nb-name">Name</label>
+              <input id="nb-name" type="text" value="${esc(nb.name !== undefined ? nb.name : state.birthInput.name)}" placeholder="Your name, brand or partner name" />
+            </div>
+
+            <div class="field" style="margin:0;">
+              <label>Birth Date (${activeCal.toUpperCase()} — Y / M / D)</label>
+              <div class="triple-select">
+                <select id="nb-year" aria-label="Explorer Year">${yearOpts.join('')}</select>
+                <select id="nb-month" aria-label="Explorer Month">${mOpts}</select>
+                <select id="nb-day" aria-label="Explorer Day">${dayOpts.join('')}</select>
+              </div>
+            </div>
+
+            <div class="field" style="margin:0;">
+              <label for="nb-mulank">Mulank (1–9)</label>
+              <select id="nb-mulank">${digitOpts.join('')}</select>
+            </div>
+
+            <div class="field" style="margin:0;">
+              <label for="nb-bhagyank">Bhagyank (1–9)</label>
+              <select id="nb-bhagyank">${bhagyankOpts.join('')}</select>
+            </div>
+
+            <div class="field" style="margin:0;">
+              <label for="nb-extra-digits">Add Lo Shu Digits</label>
+              <input id="nb-extra-digits" type="text" value="${esc(nb.extraDigits || '')}" placeholder="e.g. ${esc(missingStr)}" />
+            </div>
+          </div>
+
+          <div class="sandbox-preset-row" style="margin-top:10px; margin-bottom:0;">
+            <span class="muted" style="font-size:0.76rem; font-weight:600; align-self:center;">Quick Browse:</span>
+            <button type="button" class="recent-chip" data-nb-preset="fillMissing">🎯 Fill My Missing (${esc(missingStr)})</button>
+            <button type="button" class="recent-chip" data-nb-preset="leader">👑 Leadership (1 &amp; 5)</button>
+            <button type="button" class="recent-chip" data-nb-preset="prosperity">💎 Prosperity (6 &amp; 3)</button>
+            <button type="button" class="recent-chip" data-nb-preset="master">🌟 Master 11/22 Sample</button>
+            <button type="button" class="recent-chip" data-nb-preset="reset">🔄 My Chart</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNumerologyDynamicViewsHtml(state) {
+    const NumLK = global.JyotishNumerologyLalKitab;
+    const eff = getEffectiveNumerology(state);
+    if (!eff) return '';
+    const { birthNum, loShu, nameNum, isCustom } = eff;
+    const nb = state.numBrowser || {};
+    const primaryNameVal = nb.name !== undefined ? nb.name : state.birthInput.name;
     const variantNameVal = state.nameNumVariant || '';
 
     const matchBadgeClass = (m) => m === 'Harmonious' ? 'badge-benefic' : (m === 'Friction' ? 'badge-malefic' : 'badge-caution');
     const activeCal = birthNum.activeCal || 'ad';
+    const subTab = state.numerologySubTab || 'birth';
+    const showBirth = subTab === 'birth' || subTab === 'all';
+    const showLoShu = subTab === 'loshu' || subTab === 'all';
+    const showName = subTab === 'name' || subTab === 'all';
 
-    // Selected Lo Shu digit for interactive tile deep-dive (default to first missing or first repeating or center 5)
+    // Selected Lo Shu digit for interactive tile deep-dive
     const defaultDigit = (loShu.missing[0] && loShu.missing[0].digit) || (loShu.repeating[0] && loShu.repeating[0].digit) || 5;
     const selectedDigit = Number(state.selectedLoShuDigit) || defaultDigit;
     const selectedCell = loShu.cells.find((c) => c.digit === selectedDigit) || loShu.cells[4];
 
-    container.innerHTML = `
-      <!-- CALENDAR SYSTEM SELECTOR (A.D. vs B.S.) -->
-      <div class="num-cal-bar">
-        <div>
-          <strong style="font-size:0.95rem;">📅 Choose Numerology Birth Calendar</strong>
-          <div class="muted" style="font-size:0.8rem; margin-top:2px;">
-            Active Calculation Date: <strong class="font-mono" style="color:var(--text-primary);">${esc(birthNum.activeDateLabel)}</strong>
-          </div>
-        </div>
-        <div class="num-cal-pills" role="group" aria-label="Numerology Calendar Mode">
-          <button type="button" class="num-cal-btn ${activeCal === 'ad' ? 'active' : ''}" data-num-cal="ad">
-            📅 A.D. (Gregorian)
-          </button>
-          <button type="button" class="num-cal-btn ${activeCal === 'bs' ? 'active' : ''}" data-num-cal="bs">
-            🇳🇵 B.S. (Bikram Sambat)
-          </button>
-        </div>
-      </div>
+    // Quick 1-9 number guide browser inside Birth Numerology
+    const browsedDigit = Math.max(1, Math.min(9, Number(state.browsedBirthNumDigit) || birthNum.mulank || 1));
+    const browsedInfo = NumLK.NUM_PLANET_MAP[browsedDigit] || NumLK.NUM_PLANET_MAP[1];
 
+    // Live plain-English math breakdown for casual readers
+    const dayDigits = String(birthNum.day).split('').map(Number);
+    const daySum1 = dayDigits.reduce((a, b) => a + b, 0);
+    const dayFormula = birthNum.mulankOverridden
+      ? `Custom override selected → ${birthNum.mulank}`
+      : (dayDigits.length > 1
+        ? `Day ${birthNum.day} → ${dayDigits.join(' + ')} = ${daySum1}${daySum1 >= 10 ? ` → ${String(daySum1).split('').join(' + ')} = ${birthNum.mulank}` : ''}`
+        : `Day ${birthNum.day} → ${birthNum.mulank}`);
+
+    const rawDateDigits = `${birthNum.year}${String(birthNum.month).padStart(2, '0')}${String(birthNum.day).padStart(2, '0')}`;
+    const fullDigits = rawDateDigits.split('').map(Number);
+    const fullSum1 = fullDigits.reduce((a, b) => a + b, 0);
+    const fullSum2 = String(fullSum1).split('').map(Number).reduce((a, b) => a + b, 0);
+    const fullFormula = birthNum.bhagyankOverridden
+      ? `Custom override selected → ${birthNum.bhagyank}`
+      : `${fullDigits.join('+')} = ${fullSum1}${fullSum1 >= 10 ? ` → ${String(fullSum1).split('').join('+')} = ${fullSum2}${fullSum2 >= 10 ? ` → ${String(fullSum2).split('').join('+')} = ${birthNum.bhagyank}` : ''}` : ''}`;
+
+    const pairPlainMeaning = birthNum.mulankBhagyankRelation === 'Harmonious'
+      ? 'Your daily instincts and your long-term destiny naturally pull in the same direction—making consistency easier.'
+      : (birthNum.mulankBhagyankRelation === 'Friction'
+        ? 'Your daily pace and long-term path have different styles—teaching adaptability and helping you grow strong through contrast.'
+        : 'Your daily style and life path balance each other calmly—steady everyday habits shape your results.');
+
+    return `
+      ${showBirth ? `
       <!-- 1. BIRTH NUMEROLOGY -->
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
-          <span>🔢 Birth Numerology (${activeCal.toUpperCase()}) — Mulank (Driver), Bhagyank (Life Path) &amp; Year Cycle</span>
+          <span>🔢 Birth Numerology (${activeCal.toUpperCase()}${isCustom ? ' · Explorer Preview' : ''}) — Mulank (Driver), Bhagyank (Life Path) &amp; Year Cycle</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span class="badge ${matchBadgeClass(birthNum.mulankBhagyankRelation)}">Mulank × Bhagyank: ${esc(birthNum.mulankBhagyankRelation)}</span>
             ${readDetailBtn('birth-numerology', '📖 Read in Detail →')}
           </div>
         </div>
+
+        <!-- CASUAL-READER EXPLAINER: WHAT ARE MULANK & BHAGYANK? -->
+        <div class="num-concept-guide">
+          <div class="num-concept-head">
+            <div>
+              <strong style="font-size:0.95rem;">💡 What Do Mulank &amp; Bhagyank Mean? (Simple Guide for Everyone)</strong>
+              <div class="muted" style="font-size:0.8rem; margin-top:2px;">
+                Active Date: <strong class="font-mono" style="color:var(--text-primary);">${esc(birthNum.activeDateLabel)}</strong>
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-nb-focus-date" style="padding:5px 11px; font-size:0.77rem;">✏️ Edit Birth Date</button>
+          </div>
+
+          <div class="grid-3" style="margin-top:10px; gap:10px;">
+            <div class="num-concept-box">
+              <div class="num-concept-tag">1. What Is Mulank? (Driver Number)</div>
+              <p style="margin:0 0 6px; font-size:0.82rem; line-height:1.52;">
+                <strong>In simple words:</strong> Think of <strong>Mulank</strong> as your <em>everyday personality and natural engine</em>—how you think, react, form habits, and come across when people first meet you. It is strongest in your daily choices and early adulthood.
+              </p>
+              <div class="num-math-pill font-mono">Your Math: ${esc(dayFormula)}</div>
+            </div>
+
+            <div class="num-concept-box">
+              <div class="num-concept-tag">2. What Is Bhagyank? (Life Path)</div>
+              <p style="margin:0 0 6px; font-size:0.82rem; line-height:1.52;">
+                <strong>In simple words:</strong> Think of <strong>Bhagyank</strong> as the <em>long-term highway and bigger destiny</em> life puts in front of you. It shows the opportunities you attract over decades, where your career matures, and what gives lasting fulfillment.
+              </p>
+              <div class="num-math-pill font-mono">Your Math: ${esc(fullFormula)}</div>
+            </div>
+
+            <div class="num-concept-box">
+              <div class="num-concept-tag">3. How They Work Together + This Year</div>
+              <p style="margin:0 0 6px; font-size:0.82rem; line-height:1.52;">
+                <strong>Easy analogy:</strong> <em>Mulank is the car you drive; Bhagyank is the road ahead.</em> ${esc(pairPlainMeaning)} Meanwhile, <strong>Personal Year (${birthNum.personalYear})</strong> is simply this year's seasonal weather (1–9 cycle).
+              </p>
+              <div class="num-math-pill">Pair Mood: <strong>${esc(birthNum.mulankBhagyankRelation)} (${birthNum.mulank} &amp; ${birthNum.bhagyank})</strong></div>
+            </div>
+          </div>
+        </div>
+
+        ${birthNum.isOverridden ? `
+          <div class="cancellation-box partial" style="margin-top:8px;">
+            <strong>🎛️ Custom Number Override Active:</strong>
+            Showing ${birthNum.mulankOverridden ? `Mulank <strong>${birthNum.mulank} (${esc(birthNum.mulankInfo.planet)})</strong>` : ''}${birthNum.mulankOverridden && birthNum.bhagyankOverridden ? ' &amp; ' : ''}${birthNum.bhagyankOverridden ? `Bhagyank <strong>${birthNum.bhagyank} (${esc(birthNum.bhagyankInfo.planet)})</strong>` : ''}. Set dropdown to <em>Auto</em> or click <em>Reset to My Chart</em> to return to date-derived numbers.
+          </div>
+        ` : ''}
 
         ${birthNum.adSummary && birthNum.bsSummary ? `
           <div class="ad-bs-compare-strip">
@@ -2565,7 +2764,7 @@
 
         <div class="grid-3" style="margin-top:14px;">
           <div class="step-box">
-            <div class="step-box-label">Mulank (Psychic / Driver · Day ${birthNum.day})</div>
+            <div class="step-box-label">Mulank (Psychic / Driver · ${birthNum.mulankOverridden ? 'Selected' : `Day ${birthNum.day}`})</div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong class="font-mono" style="font-size:1.65rem; color:var(--saffron);">${birthNum.mulank}</strong>
               ${birthNum.mulankMaster ? `<span class="badge badge-gold">Master ${birthNum.mulankMaster}</span>` : ''}
@@ -2584,7 +2783,7 @@
           </div>
 
           <div class="step-box">
-            <div class="step-box-label">Bhagyank (Life Path / Conductor · Full Date)</div>
+            <div class="step-box-label">Bhagyank (Life Path / Conductor · ${birthNum.bhagyankOverridden ? 'Selected' : 'Full Date'})</div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong class="font-mono" style="font-size:1.65rem; color:var(--marigold-bright);">${birthNum.bhagyank}</strong>
               ${birthNum.bhagyankMaster ? `<span class="badge badge-gold">Master ${birthNum.bhagyankMaster}</span>` : ''}
@@ -2613,6 +2812,53 @@
           </div>
         </div>
 
+        <!-- QUICK 1-9 NUMBER GUIDE BROWSER (IN PLACE) -->
+        <div class="step-box" style="margin-top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="step-box-label" style="margin-bottom:0;">📖 Browse Any Number Guide (1–9) — Compare Friend, Partner or Any Number</div>
+            <span class="muted" style="font-size:0.76rem;">Tap any number 1–9 below to read its complete personality &amp; career guide</span>
+          </div>
+          <div class="num-guide-pills" role="tablist" aria-label="Browse Numbers 1 to 9">
+            ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
+              const info = NumLK.NUM_PLANET_MAP[n];
+              const isSel = browsedDigit === n;
+              const isM = birthNum.mulank === n;
+              const isB = birthNum.bhagyank === n;
+              return `
+                <button type="button" class="num-guide-pill ${isSel ? 'active' : ''}" data-browse-birth-num="${n}">
+                  <span class="font-mono" style="font-weight:800;">${n}</span>
+                  <span>${esc(info.planet)}</span>
+                  ${isM ? '<span class="num-role-dot" title="Active Mulank">M</span>' : ''}
+                  ${isB ? '<span class="num-role-dot num-role-b" title="Active Bhagyank">B</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div id="birth-num-guide-card" class="num-guide-detail">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:1rem;">Number ${browsedDigit} — ${esc(browsedInfo.planet)} (${esc(browsedInfo.sanskrit)}) · ${esc(browsedInfo.element)}</strong>
+                <div class="muted" style="font-size:0.78rem; margin-top:2px;">Core Traits: ${esc(browsedInfo.traits)}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${birthNum.mulank === browsedDigit ? '<span class="badge badge-saffron">Active Mulank</span>' : ''}
+                ${birthNum.bhagyank === browsedDigit ? '<span class="badge badge-gold">Active Bhagyank</span>' : ''}
+                <span class="badge badge-neutral">Friends: ${browsedInfo.friends.join(', ')}</span>
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div style="font-size:0.83rem; line-height:1.55;">
+                <p style="margin:0 0 6px;"><strong>Personality &amp; Drive:</strong> ${esc(browsedInfo.personalityDetail)}</p>
+                <p style="margin:0;"><strong>Career &amp; Wealth:</strong> ${esc(browsedInfo.careerWealth)}</p>
+              </div>
+              <div style="font-size:0.83rem; line-height:1.55;">
+                <p style="margin:0 0 6px;"><strong>Relationships:</strong> ${esc(browsedInfo.loveStyle)}</p>
+                <p style="margin:0;"><strong>Watch-Out &amp; Grounding:</strong> ${esc(browsedInfo.watchout)} <em>Habit:</em> ${esc(browsedInfo.luckyGuidance.habit)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="study-only cancellation-box partial" style="margin-top:12px;">
           <div class="step-box-label">📜 Pandit / Shastra Correspondence &amp; Graha Friendship</div>
           <div>${esc(birthNum.lagnaCompat)}</div>
@@ -2622,11 +2868,13 @@
           </div>
         </div>
       </div>
+      ` : ''}
 
+      ${showLoShu ? `
       <!-- 2. LO SHU GRID (3x3 MAGIC SQUARE) -->
       <div class="card" style="margin-bottom:18px;">
         <div class="card-title">
-          <span>⊞ Lo Shu Grid (${activeCal.toUpperCase()} Digits: ${esc(loShu.rawDigitsSource)}) — 3×3 Magic Square &amp; Planes</span>
+          <span>⊞ Lo Shu Grid (${activeCal.toUpperCase()} Digits: ${esc(loShu.rawDigitsSource)}${loShu.extraDigitsStr ? ` + Extra "${esc(loShu.extraDigitsStr)}"` : ''}) — 3×3 Magic Square &amp; Planes</span>
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
               <input type="checkbox" id="chk-loshu-drivers" ${loShu.includeDrivers ? 'checked' : ''} />
@@ -2636,13 +2884,19 @@
           </div>
         </div>
 
+        ${loShu.bonusDigitsFilled && loShu.bonusDigitsFilled.length ? `
+          <div class="cancellation-box cancelled" style="margin:8px 0 4px;">
+            <strong>✨ Extra Digits Effect:</strong> Adding <strong>${esc(loShu.extraDigitsStr)}</strong> fills previously empty grid ${loShu.bonusDigitsFilled.length === 1 ? 'box' : 'boxes'} <strong>${loShu.bonusDigitsFilled.join(', ')}</strong>${loShu.unlockedPlanesCount ? ` and unlocks <strong>${loShu.unlockedPlanesCount}</strong> complete Lo Shu plane(s)!` : '.'}
+          </div>
+        ` : ''}
+
         <div class="grid-2" style="align-items:start; margin-top:10px;">
           <div>
             <div class="loshu-grid" aria-label="3x3 Lo Shu Grid">
               ${loShu.cells.map((c) => `
-                <button type="button" class="loshu-cell clickable ${c.status} ${c.digit === selectedDigit ? 'active-selected' : ''}" data-loshu-digit="${c.digit}" title="Click to inspect Position ${c.digit}: ${esc(c.meaning.name)}">
+                <button type="button" class="loshu-cell clickable ${c.status} ${c.fromExtraOnly ? 'bonus-filled' : ''} ${c.digit === selectedDigit ? 'active-selected' : ''}" data-loshu-digit="${c.digit}" title="Click to inspect Position ${c.digit}: ${esc(c.meaning.name)}">
                   <div class="loshu-digits">${esc(c.repeatedText)}</div>
-                  <div class="loshu-pos-label">Pos ${c.digit} (${c.count}×)</div>
+                  <div class="loshu-pos-label">Pos ${c.digit} (${c.count}×)${c.extraCount ? ` +${c.extraCount}` : ''}</div>
                 </button>
               `).join('')}
             </div>
@@ -2651,13 +2905,13 @@
             <div class="loshu-focus-box">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
                 <strong>🔍 Box ${selectedCell.digit}: ${esc(selectedCell.meaning.name)}</strong>
-                <span class="badge ${selectedCell.status === 'missing' ? 'badge-caution' : (selectedCell.status === 'repeating' ? 'badge-saffron' : 'badge-benefic')}">
-                  ${selectedCell.count === 0 ? 'Missing (0×)' : (selectedCell.count === 1 ? 'Balanced (1×)' : `Amplified (${selectedCell.count}×)`)}
+                <span class="badge ${selectedCell.status === 'missing' ? 'badge-caution' : (selectedCell.fromExtraOnly ? 'badge-benefic' : (selectedCell.status === 'repeating' ? 'badge-saffron' : 'badge-benefic'))}">
+                  ${selectedCell.count === 0 ? 'Missing (0×)' : (selectedCell.fromExtraOnly ? `Filled by Extra (${selectedCell.count}×)` : (selectedCell.count === 1 ? 'Balanced (1×)' : `Amplified (${selectedCell.count}×)`))}
                 </span>
               </div>
               <div class="muted" style="font-size:0.76rem; margin-bottom:6px;">${esc(selectedCell.meaning.element)}</div>
               <p style="margin:0 0 8px; font-size:0.84rem; line-height:1.55;"><strong>What This Position Governs:</strong> ${esc(selectedCell.meaning.coreMeaning)}</p>
-              <p style="margin:0; font-size:0.84rem; line-height:1.55;"><strong>In Your ${activeCal.toUpperCase()} Grid:</strong> ${esc(selectedCell.detailText)}</p>
+              <p style="margin:0; font-size:0.84rem; line-height:1.55;"><strong>In This ${activeCal.toUpperCase()} Grid:</strong> ${esc(selectedCell.detailText)}</p>
             </div>
 
             <div class="step-box-label" style="margin-top:14px;">Balanced Single Numbers (${loShu.presentBalanced.length})</div>
@@ -2699,13 +2953,17 @@
                 <strong>${esc(pl.name)}</strong>
                 <span class="badge ${pl.presentCount === 3 ? 'badge-benefic' : (pl.presentCount >= 2 ? 'badge-gold' : 'badge-caution')}">${esc(pl.status)}</span>
               </div>
-              <div class="font-mono muted" style="font-size:0.75rem; margin:4px 0 6px;">Digits: ${pl.digits.join(' – ')}</div>
+              <div class="font-mono muted" style="font-size:0.75rem; margin:4px 0 6px;">
+                Digits: ${pl.digits.join(' – ')}${pl.newlyUnlocked ? ' · <strong style="color:var(--benefic);">Unlocked!</strong>' : ''}
+              </div>
               <div style="font-size:0.82rem; line-height:1.55;">${esc(pl.desc)}</div>
             </div>
           `).join('')}
         </div>
       </div>
+      ` : ''}
 
+      ${showName ? `
       <!-- 3. NAME NUMEROLOGY (CHALDEAN & PYTHAGOREAN + SPELLING OPTIMIZER) -->
       <div class="card">
         <div class="card-title">
@@ -2733,6 +2991,67 @@
           ${nameNum.variant ? renderNameBlockHtml(nameNum.variant, 'Variant / Brand Comparison') : ''}
           ${renderNameSuggestionsHtml(state)}
         </div>
+      </div>
+      ` : ''}
+    `;
+  }
+
+  function updateNumerologyDynamicViews(state) {
+    const statusWrap = document.getElementById('num-browser-status-wrap');
+    if (statusWrap) statusWrap.innerHTML = renderNumBrowserStatusHtml(state);
+    const dyn = document.getElementById('numerology-dynamic-views');
+    if (dyn) dyn.innerHTML = renderNumerologyDynamicViewsHtml(state);
+  }
+
+  /**
+   * 3C. NUMEROLOGY (SUB-TABS: BIRTH, LO SHU, NAME & VIEW ALL + INLINE BROWSER FORM)
+   */
+  function renderNumerologyLoShuPanel(state) {
+    const container = document.getElementById('numerology-loshu-container');
+    const eff = getEffectiveNumerology(state);
+    if (!container || !eff) return;
+    const { birthNum } = eff;
+
+    const activeCal = birthNum.activeCal || 'ad';
+    const subTab = state.numerologySubTab || 'birth';
+
+    const subTabs = [
+      { id: 'birth', label: '🔢 Birth Numerology' },
+      { id: 'loshu', label: '⊞ Lo Shu Grid' },
+      { id: 'name', label: '✍️ Name Numerology' },
+      { id: 'all', label: '▤ View All' }
+    ];
+
+    container.innerHTML = `
+      <!-- CALENDAR SYSTEM SELECTOR (A.D. vs B.S.) -->
+      <div class="num-cal-bar">
+        <div>
+          <strong style="font-size:0.95rem;">📅 Choose Numerology Birth Calendar</strong>
+          <div class="muted" style="font-size:0.8rem; margin-top:2px;">
+            Active Calculation Date: <strong class="font-mono" style="color:var(--text-primary);">${esc(birthNum.activeDateLabel)}</strong>
+          </div>
+        </div>
+        <div class="num-cal-pills" role="group" aria-label="Numerology Calendar Mode">
+          <button type="button" class="num-cal-btn ${activeCal === 'ad' ? 'active' : ''}" data-num-cal="ad">
+            📅 A.D. (Gregorian)
+          </button>
+          <button type="button" class="num-cal-btn ${activeCal === 'bs' ? 'active' : ''}" data-num-cal="bs">
+            🇳🇵 B.S. (Bikram Sambat)
+          </button>
+        </div>
+      </div>
+
+      <!-- NUMEROLOGY SUB-TABS -->
+      <div class="num-subtabs-bar" role="tablist" aria-label="Numerology Sections">
+        ${subTabs.map((t) => `
+          <button type="button" class="num-subtab-btn ${subTab === t.id ? 'active' : ''}" data-num-subtab="${t.id}" role="tab" aria-selected="${subTab === t.id ? 'true' : 'false'}">${t.label}</button>
+        `).join('')}
+      </div>
+
+      ${renderNumerologyBrowserBarHtml(state)}
+
+      <div id="numerology-dynamic-views">
+        ${renderNumerologyDynamicViewsHtml(state)}
       </div>
     `;
   }
@@ -3151,6 +3470,7 @@
     renderDashaPanel,
     renderNumerologyLoShuPanel,
     updateNameNumerologyResults,
+    updateNumerologyDynamicViews,
     renderLalKitabPanel,
     renderDreamPanel,
     renderMilanPanel,

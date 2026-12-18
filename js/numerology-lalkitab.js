@@ -252,8 +252,28 @@
     }
 
     const activeCal = (opts.calMode === 'bs' && bsCore) ? 'bs' : 'ad';
-    const active = activeCal === 'bs' ? bsCore : adCore;
+    const baseActive = activeCal === 'bs' ? bsCore : adCore;
     const otherCore = activeCal === 'bs' ? adCore : bsCore;
+
+    const mOv = Number(opts.mulankOverride);
+    const bOv = Number(opts.bhagyankOverride);
+    const hasMulankOverride = mOv >= 1 && mOv <= 9;
+    const hasBhagyankOverride = bOv >= 1 && bOv <= 9;
+
+    const active = { ...baseActive };
+    if (hasMulankOverride) {
+      active.mulank = mOv;
+      active.mulankMaster = null;
+      active.mulankInfo = NUM_PLANET_MAP[mOv];
+      active.mulankOverridden = true;
+    }
+    if (hasBhagyankOverride) {
+      active.bhagyank = bOv;
+      active.bhagyankMaster = null;
+      active.bhagyankInfo = NUM_PLANET_MAP[bOv];
+      active.bhagyankOverridden = true;
+    }
+    active.mulankBhagyankRelation = getNumberRelation(active.mulank, active.bhagyank);
 
     const adDateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} A.D.`;
     const bsDateStr = bsDate ? `${bsDate.year}-${String(bsDate.month).padStart(2, '0')}-${String(bsDate.day).padStart(2, '0')} B.S. (${bsDate.monthName} ${bsDate.day})` : '';
@@ -303,7 +323,8 @@
         differs: otherCore.mulank !== active.mulank || otherCore.bhagyank !== active.bhagyank
       } : null,
       calCompareNote,
-      lagnaCompat
+      lagnaCompat,
+      isOverridden: hasMulankOverride || hasBhagyankOverride
     };
   }
 
@@ -454,22 +475,36 @@
 
   function calculateLoShuGrid(year, month, day, mulank, bhagyank, includeDrivers, calInfo) {
     const rawStr = `${year}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;
-    const digits = rawStr.split('').map(Number).filter((d) => d >= 1 && d <= 9);
+    const dobDigits = rawStr.split('').map(Number).filter((d) => d >= 1 && d <= 9);
     if (includeDrivers) {
-      if (mulank >= 1 && mulank <= 9) digits.push(mulank);
-      if (bhagyank >= 1 && bhagyank <= 9) digits.push(bhagyank);
+      if (mulank >= 1 && mulank <= 9) dobDigits.push(mulank);
+      if (bhagyank >= 1 && bhagyank <= 9) dobDigits.push(bhagyank);
     }
 
+    const extraDigitsStr = String((calInfo && calInfo.extraDigits) || '').replace(/[^1-9]/g, '');
+    const extraDigitsArr = extraDigitsStr.split('').map(Number).filter((d) => d >= 1 && d <= 9);
+
+    const dobCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+    dobDigits.forEach((d) => { dobCounts[d] += 1; });
+
+    const extraCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+    extraDigitsArr.forEach((d) => { extraCounts[d] += 1; });
+
     const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
-    digits.forEach((d) => { counts[d] += 1; });
+    for (let d = 1; d <= 9; d++) counts[d] = dobCounts[d] + extraCounts[d];
 
     const cells = LOSHU_LAYOUT.flat().map((digit) => {
       const count = counts[digit];
+      const addedCnt = extraCounts[digit];
+      const fromExtraOnly = dobCounts[digit] === 0 && addedCnt > 0;
       const meaning = LOSHU_DIGIT_MEANINGS[digit];
       const detailText = count === 0 ? meaning.missing : (count === 1 ? meaning.presentOnce : meaning.repeat);
       return {
         digit,
         count,
+        dobCount: dobCounts[digit],
+        extraCount: addedCnt,
+        fromExtraOnly,
         repeatedText: count > 0 ? String(digit).repeat(count) : '—',
         status: count === 0 ? 'missing' : (count === 1 ? 'present' : 'repeating'),
         meaning,
@@ -477,28 +512,36 @@
       };
     });
 
+    const bonusDigitsFilled = [];
     const presentBalanced = [];
     const repeating = [];
     const missing = [];
     for (let d = 1; d <= 9; d++) {
+      if (dobCounts[d] === 0 && counts[d] > 0) bonusDigitsFilled.push(d);
       if (counts[d] === 0) missing.push({ digit: d, ...LOSHU_DIGIT_MEANINGS[d] });
       else if (counts[d] === 1) presentBalanced.push({ digit: d, count: 1, text: String(d), ...LOSHU_DIGIT_MEANINGS[d] });
       else repeating.push({ digit: d, count: counts[d], text: String(d).repeat(counts[d]), ...LOSHU_DIGIT_MEANINGS[d] });
     }
 
     const planes = LOSHU_PLANES.map((pl) => {
+      const dobPresent = pl.digits.filter((d) => dobCounts[d] > 0).length;
       const presentCount = pl.digits.filter((d) => counts[d] > 0).length;
       const status = presentCount === 3 ? 'Complete (3/3)' : (presentCount === 2 ? 'Partial (2/3)' : (presentCount === 1 ? 'Developing (1/3)' : 'Unfilled (0/3)'));
       const desc = presentCount === 3 ? pl.presentDesc : (presentCount === 2 ? pl.partialDesc : pl.weakDesc);
-      return { ...pl, presentCount, status, desc };
+      const newlyUnlocked = presentCount === 3 && dobPresent < 3;
+      return { ...pl, presentCount, status, desc, newlyUnlocked };
     });
 
     return {
       calMode: calInfo && calInfo.calMode ? calInfo.calMode : 'ad',
       dateLabel: calInfo && calInfo.dateLabel ? calInfo.dateLabel : `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
       rawDigitsSource: rawStr,
+      extraDigitsStr,
+      bonusDigitsFilled,
+      unlockedPlanesCount: planes.filter((p) => p.newlyUnlocked).length,
       includeDrivers: Boolean(includeDrivers),
       counts,
+      dobCounts,
       cells,
       presentBalanced,
       repeating,
@@ -921,6 +964,152 @@
   }
 
   /**
+   * 3B. Interactive "What-If" Combination Sandbox (Non-destructive playground)
+   */
+  function analyzeCombinationSandbox(sandbox, baseNumerology) {
+    const sb = sandbox || {};
+    const y = Math.max(1900, Math.min(2150, Number(sb.year) || 1995));
+    const m = Math.max(1, Math.min(12, Number(sb.month) || 5));
+    const d = Math.max(1, Math.min(32, Number(sb.day) || 15));
+
+    const dayCalc = reduceToDigit(d, true);
+    const fullSum = sumDigitsOfString(`${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`);
+    const fullCalc = reduceToDigit(fullSum, true);
+
+    const hasMulankOverride = Number(sb.mulankOverride) >= 1 && Number(sb.mulankOverride) <= 9;
+    const hasBhagyankOverride = Number(sb.bhagyankOverride) >= 1 && Number(sb.bhagyankOverride) <= 9;
+
+    const mulank = hasMulankOverride ? Number(sb.mulankOverride) : dayCalc.root;
+    const mulankMaster = hasMulankOverride ? null : ((d === 11 || d === 22) ? d : dayCalc.master);
+    const bhagyank = hasBhagyankOverride ? Number(sb.bhagyankOverride) : fullCalc.root;
+    const bhagyankMaster = hasBhagyankOverride ? null : fullCalc.master;
+
+    const mulankInfo = NUM_PLANET_MAP[mulank] || NUM_PLANET_MAP[1];
+    const bhagyankInfo = NUM_PLANET_MAP[bhagyank] || NUM_PLANET_MAP[1];
+    const mulankBhagyankRel = getNumberRelation(mulank, bhagyank);
+
+    const nameAnalysis = sb.name && String(sb.name).trim()
+      ? analyzeSingleName(sb.name, mulank, bhagyank)
+      : null;
+
+    // Build Lo Shu counts: DOB digits + optional drivers + optional extra/partner digits
+    const dobDigitsStr = `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
+    const dobCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+    dobDigitsStr.split('').map(Number).filter((x) => x >= 1 && x <= 9).forEach((x) => { dobCounts[x] += 1; });
+    if (sb.includeDrivers) {
+      dobCounts[mulank] += 1;
+      dobCounts[bhagyank] += 1;
+    }
+
+    const extraDigitsArr = String(sb.extraDigits || '')
+      .replace(/[^1-9]/g, '')
+      .split('')
+      .map(Number)
+      .filter((x) => x >= 1 && x <= 9);
+
+    const extraCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+    extraDigitsArr.forEach((x) => { extraCounts[x] += 1; });
+
+    const totalCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+    for (let k = 1; k <= 9; k++) totalCounts[k] = dobCounts[k] + extraCounts[k];
+
+    const cells = LOSHU_LAYOUT.flat().map((digit) => {
+      const cnt = totalCounts[digit];
+      const addedCnt = extraCounts[digit];
+      const fromExtraOnly = dobCounts[digit] === 0 && addedCnt > 0;
+      const meaning = LOSHU_DIGIT_MEANINGS[digit];
+      return {
+        digit,
+        count: cnt,
+        dobCount: dobCounts[digit],
+        extraCount: addedCnt,
+        fromExtraOnly,
+        repeatedText: cnt > 0 ? String(digit).repeat(cnt) : '—',
+        status: cnt === 0 ? 'missing' : (cnt === 1 ? 'present' : 'repeating'),
+        meaning
+      };
+    });
+
+    const baseCounts = (baseNumerology && baseNumerology.loShu && baseNumerology.loShu.counts) || dobCounts;
+    const bonusDigitsFilled = [];
+    for (let k = 1; k <= 9; k++) {
+      if (dobCounts[k] === 0 && totalCounts[k] > 0) bonusDigitsFilled.push(k);
+    }
+    const missingAfter = [];
+    for (let k = 1; k <= 9; k++) {
+      if (totalCounts[k] === 0) missingAfter.push(k);
+    }
+
+    const planes = LOSHU_PLANES.map((pl) => {
+      const basePresent = pl.digits.filter((x) => baseCounts[x] > 0).length;
+      const dobPresent = pl.digits.filter((x) => dobCounts[x] > 0).length;
+      const totalPresent = pl.digits.filter((x) => totalCounts[x] > 0).length;
+      const status = totalPresent === 3 ? 'Complete (3/3)' : (totalPresent === 2 ? 'Partial (2/3)' : (totalPresent === 1 ? 'Developing (1/3)' : 'Unfilled (0/3)'));
+      const newlyUnlocked = totalPresent === 3 && dobPresent < 3;
+      const upgradedVsMine = totalPresent === 3 && basePresent < 3;
+      return { ...pl, presentCount: totalPresent, status, newlyUnlocked, upgradedVsMine };
+    });
+
+    const completedPlanes = planes.filter((p) => p.presentCount === 3);
+    const unlockedPlanes = planes.filter((p) => p.newlyUnlocked);
+
+    // Synergy score combining Mulank×Bhagyank, Name fit, and Grid completeness
+    let synergyScore = 52;
+    if (mulankBhagyankRel === 'Harmonious') synergyScore += 14;
+    else if (mulankBhagyankRel === 'Friction') synergyScore -= 8;
+    else synergyScore += 4;
+
+    if (nameAnalysis) {
+      if (nameAnalysis.overallMatch === 'Harmonious') synergyScore += 16;
+      else if (nameAnalysis.overallMatch === 'Friction') synergyScore -= 8;
+      else synergyScore += 5;
+      if (CHALDEAN_FAVORABLE.has(nameAnalysis.chaldean.compound)) synergyScore += 8;
+      else if (CHALDEAN_CHALLENGING.has(nameAnalysis.chaldean.compound)) synergyScore -= 6;
+    }
+    synergyScore += Math.min(14, completedPlanes.length * 4 + (9 - missingAfter.length));
+    synergyScore = Math.max(20, Math.min(99, synergyScore));
+
+    const verdictLabel = synergyScore >= 80
+      ? 'High Synergy Combination'
+      : (synergyScore >= 64 ? 'Balanced & Workable' : 'Dynamic Contrast (Needs Balance)');
+
+    const parts = [];
+    parts.push(`This test combination pairs Mulank ${mulank} (${mulankInfo.planet}) with Bhagyank ${bhagyank} (${bhagyankInfo.planet}) — a ${mulankBhagyankRel.toLowerCase()} core rhythm.`);
+    if (nameAnalysis) {
+      parts.push(`"${nameAnalysis.rawName}" adds Chaldean ${nameAnalysis.chaldean.compound} → Root ${nameAnalysis.chaldean.root} (${nameAnalysis.chaldean.planet}) and Pythagorean Expression ${nameAnalysis.pythagorean.expression}, creating ${nameAnalysis.overallMatch.toLowerCase()} resonance with these birth numbers.`);
+    }
+    if (bonusDigitsFilled.length) {
+      parts.push(`Your extra/partner digits fill missing Lo Shu spot(s) ${bonusDigitsFilled.join(', ')}${unlockedPlanes.length ? ` — unlocking ${unlockedPlanes.map((p) => p.name).join(' & ')}` : ''}.`);
+    } else if (completedPlanes.length) {
+      parts.push(`Together this Lo Shu grid completes ${completedPlanes.length} full plane(s): ${completedPlanes.map((p) => p.name).join(', ')}.`);
+    }
+
+    return {
+      dateLabel: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')} ${(sb.calMode || 'ad').toUpperCase()}`,
+      mulank,
+      mulankMaster,
+      mulankInfo,
+      bhagyank,
+      bhagyankMaster,
+      bhagyankInfo,
+      mulankBhagyankRel,
+      hasMulankOverride,
+      hasBhagyankOverride,
+      nameAnalysis,
+      cells,
+      extraDigitsArr,
+      bonusDigitsFilled,
+      missingAfter,
+      planes,
+      completedPlanes,
+      unlockedPlanes,
+      synergyScore,
+      verdictLabel,
+      comboNarrative: parts.join(' ')
+    };
+  }
+
+  /**
    * 4. Lal Kitab Module (Detailed House-Centric Interpretations, Rin Breakdown & Upay)
    */
   const LAL_KITAB_PAKKA_GHAR = {
@@ -1225,6 +1414,113 @@
     };
   }
 
+  function buildBrowsedNumerology(browserState, birthInput, kundali, options) {
+    const opts = options || {};
+    const bs = browserState || {};
+    const base = birthInput || {};
+    const calMode = opts.calMode === 'bs' ? 'bs' : 'ad';
+    const conv = opts.bsConverter || {};
+
+    let adY = Number(base.year) || 1995;
+    let adM = Number(base.month) || 5;
+    let adD = Number(base.day) || 15;
+    let bsDate = (kundali && kundali.bsDate) || (conv.adToBs ? conv.adToBs(adY, adM, adD) : null);
+
+    const bY = Number(bs.year);
+    const bM = Number(bs.month);
+    const bD = Number(bs.day);
+    if (bY && bM && bD) {
+      if (calMode === 'bs' && conv.bsToAd) {
+        bsDate = {
+          ...(bsDate || {}),
+          year: bY,
+          month: bM,
+          day: bD,
+          monthName: (conv.BS_MONTHS && conv.BS_MONTHS[bM - 1]) || (bsDate && bsDate.monthName) || `Month ${bM}`
+        };
+        const adConv = conv.bsToAd(bY, bM, bD);
+        if (adConv && adConv.year) {
+          adY = adConv.year;
+          adM = adConv.month;
+          adD = adConv.day;
+        }
+        if (conv.adToBs) {
+          const normBs = conv.adToBs(adY, adM, adD);
+          if (normBs && normBs.monthName) bsDate.monthName = normBs.monthName;
+        }
+      } else {
+        adY = bY;
+        adM = bM;
+        adD = bD;
+        if (conv.adToBs) {
+          bsDate = conv.adToBs(adY, adM, adD);
+        }
+      }
+    }
+
+    const now = new Date();
+    const bsNow = conv.adToBs ? conv.adToBs(now.getFullYear(), now.getMonth() + 1, now.getDate()) : null;
+
+    const birthNum = calculateBirthNumerology(adY, adM, adD, kundali, {
+      calMode,
+      bsDate,
+      bsNow,
+      mulankOverride: bs.mulankOverride,
+      bhagyankOverride: bs.bhagyankOverride
+    });
+
+    const activeY = calMode === 'bs' && bsDate ? bsDate.year : adY;
+    const activeM = calMode === 'bs' && bsDate ? bsDate.month : adM;
+    const activeD = calMode === 'bs' && bsDate ? bsDate.day : adD;
+    const loShu = calculateLoShuGrid(
+      activeY,
+      activeM,
+      activeD,
+      birthNum.mulank,
+      birthNum.bhagyank,
+      Boolean(opts.includeDrivers),
+      {
+        calMode,
+        dateLabel: birthNum.activeDateLabel,
+        extraDigits: bs.extraDigits || ''
+      }
+    );
+
+    const activeName = bs.name !== undefined ? bs.name : (base.name || 'Sample Chart');
+    const nameNum = calculateNameNumerology(
+      activeName,
+      opts.variantName || '',
+      birthNum.mulank,
+      birthNum.bhagyank,
+      opts.goalKey || 'all'
+    );
+
+    const baseBs = (kundali && kundali.bsDate) || (conv.adToBs ? conv.adToBs(base.year, base.month, base.day) : null);
+    const baseY = calMode === 'bs' && baseBs ? baseBs.year : Number(base.year);
+    const baseM = calMode === 'bs' && baseBs ? baseBs.month : Number(base.month);
+    const baseD = calMode === 'bs' && baseBs ? baseBs.day : Number(base.day);
+
+    const isCustom = Boolean(
+      (bY && bY !== baseY) ||
+      (bM && bM !== baseM) ||
+      (bD && bD !== baseD) ||
+      (bs.name !== undefined && String(bs.name).trim() !== String(base.name || '').trim()) ||
+      (bs.mulankOverride && bs.mulankOverride !== 'auto') ||
+      (bs.bhagyankOverride && bs.bhagyankOverride !== 'auto') ||
+      String(bs.extraDigits || '').replace(/[^1-9]/g, '').length > 0
+    );
+
+    return {
+      birthNum,
+      loShu,
+      nameNum,
+      isCustom,
+      activeName,
+      adDate: { year: adY, month: adM, day: adD },
+      bsDate
+    };
+  }
+
   global.JyotishNumerologyLalKitab = {
     NUM_PLANET_MAP,
     LOSHU_LAYOUT,
@@ -1234,6 +1530,8 @@
     calculateLoShuGrid,
     calculateNameNumerology,
     suggestNameSpellings,
+    analyzeCombinationSandbox,
+    buildBrowsedNumerology,
     analyzeLalKitab
   };
 })(window);

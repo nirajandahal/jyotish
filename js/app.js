@@ -208,11 +208,25 @@
     milanResult: null,
     loShuIncludeDrivers: false,
     numerologyCal: 'ad',
+    numerologySubTab: 'birth',
     nameNumGoal: 'all',
     selectedLoShuDigit: null,
+    browsedBirthNumDigit: null,
+    numBrowserOpen: true,
     nameNumInput: undefined,
     nameNumVariant: '',
+    numBrowser: {
+      name: DEFAULT_BIRTH_INPUT.name,
+      year: DEFAULT_BIRTH_INPUT.year,
+      month: DEFAULT_BIRTH_INPUT.month,
+      day: DEFAULT_BIRTH_INPUT.day,
+      mulankOverride: 'auto',
+      bhagyankOverride: 'auto',
+      extraDigits: ''
+    },
+    _lastNumChartKey: '',
     numerology: null,
+    browsedNumerology: null,
     lalKitab: null,
     dreamForm: {
       name: DEFAULT_BIRTH_INPUT.name,
@@ -549,6 +563,41 @@
     };
   }
 
+  function resetNumBrowserToChart() {
+    const b = state.birthInput;
+    const calMode = state.numerologyCal === 'bs' ? 'bs' : 'ad';
+    const bsDate = state.kundali ? state.kundali.bsDate : Eph.adToBs(b.year, b.month, b.day);
+    state.numBrowser = {
+      name: b.name,
+      year: calMode === 'bs' && bsDate ? bsDate.year : b.year,
+      month: calMode === 'bs' && bsDate ? bsDate.month : b.month,
+      day: calMode === 'bs' && bsDate ? bsDate.day : b.day,
+      mulankOverride: 'auto',
+      bhagyankOverride: 'auto',
+      extraDigits: ''
+    };
+    state.nameNumInput = b.name;
+    state.browsedBirthNumDigit = null;
+  }
+
+  function recomputeBrowsedNumerology() {
+    if (!state.numBrowser || !state.numBrowser.year) {
+      resetNumBrowserToChart();
+    }
+    state.browsedNumerology = NumLK.buildBrowsedNumerology(
+      state.numBrowser,
+      state.birthInput,
+      state.kundali,
+      {
+        calMode: state.numerologyCal === 'bs' ? 'bs' : 'ad',
+        includeDrivers: state.loShuIncludeDrivers,
+        goalKey: state.nameNumGoal || 'all',
+        variantName: state.nameNumVariant || '',
+        bsConverter: { adToBs: Eph.adToBs, bsToAd: Eph.bsToAd, BS_MONTHS: Eph.BS_MONTHS }
+      }
+    );
+  }
+
   function computeNumerologyAndLalKitab() {
     const b = state.birthInput;
     const bsDate = state.kundali ? state.kundali.bsDate : Eph.adToBs(b.year, b.month, b.day);
@@ -585,6 +634,13 @@
     );
     state.numerology = { birthNum, loShu, nameNum };
     state.lalKitab = NumLK.analyzeLalKitab(state.kundali);
+
+    const chartKey = `${b.name}|${b.year}|${b.month}|${b.day}`;
+    if (state._lastNumChartKey !== chartKey) {
+      state._lastNumChartKey = chartKey;
+      resetNumBrowserToChart();
+    }
+    recomputeBrowsedNumerology();
   }
 
   function recomputeAll(syncDailyToMoon) {
@@ -1646,11 +1702,128 @@
         return;
       }
 
-      // 14. Numerology Calendar Mode (A.D. vs B.S.), Interactive Lo Shu Tile, Goal Tabs & Spelling Suggestion Apply
+      // 14. Numerology Sub-Tabs, Calendar Mode, Inline Browser Form, 1-9 Guide, Lo Shu Tile & Name Goal Tabs
+      const numSubBtn = ev.target.closest('[data-num-subtab]');
+      if (numSubBtn) {
+        state.numerologySubTab = numSubBtn.getAttribute('data-num-subtab') || 'birth';
+        UI.renderNumerologyLoShuPanel(state);
+        return;
+      }
+
+      if (ev.target.id === 'btn-nb-toggle') {
+        state.numBrowserOpen = !(state.numBrowserOpen !== false);
+        const body = document.getElementById('num-browser-body');
+        if (body) body.style.display = state.numBrowserOpen ? '' : 'none';
+        ev.target.textContent = state.numBrowserOpen ? '▴ Minimize Form' : '▾ Edit Date / Browse Options';
+        return;
+      }
+
+      if (ev.target.id === 'btn-nb-focus-date') {
+        state.numBrowserOpen = true;
+        const body = document.getElementById('num-browser-body');
+        if (body) body.style.display = '';
+        const toggleBtn = document.getElementById('btn-nb-toggle');
+        if (toggleBtn) toggleBtn.textContent = '▴ Minimize Form';
+        const yrSel = document.getElementById('nb-year');
+        if (yrSel) {
+          if (yrSel.scrollIntoView) yrSel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          yrSel.focus();
+        }
+        return;
+      }
+
+      if (ev.target.id === 'btn-nb-apply-kundali') {
+        const eff = state.browsedNumerology;
+        if (eff && eff.adDate) {
+          state.birthInput.year = eff.adDate.year;
+          state.birthInput.month = eff.adDate.month;
+          state.birthInput.day = eff.adDate.day;
+        }
+        if (state.numBrowser && state.numBrowser.name && state.numBrowser.name.trim()) {
+          state.birthInput.name = state.numBrowser.name.trim();
+        }
+        state.hasSubmittedChart = true;
+        writeStateIntoForm();
+        saveProfileToStorage();
+        addChartToRecent(state.birthInput);
+        recomputeAll(true);
+        if (typeof ApiNews.submitToGoogleWebhook === 'function') {
+          ApiNews.submitToGoogleWebhook({
+            action: 'compute_kundali',
+            mode: state.mode,
+            birthInput: state.birthInput,
+            summary: buildKundaliSummaryPayload()
+          });
+        }
+        return;
+      }
+
+      if (ev.target.id === 'btn-nb-reset') {
+        resetNumBrowserToChart();
+        recomputeBrowsedNumerology();
+        UI.renderNumerologyLoShuPanel(state);
+        return;
+      }
+
+      const nbPresetBtn = ev.target.closest('[data-nb-preset]');
+      if (nbPresetBtn) {
+        const preset = nbPresetBtn.getAttribute('data-nb-preset');
+        const b = state.birthInput;
+        if (preset === 'reset') {
+          resetNumBrowserToChart();
+        } else if (preset === 'leader') {
+          state.numBrowser.mulankOverride = '1';
+          state.numBrowser.bhagyankOverride = '5';
+          state.numBrowser.extraDigits = '159';
+          state.browsedBirthNumDigit = 1;
+        } else if (preset === 'prosperity') {
+          state.numBrowser.mulankOverride = '6';
+          state.numBrowser.bhagyankOverride = '3';
+          state.numBrowser.extraDigits = '456';
+          state.browsedBirthNumDigit = 6;
+        } else if (preset === 'master') {
+          const cal = state.numerologyCal === 'bs' ? 'bs' : 'ad';
+          const sampleAd = { year: 1994, month: 11, day: 11 };
+          const conv = cal === 'bs' ? Eph.adToBs(sampleAd.year, sampleAd.month, sampleAd.day) : sampleAd;
+          state.numBrowser.year = conv.year;
+          state.numBrowser.month = conv.month;
+          state.numBrowser.day = conv.day;
+          state.numBrowser.mulankOverride = 'auto';
+          state.numBrowser.bhagyankOverride = 'auto';
+          state.numBrowser.extraDigits = '';
+          state.browsedBirthNumDigit = 2;
+        } else if (preset === 'fillMissing') {
+          resetNumBrowserToChart();
+          const missing = (state.numerology && state.numerology.loShu && state.numerology.loShu.missingDigitsList) || [];
+          state.numBrowser.name = b.name;
+          state.numBrowser.extraDigits = missing.join('');
+        }
+        recomputeBrowsedNumerology();
+        UI.renderNumerologyLoShuPanel(state);
+        return;
+      }
+
+      const browseBirthBtn = ev.target.closest('[data-browse-birth-num]');
+      if (browseBirthBtn) {
+        state.browsedBirthNumDigit = Number(browseBirthBtn.getAttribute('data-browse-birth-num')) || 1;
+        UI.updateNumerologyDynamicViews(state);
+        return;
+      }
+
       const numCalBtn = ev.target.closest('[data-num-cal]');
       if (numCalBtn) {
         const nextNumCal = numCalBtn.getAttribute('data-num-cal') === 'bs' ? 'bs' : 'ad';
         if (nextNumCal !== state.numerologyCal) {
+          const cur = state.numBrowser;
+          if (cur && cur.year) {
+            if (nextNumCal === 'bs') {
+              const bs = Eph.adToBs(Number(cur.year) || 1995, Number(cur.month) || 5, Number(cur.day) || 15);
+              cur.year = bs.year; cur.month = bs.month; cur.day = bs.day;
+            } else {
+              const ad = Eph.bsToAd(Number(cur.year) || 2052, Number(cur.month) || 2, Number(cur.day) || 1);
+              cur.year = ad.year; cur.month = ad.month; cur.day = ad.day;
+            }
+          }
           state.numerologyCal = nextNumCal;
           state.selectedLoShuDigit = null;
           computeNumerologyAndLalKitab();
@@ -1662,14 +1835,14 @@
       const loShuBtn = ev.target.closest('[data-loshu-digit]');
       if (loShuBtn) {
         state.selectedLoShuDigit = Number(loShuBtn.getAttribute('data-loshu-digit')) || 5;
-        UI.renderNumerologyLoShuPanel(state);
+        UI.updateNumerologyDynamicViews(state);
         return;
       }
 
       const numGoalBtn = ev.target.closest('[data-num-goal]');
       if (numGoalBtn) {
         state.nameNumGoal = numGoalBtn.getAttribute('data-num-goal') || 'all';
-        computeNumerologyAndLalKitab();
+        recomputeBrowsedNumerology();
         UI.updateNameNumerologyResults(state);
         return;
       }
@@ -1680,7 +1853,7 @@
         state.nameNumVariant = chosen;
         const varInput = document.getElementById('inp-num-variant');
         if (varInput) varInput.value = chosen;
-        computeNumerologyAndLalKitab();
+        recomputeBrowsedNumerology();
         UI.updateNameNumerologyResults(state);
         return;
       }
@@ -1712,10 +1885,27 @@
         return;
       }
       if (ev.target && (ev.target.id === 'inp-num-name' || ev.target.id === 'inp-num-variant')) {
-        if (ev.target.id === 'inp-num-name') state.nameNumInput = ev.target.value;
-        else state.nameNumVariant = ev.target.value;
-        computeNumerologyAndLalKitab();
+        if (ev.target.id === 'inp-num-name') {
+          state.nameNumInput = ev.target.value;
+          state.numBrowser.name = ev.target.value;
+          const nbName = document.getElementById('nb-name');
+          if (nbName && nbName !== document.activeElement) nbName.value = ev.target.value;
+        } else {
+          state.nameNumVariant = ev.target.value;
+        }
+        recomputeBrowsedNumerology();
         UI.updateNameNumerologyResults(state);
+        return;
+      }
+      if (ev.target && (ev.target.id === 'nb-name' || ev.target.id === 'nb-extra-digits')) {
+        if (ev.target.id === 'nb-name') {
+          state.numBrowser.name = ev.target.value;
+          state.nameNumInput = ev.target.value;
+        } else {
+          state.numBrowser.extraDigits = ev.target.value;
+        }
+        recomputeBrowsedNumerology();
+        UI.updateNumerologyDynamicViews(state);
         return;
       }
       if (ev.target && ev.target.id === 'inp-dream-name') {
@@ -1736,7 +1926,34 @@
       if (ev.target && ev.target.id === 'chk-loshu-drivers') {
         state.loShuIncludeDrivers = ev.target.checked;
         computeNumerologyAndLalKitab();
-        UI.renderNumerologyLoShuPanel(state);
+        UI.updateNumerologyDynamicViews(state);
+        return;
+      }
+      if (ev.target && ['nb-year', 'nb-month', 'nb-day', 'nb-mulank', 'nb-bhagyank'].includes(ev.target.id)) {
+        const nb = state.numBrowser;
+        const calMode = state.numerologyCal === 'bs' ? 'bs' : 'ad';
+        if (ev.target.id === 'nb-year' || ev.target.id === 'nb-month') {
+          nb.year = Number(document.getElementById('nb-year').value) || nb.year;
+          nb.month = Number(document.getElementById('nb-month').value) || nb.month;
+          const dSel = document.getElementById('nb-day');
+          const curD = Number(dSel.value) || nb.day;
+          const maxD = calMode === 'bs' ? Eph.getBsMonthDays(nb.year, nb.month) : new Date(nb.year, nb.month, 0).getDate();
+          let opts = '';
+          for (let d = 1; d <= maxD; d++) opts += `<option value="${d}">${d}</option>`;
+          dSel.innerHTML = opts;
+          nb.day = Math.min(curD, maxD);
+          dSel.value = String(nb.day);
+        } else if (ev.target.id === 'nb-day') {
+          nb.day = Number(ev.target.value) || nb.day;
+        } else if (ev.target.id === 'nb-mulank') {
+          nb.mulankOverride = ev.target.value;
+          state.browsedBirthNumDigit = ev.target.value !== 'auto' ? Number(ev.target.value) : null;
+        } else if (ev.target.id === 'nb-bhagyank') {
+          nb.bhagyankOverride = ev.target.value;
+          state.browsedBirthNumDigit = ev.target.value !== 'auto' ? Number(ev.target.value) : null;
+        }
+        recomputeBrowsedNumerology();
+        UI.updateNumerologyDynamicViews(state);
         return;
       }
       if (ev.target && (ev.target.id === 'milan-p1-year' || ev.target.id === 'milan-p1-month')) {
@@ -1857,6 +2074,13 @@
       }
     }
     state.dreamForm.name = state.birthInput.name || '';
+    state.numSandbox = {
+      ...state.numSandbox,
+      name: state.birthInput.name || DEFAULT_BIRTH_INPUT.name,
+      year: state.birthInput.year,
+      month: state.birthInput.month,
+      day: state.birthInput.day
+    };
     state.milanPerson1 = { ...state.birthInput };
     state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
     if (state.birthInput.unknownTime) state.activeChartVarga = 'Chandra';
