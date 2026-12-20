@@ -1064,7 +1064,7 @@
     }
     if (newMode === 'study' && state.activeTab === 'story') {
       setActiveTab('kundali');
-    } else if (newMode === 'simple' && ['daily', 'lalkitab', 'milan', 'varga', 'yogas', 'encyclopedia', 'news'].includes(state.activeTab)) {
+    } else if (newMode === 'simple' && ['lalkitab', 'milan', 'varga', 'yogas', 'encyclopedia', 'news'].includes(state.activeTab)) {
       setActiveTab('story');
     }
     if (newMode === 'simple' && state.encyclopediaTab !== 'guides') {
@@ -2303,6 +2303,12 @@
       if (switchTabBtn) {
         const targetTab = switchTabBtn.getAttribute('data-switch-tab');
         if (targetTab) {
+          const studyOnlyTabs = ['lalkitab', 'milan', 'varga', 'yogas', 'encyclopedia', 'news'];
+          if (studyOnlyTabs.includes(targetTab) && state.mode !== 'study') {
+            setMode('study');
+          } else if (targetTab === 'story' && state.mode !== 'simple') {
+            setMode('simple');
+          }
           setActiveTab(targetTab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }

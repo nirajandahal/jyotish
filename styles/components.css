@@ -2291,14 +2291,20 @@ body.drawer-open {
 
 /* Top 3 Takeaways Strip */
 .takeaways-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 18px;
 }
 
+.takeaways-row-inner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
 @media (max-width: 900px) {
-  .takeaways-strip { grid-template-columns: 1fr; }
+  .takeaways-row-inner { grid-template-columns: 1fr; }
 }
 
 .takeaway-pill {
@@ -4575,8 +4581,136 @@ body[data-entry="frontdoor"] .front-door-wrap {
 
 .timeframe-tabs-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   gap: 6px;
+}
+.timeframe-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+.timeframe-tabs-bar > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Compact Collapsible "About This Section" Strip */
+.about-section-strip {
+  margin-bottom: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface-inset);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.about-section-strip[open] {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.about-section-strip > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  cursor: pointer;
+  font-size: 0.81rem;
+  min-height: 38px;
+  user-select: none;
+}
+
+.about-section-strip > summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-strip-title {
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.about-strip-preview {
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+.about-strip-cta {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--saffron);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.about-strip-body {
+  padding: 6px 13px 12px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.about-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 0.82rem;
+  line-height: 1.54;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.about-strip-grid strong {
+  color: var(--text-primary);
+}
+
+.about-strip-related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.about-rel-btn {
+  padding: 4px 10px !important;
+  font-size: 0.74rem !important;
+}
+
+@media (max-width: 760px) {
+  .about-strip-preview {
+    display: none;
+  }
+  .about-strip-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-container {
+    padding: 0 12px 64px;
+  }
+  .top-header-inner {
+    padding: 6px 12px;
+  }
+  .pill-btn,
+  .cal-btn,
+  .nav-tab {
+    min-height: 36px;
+  }
+  .trust-footer-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 }
 
 .week-days-grid {

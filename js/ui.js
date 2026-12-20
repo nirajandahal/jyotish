@@ -42,6 +42,104 @@
     return `<button type="button" class="btn-read-detail" data-open-detail="${esc(detailKey)}">${esc(label || '📖 Read in Detail →')}</button>`;
   }
 
+  const SECTION_ABOUT_META = {
+    kundali: {
+      label: 'Birth Chart (Kundali)',
+      what: 'A 12-house geometric snapshot of the sidereal sky at your exact birth minute and city.',
+      why: 'Reveals how your Rising Sign (personality lens), emotional Moon, and all 9 planets shape different areas of life.',
+      how: 'Tap any diamond house (or square sign in South view) to highlight connections and read plain-English meanings.',
+      related: [{ tab: 'dasha', label: '⏳ Timing (Dasha)' }, { tab: 'varga', label: '◈ Deep Charts (Varga)' }]
+    },
+    daily: {
+      label: 'Outlook & Horoscope',
+      what: 'Combines today’s daily Vedic almanac (Panchang) with 7-day Moon flow, 30-day shifts, and your annual Solar Return.',
+      why: 'Helps you pick calmer timing for important calls, avoid unnecessary rushing, and align with weekly/yearly currents.',
+      how: 'Pick your Moon sign on the left, then switch between Today, This Week, This Month, and This Year (Varshaphal).',
+      related: [{ tab: 'dasha', label: '⏳ Life Chapters' }, { tab: 'kundali', label: '☸ Your Birth Chart' }]
+    },
+    dasha: {
+      label: 'Life Timing (Dashas)',
+      what: 'Calculates when each planet’s promise activates across 120-year Vimshottari and 36-year Yogini timelines.',
+      why: 'Explains why focus shifts every few years—showing which themes step onto center stage right now.',
+      how: 'Switch between Vimshottari and Yogini above, click any era bar to preview it, or drill into sub-periods.',
+      related: [{ tab: 'daily', label: '🌅 Monthly / Yearly Outlook' }, { tab: 'kundali', label: '☸ Birth Chart' }]
+    },
+    numerology: {
+      label: 'Numerology & Lo Shu Grid',
+      what: 'Evaluates your Driver (Mulank), Life Path (Bhagyank), 3×3 Lo Shu magic square, and Chaldean/Pythagorean name vibration.',
+      why: 'Surfaces repeatable personality patterns, yearly focus digits, and supportive name spelling adjustments in A.D. or B.S.',
+      how: 'Browse Birth Numerology, Lo Shu Grid, and Name Numerology sub-tabs, or expand the date bar to test variations.',
+      related: [{ tab: 'lalkitab', label: '📕 Lal Kitab Remedies' }, { tab: 'kundali', label: '☸ Birth Chart' }]
+    },
+    lalkitab: {
+      label: 'Lal Kitab & Karmic Debts',
+      what: 'A practical North Indian house-centric system evaluating Pakka Ghar seats, quiet planets, and traditional Rin indicators.',
+      why: 'Offers calm, low-cost everyday habits and charitable actions (Upay) focused on balance rather than fear.',
+      how: 'Review any flagged Rin indicators first, then inspect individual planet house placements and gentle daily remedies.',
+      related: [{ tab: 'numerology', label: '🔢 Numbers & Lo Shu' }, { tab: 'yogas', label: '✦ Yogas & Bindus' }]
+    },
+    dream: {
+      label: 'Dream Analysis (Swapna Shastra)',
+      what: 'Decodes common dream symbols through both everyday psychology and classical Swapna Shastra & night-hour (Prahar) timing.',
+      why: 'Connects vivid motifs to current emotional moods and your active Moon/Dasha planetary climate.',
+      how: 'Describe a dream or tap symbol chips on the left, choose waking tone & time, then click Analyze Dream.',
+      related: [{ tab: 'daily', label: '🌅 Daily Moon Mood' }, { tab: 'dasha', label: '⏳ Active Dasha' }]
+    },
+    milan: {
+      label: 'Kundali Milan (36-Point Match)',
+      what: 'Compares two birth charts across the traditional 8-fold Ashta Koota system (36 points) plus Kuja/Manglik balance.',
+      why: 'Highlights natural harmony in temperament, communication, and lifestyle alongside classical cancellation checks.',
+      how: 'Sync your active chart into Partner A, enter Partner B details (A.D. or B.S.), and click Compute Match.',
+      related: [{ tab: 'varga', label: '◈ D9 Marriage Lens' }, { tab: 'yogas', label: '✦ Chart Yogas' }]
+    },
+    varga: {
+      label: 'Divisional Charts (Shodashvarga)',
+      what: 'Zooms beyond the main D1 chart into harmonic lenses for Marriage (D9), Career (D10), Wealth (D2), Home (D4), Creativity (D7), and Lineage (D12).',
+      why: 'Verifies whether planets keep deep staying power (Vargottama) and answers focused real-life questions cleanly.',
+      how: 'Read the personal takeaway on any card, or click Read in Detail to inspect all 9 planets inside that harmonic lens.',
+      related: [{ tab: 'yogas', label: '✦ Yogas & Bindus' }, { tab: 'kundali', label: '☸ Main Birth Chart' }]
+    },
+    gochar: {
+      label: 'Live Sky Transits (Gochar)',
+      what: 'Overlays today’s real-time sidereal positions of Saturn, Jupiter, Rahu, Ketu, and faster planets onto your birth chart.',
+      why: 'Tracks active Sade Sati phases and Jupiter–Saturn Double Transits that trigger tangible real-world turning points.',
+      how: 'Check which natal houses Jupiter and Saturn jointly aspect, or open Live Gochar in Detail for all 9 planets.',
+      related: [{ tab: 'daily', label: '🌅 Week & Month Outlook' }, { tab: 'dasha', label: '⏳ Timing Chapters' }]
+    },
+    yogas: {
+      label: 'Yogas, SAV Bindus & Jaimini',
+      what: 'Scans classical planetary team-ups (Yogas/Doshas), scores 12-house energy reserves (Sarvashtakavarga), and ranks Jaimini degree roles.',
+      why: 'Turns technical placements into clear strengths, neutralized warnings, and house-by-house resilience scores.',
+      how: 'Read the plain-English summary on any Yoga card, or click Read Full Explanation to open complete breakdowns.',
+      related: [{ tab: 'varga', label: '◈ Divisional Charts' }, { tab: 'milan', label: '💞 Compatibility Match' }]
+    }
+  };
+
+  function renderAboutSectionStrip(sectionKey) {
+    const meta = SECTION_ABOUT_META[sectionKey];
+    if (!meta) return '';
+    return `
+      <details class="about-section-strip">
+        <summary>
+          <span class="about-strip-title">ℹ️ About ${esc(meta.label)}</span>
+          <span class="about-strip-preview muted">— ${esc(meta.what)}</span>
+          <span class="about-strip-cta">Guide &amp; Links ▾</span>
+        </summary>
+        <div class="about-strip-body">
+          <div class="about-strip-grid">
+            <div><strong>What is this?</strong> ${esc(meta.what)}</div>
+            <div><strong>Why does it matter?</strong> ${esc(meta.why)}</div>
+            <div><strong>How to use it:</strong> ${esc(meta.how)}</div>
+          </div>
+          <div class="about-strip-related">
+            <span class="muted" style="font-size:0.75rem; font-weight:600;">Related sections:</span>
+            ${meta.related.map((r) => `<button type="button" class="pill-btn about-rel-btn" data-switch-tab="${esc(r.tab)}">${esc(r.label)}</button>`).join('')}
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
   const PLANET_PLAIN_SIGNIF = {
     Sun: 'Soul, Confidence, Father & Leadership',
     Moon: 'Mind, Emotions, Mother & Peace',
@@ -313,6 +411,7 @@
     const tf = state.horoscopeTimeframe || 'today';
     const banner = document.getElementById('daily-panchang-banner');
     banner.innerHTML = `
+      ${renderAboutSectionStrip('daily')}
       <div class="card-title">
         <span>
           <span class="simple-only">🌅 Your Outlook &amp; Personal Alignment — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
@@ -797,13 +896,13 @@
     const takeawaysEl = document.getElementById('top-takeaways-strip');
     if (takeawaysEl) {
       const tks = computeTopTakeaways(kundali, activeChain);
-      takeawaysEl.innerHTML = tks.map((tk) => `
+      takeawaysEl.innerHTML = renderAboutSectionStrip('kundali') + `<div class="takeaways-row-inner">${tks.map((tk) => `
         <button type="button" class="takeaway-pill" style="border-left-color:${tk.color};" ${tk.actionAttr}>
           <div class="tk-kicker">${esc(tk.kicker)}</div>
           <div class="tk-main">${esc(tk.main)}</div>
           <div class="muted" style="font-size:0.74rem; margin-top:2px;">${esc(tk.sub)}</div>
         </button>
-      `).join('');
+      `).join('')}</div>`;
     }
 
     const vargaLabels = {
@@ -1160,6 +1259,7 @@
     const aboutTopEl = document.getElementById('kundali-about-top');
     if (aboutTopEl) {
       aboutTopEl.innerHTML = `
+        ${renderAboutSectionStrip('kundali')}
         ${unknownTimeBannerHtml}
         <div class="card kundali-about-top-card" style="margin-bottom:18px;">
           <div class="card-title">
@@ -1448,6 +1548,7 @@
       new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
     );
     const systemToggleHtml = `
+      ${renderAboutSectionStrip('dasha')}
       <div class="card" style="margin-bottom:14px; border-left:4px solid var(--saffron);">
         <div class="card-title">
           <span>⏳ What Is Dasha? (Why This Life Timing Page Is Here)</span>
@@ -1879,6 +1980,7 @@
 
     const container = document.getElementById('varga-gochar-container');
     container.innerHTML = `
+      ${renderAboutSectionStrip('varga')}
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
           <span>◈ Divisional Charts (Varga) &amp; Live Sky Transits Explained</span>
@@ -1890,6 +1992,7 @@
       </div>
 
       <div class="card-elevated" style="margin-bottom:18px;">
+        ${renderAboutSectionStrip('gochar')}
         <div class="card-title">
           <span>🛰️ Live Gochar (Today’s Planetary Sky) vs. Your Birth Chart</span>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -2018,6 +2121,7 @@
     `).join('');
 
     document.getElementById('yogas-sav-jaimini-container').innerHTML = `
+      ${renderAboutSectionStrip('yogas')}
       <div class="card-elevated" style="margin-bottom:16px; border-left:4px solid var(--saffron);">
         <div class="card-title">
           <span>✦ What Are "Yogas" in Astrology? (Zero Jargon Guide)</span>
@@ -3003,6 +3107,51 @@
       };
     }
 
+    // 8. METHODOLOGY & TRANSPARENCY DETAIL DRAWER
+    if (key === 'methodology') {
+      const b = k.birthInput || {};
+      return {
+        kicker: 'Calculation Transparency & Ethics · Beta Release',
+        title: 'Methodology, Ephemeris & Interpretation Transparency',
+        body: `
+          <div class="personal-signifies-box">
+            <div class="step-box-label">🔭 Astronomical Precision (Objective Calculations)</div>
+            <div>
+              All planetary longitudes, ascendant cusps, Nakshatras, Dashas, and Varshaphal solar returns are calculated directly in your browser using a zero-backend <strong>Sidereal (Nirayana) ephemeris</strong>: direct UTC Julian Day conversion, ELP2000 28-term lunar theory, Keplerian orbital mechanics with Jupiter–Saturn Great Inequality corrections, and default <strong>Chitrapaksha (Lahiri) Ayanamsa</strong> (plus optional KP and B.V. Raman toggles in Pandit View).
+            </div>
+          </div>
+
+          <div class="step-box" style="margin-bottom:12px;">
+            <div class="step-box-label">🕒 Birth Time Sensitivity &amp; Unknown-Time Fallback</div>
+            <ul class="guide-list" style="margin:6px 0 0;">
+              <li><strong>Exact Clock Time Required:</strong> Your Rising Sign (<em>Lagna</em>), 12 house boundaries, and fine divisional charts (<strong>D9, D10, D4, D7, D12</strong>) shift roughly every 2 hours (or faster in higher Vegas).</li>
+              <li><strong>When "I don't know my exact birth time" Is Checked:</strong> The engine uses <strong>12:00 PM noon</strong> as a stable reference and centers your reading on the <strong>Chandra (Moon) Kundali</strong>. Your Moon Sign, Birth Star (Nakshatra), planetary pairings, Vimshottari/Yogini Dashas, Numerology, and Lo Shu Grid remain reliable; exact Ascendant and house-cusp claims are gently de-emphasized.</li>
+              <li><strong>B.S. (Bikram Sambat) Dates:</strong> Converted via astronomical solar Sankrantis (~±1 day tolerance near month borders compared with regional printed Patros).</li>
+            </ul>
+          </div>
+
+          <div class="step-box" style="margin-bottom:12px;">
+            <div class="step-box-label">📜 Calculations vs. Traditional Interpretations</div>
+            <p style="margin:4px 0 6px; font-size:0.85rem; line-height:1.58;">
+              Astronomical coordinates (e.g., <strong>${esc(k.planets.Moon.rashi.id)} ${Eph.formatDMS(k.planets.Moon.degInSign, false)}</strong>, active Ayanamsa <strong>${esc((b.ayanamsaMode || 'lahiri').toUpperCase())}</strong>) are mathematical geometry. The meanings beside them draw from classical Vedic traditions—<em>Parashari Jyotish</em>, <em>Yogini Dasha</em>, <em>Tajika Varshaphal</em>, <em>Ashta Koota</em>, <em>Lal Kitab</em>, <em>Swapna Shastra</em>, and applied <em>Numerology / Lo Shu</em>—framed in calm, modern, non-fatalistic language for self-reflection.
+            </p>
+            <p class="muted" style="margin:0; font-size:0.82rem; line-height:1.52;">
+              Jyotish Vidya Peeth never substitutes for licensed medical, financial, mental-health, or legal advice, and includes zero paid consultations, ads, or paywalls in this beta.
+            </p>
+          </div>
+
+          <div class="step-box" style="margin-bottom:14px;">
+            <div class="step-box-label">🔒 Privacy &amp; Beta Telemetry</div>
+            <p style="margin:4px 0 0; font-size:0.84rem; line-height:1.55;">
+              Your saved charts, pinned notes, and recent history stay locally in your own browser (<code>localStorage</code>) with no signup required. During controlled beta, chart submissions, dream lookups, and card clarity votes send lightweight anonymous telemetry to help refine explanations and fix confusing spots.
+            </p>
+          </div>
+
+          <button type="button" class="btn-primary" id="btn-drawer-done">← Return to My Reading</button>
+        `
+      };
+    }
+
     return null;
   }
 
@@ -3240,6 +3389,7 @@
     `;
 
     document.getElementById('milan-container').innerHTML = `
+      ${renderAboutSectionStrip('milan')}
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
           <span>💞 Two-Person 36-Point Kundali Milan (Compatibility Match)</span>
@@ -4198,6 +4348,7 @@
     ];
 
     container.innerHTML = `
+      ${renderAboutSectionStrip('numerology')}
       <div class="card" style="margin-bottom:14px; border-left:4px solid var(--saffron);">
         <div class="card-title">
           <span>🔢 Numbers &amp; Lo Shu Grid (Why This Page Is Here)</span>
@@ -4237,6 +4388,7 @@
     const pk = lk.pakkaAndSleepingOverview || {};
 
     container.innerHTML = `
+      ${renderAboutSectionStrip('lalkitab')}
       <div class="card-elevated" style="margin-bottom:18px;">
         <div class="card-title">
           <span>📕 Lal Kitab — House-Centric Kundali, Karmic Debts (Rin) &amp; Upay</span>
@@ -4558,6 +4710,7 @@
     `;
 
     container.innerHTML = `
+      ${renderAboutSectionStrip('dream')}
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
           <span>
