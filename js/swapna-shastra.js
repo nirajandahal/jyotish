@@ -19,7 +19,16 @@
     'Cow / Elephant / Dog',
     'Gold / Money',
     'Being Chased',
-    'Exam / Late'
+    'Exam / Late',
+    'Intimacy / Ex-Partner',
+    'Nudity / Public Exposure',
+    'Death / Dying / Funeral',
+    'Blood / Injury',
+    'Ghosts / Sleep Paralysis',
+    'Pregnancy / Birth',
+    'Bathroom / Filth',
+    'Theft / Arrest / Crime',
+    'Alcohol / Loss of Control'
   ];
 
   const PRAHAR_OPTIONS = [
@@ -290,7 +299,7 @@
       upay: 'Tidy one corner of your bedroom or workspace today.'
     },
     {
-      id: 'blood', title: 'Blood / Wound / Injury (Rakta)',
+      id: 'blood', chip: 'Blood / Injury', title: 'Blood / Wound / Injury (Rakta)',
       stems: ['blood', 'bleed', 'wound', 'cut', 'injury', 'hurt', 'scar'],
       grahas: ['Mars'], dosha: 'Mangala / Vitality Alert',
       simplePeaceful: 'Healing wounds symbolize recovering strength after an emotionally draining period.',
@@ -344,11 +353,11 @@
       upay: 'Light a lamp/candle in the evening and break decisions into small steps.'
     },
     {
-      id: 'death', title: 'Funeral / Death / Rebirth (Mrityu / Mukti)',
-      stems: ['death', 'dying', 'died', 'funeral', 'coffin', 'cremat', 'grave'],
+      id: 'death', chip: 'Death / Dying / Funeral', title: 'Funeral / Death / Rebirth (Mrityu / Mukti)',
+      stems: ['death', 'dying', 'died', 'dead', 'funeral', 'coffin', 'cremat', 'grave', 'corpse'],
       grahas: ['Saturn', 'Ketu'], dosha: '8th-Bhava Transformation',
       simplePeaceful: 'In dream psychology and Swapna Shastra, death almost never means literal harm—it symbolizes ending an old habit and starting fresh.',
-      simpleAnxious: 'Seeing death can feel jarring, yet classically it marks the closure of a stressful cycle and renewed longevity.',
+      simpleAnxious: 'Seeing death or dying can feel scary, yet classically it marks the closure of a stressful chapter and renewed vitality—never a literal omen.',
       pandit: 'Paradoxically, classical Swapna Shastra interprets seeing one’s own death or a peaceful funeral as longevity (Ayur Vriddhi) and shedding old karma.',
       upay: 'Take a refreshing morning bath, thank life for renewal, and release an old grudge.'
     },
@@ -486,6 +495,69 @@
       simpleAnxious: 'Swarming insects mirror tiny daily annoyances piling up—tackle small clutter one piece at a time.',
       pandit: 'Tasting honey or seeing busy hives signals steady earned sweetness; swarms advise patience with petty friction.',
       upay: 'Clear small nagging chores today for instant mental relief.'
+    },
+    {
+      id: 'intimacy', chip: 'Intimacy / Ex-Partner', title: 'Intimacy, Romance, Ex-Partner or Cheating (Kama / Rati)',
+      stems: ['sex', 'kiss', 'intimacy', 'intimate', 'lover', 'ex', 'cheat', 'cheating', 'affair', 'romance', 'bed'],
+      grahas: ['Venus', 'Mars', 'Rahu'], dosha: 'Shukra-Kama & Unspoken Desire',
+      simplePeaceful: 'Dreams about intimacy or an old partner reflect your emotional desire for deeper connection, closeness, or integrating a quality you admired in someone.',
+      simpleAnxious: 'Dreaming of cheating or an ex usually mirrors insecurity, fear of losing trust, or an unresolved emotional loose end—not a literal prophecy.',
+      pandit: 'Swapna Shastra links Kama dreams to Venusian vitality, unmet creative/emotional longing, or Rahu-Moon sensory restlessness when inner boundaries seek clarity.',
+      upay: 'Journal honestly about what emotional need feels unmet, and practice open communication without guilt.'
+    },
+    {
+      id: 'nudity', chip: 'Nudity / Public Exposure', title: 'Nudity / Being Exposed in Public (Vastra-Heena)',
+      stems: ['naked', 'nude', 'nudity', 'undress', 'exposed', 'embarrassed', 'no clothes'],
+      grahas: ['Saturn', 'Mercury'], dosha: 'Lajja / Vulnerability Signal',
+      simplePeaceful: 'Feeling unbothered while bare in a dream symbolizes honesty, authenticity, and dropping a social mask you no longer need.',
+      simpleAnxious: 'Suddenly realizing you are undressed in public is one of the most common stress dreams—it simply reflects vulnerability or imposter syndrome before a big step.',
+      pandit: 'Classical texts associate loss of garments in public with fear of social scrutiny (Lajja Bhava) or needing stronger preparation before speaking/leading.',
+      upay: 'Remind yourself no one watches you as harshly as your own inner critic, and prepare calmly for upcoming tasks.'
+    },
+    {
+      id: 'ghosts', chip: 'Ghosts / Sleep Paralysis', title: 'Ghosts, Shadow Figures & Sleep Paralysis (Bhuta / Tamas)',
+      stems: ['ghost', 'spirit', 'demon', 'monster', 'witch', 'haunted', 'paralysis', 'paralyzed', 'cant move', 'possessed'],
+      grahas: ['Saturn', 'Rahu', 'Ketu'], dosha: 'Tamas / Nervous System Fatigue',
+      simplePeaceful: 'Facing a spooky shadow calmly means you are outgrowing an old irrational fear or inherited superstition.',
+      simpleAnxious: 'Sleep paralysis or shadow figures feel intense because your mind wakes faster than your muscles during deep REM fatigue or heavy stress—they cannot harm you.',
+      pandit: 'Swapna Shastra relates dark apparitions to aggravated Rahu-Moon Tamas or erratic sleep schedules; morning light and sattvic routine dissolve it swiftly.',
+      upay: 'Avoid heavy late-night meals or doomscrolling, wash hands/face with cool water, and sleep slightly earlier tonight.'
+    },
+    {
+      id: 'pregnancy', chip: 'Pregnancy / Birth', title: 'Pregnancy, Labor or Miscarriage (Garbha / Srijana)',
+      stems: ['pregnant', 'pregnancy', 'miscarriage', 'labor', 'giving birth', 'womb', 'newborn'],
+      grahas: ['Jupiter', 'Venus', 'Moon'], dosha: 'Srijana (Creative Incubation)',
+      simplePeaceful: 'Dreaming of pregnancy or birth—for anyone, any gender—usually symbolizes a big new project, business idea, or personal chapter growing inside you.',
+      simpleAnxious: 'Fear around pregnancy or losing a pregnancy often mirrors anxiety over a delayed plan, creative self-doubt, or fear of big new responsibility.',
+      pandit: 'In classical symbolism, Garbha represents Guru-Chandra creative fruition taking shape slowly in the 5th Bhava before visible worldly birth.',
+      upay: 'Give your new plans patient breathing room instead of rushing immediate perfection.'
+    },
+    {
+      id: 'filth', chip: 'Bathroom / Filth', title: 'Bathroom, Excrement, Vomit or Filth (Mala / Shuddhi)',
+      stems: ['toilet', 'bathroom', 'poop', 'feces', 'urine', 'pee', 'dirty', 'filth', 'sewage', 'vomit', 'puke', 'mud'],
+      grahas: ['Saturn', 'Rahu'], dosha: 'Shuddhi & Paradoxical Gain',
+      simplePeaceful: 'Ironically, using a bathroom or clearing filth in dreams often marks healthy emotional detox—letting go of awkward guilt or toxic stress.',
+      simpleAnxious: 'Overflowing or dirty bathrooms reflect feeling embarrassed, overwhelmed by someone else’s mess, or needing private personal space.',
+      pandit: 'Surprisingly, classical Swapna Shastra reads stepping in filth or purging cleanly as unexpected wealth inflow (Dhana-prapti) and clearing stubborn 6th/8th-house negativity.',
+      upay: 'Declutter one neglected drawer or space and let go of stale self-blame.'
+    },
+    {
+      id: 'crime', chip: 'Theft / Arrest / Crime', title: 'Theft, Crime, Jail or Being Arrested (Chora / Bandhana)',
+      stems: ['steal', 'stole', 'theft', 'thief', 'rob', 'jail', 'prison', 'arrest', 'crime', 'kill', 'murder', 'weapon'],
+      grahas: ['Mars', 'Saturn', 'Rahu'], dosha: 'Bandhana / Boundary Tension',
+      simplePeaceful: 'Stopping a thief or escaping confinement signals reclaiming your time, confidence, or healthy boundaries.',
+      simpleAnxious: 'Being robbed, falsely arrested, or acting out anger in a dream reflects suppressed frustration, guilt, or feeling drained by unfair obligations.',
+      pandit: 'Texts connect theft or Bandhana dreams with Mars-Saturn friction in 6th/12th themes—urging guarded finances, legal clarity, and calm self-restraint.',
+      upay: 'Review passwords/budgets calmly and say no to one commitment that drains you.'
+    },
+    {
+      id: 'intoxication', chip: 'Alcohol / Loss of Control', title: 'Alcohol, Intoxication or Losing Control (Mada / Rahu)',
+      stems: ['alcohol', 'drunk', 'wine', 'beer', 'liquor', 'smoke', 'smoking', 'drug', 'hangover', 'dizzy'],
+      grahas: ['Rahu', 'Venus'], dosha: 'Rahu Sensory Clouding',
+      simplePeaceful: 'Refusing a drink or feeling sober inside chaos indicates growing emotional discipline and clear self-control.',
+      simpleAnxious: 'Feeling dizzy or intoxicated in a dream mirrors mental burnout or wanting an escape from heavy responsibilities right now.',
+      pandit: 'Mada (intoxication) in Swapna Shastra signals Rahu clouding Mercury clarity—calling for grounding habits, hydration, and honest rest.',
+      upay: 'Take a break from excess caffeine/screens today and get solid sleep.'
     }
   ];
 

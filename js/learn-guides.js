@@ -21,7 +21,9 @@
     { id: 'kundali', label: '☸ Kundali 101' },
     { id: 'yuti-drishti', label: '🔗 Yuti & Drishti' },
     { id: 'dasha', label: '⏳ Dasha Cycles' },
-    { id: 'panchang', label: '🌅 Panchang' },
+    { id: 'panchang', label: '🌅 Panchang & Daily' },
+    { id: 'varga', label: '◈ Varga & Transits' },
+    { id: 'yogas', label: '✦ Yogas & Strength' },
     { id: 'birth-numerology', label: '🔢 Birth Numerology' },
     { id: 'loshu', label: '⊞ Lo Shu Grid' },
     { id: 'name-numerology', label: '✍️ Name Numerology' },
@@ -659,6 +661,111 @@
                   <li><strong>Same Rashi / Different Nakshatra or Pada:</strong> Often cancels Nadi Dosha.</li>
                   <li><strong>Friendly Moon-Sign Lords (Graha Maitri = 5):</strong> Frequently neutralizes Bhakoot or Gana friction.</li>
                   <li><strong>Manglik (Kuja) Dosha:</strong> Often neutralized when both partners share Manglik energy, when Mars is dignified/in Own Sign, or receives benefic Jupiter's gaze!</li>
+                </ul>
+              </div>
+            </div>
+          `
+        };
+      }
+
+      case 'varga': {
+        const gochar = state.gocharData;
+        const d9Asc = Lore.RASHIS[k.vargas.D9.ascSign];
+        const d10Asc = Lore.RASHIS[k.vargas.D10.ascSign];
+        const vargottamaList = Lore.PLANET_ORDER.filter((pid) => k.planets[pid].isVargottama);
+        const gocharNote = gochar
+          ? `Currently, transit Jupiter (H${gochar.trJupH}) and Saturn (H${gochar.trSatH}) jointly spotlight House(s) <strong>${gochar.doubleTransitHouses.length ? gochar.doubleTransitHouses.map((h) => `H${h}`).join(' & ') : 'separate growth tracks'}</strong>, and Sade Sati status is <strong>${esc(gochar.sadeSati.phase)}</strong>.`
+          : 'Enable Live Gochar on the Chart or Varga page to see how today’s planets cross your natal houses.';
+        return {
+          kicker: 'Deep-Dive Charts & Live Sky · Shodashvarga & Gochar',
+          title: 'Varga (Divisional) Charts, Vargottama Strength & Live Transits',
+          inYourChart: `Your core <strong>D1 Birth Chart</strong> zooms into <strong>D9 Navamsa (${esc(d9Asc.id)} rising)</strong> for marriage &amp; inner soul maturity, and <strong>D10 Dasamsa (${esc(d10Asc.id)} rising)</strong> for career execution. ${vargottamaList.length ? `<strong>Vargottama standout(s):</strong> ${vargottamaList.join(', ')} sit in the same sign in both D1 and D9—magnifying steadiness.` : ''} ${gocharNote}`,
+          html: `
+            <div class="step-box guide-section-block">
+              <div class="step-box-label">1. Why One Birth Chart Splits Into 8 Zoomed Views</div>
+              <p>Your main <strong>D1 Kundali</strong> is like a wide-angle photograph of your entire life. Classical Jyotish zooms into each 30° sign by dividing it into smaller harmonic slices (called <strong>Vargas</strong>) so specific topics—like marriage depth, career execution, wealth style, or fixed assets—come into sharp focus.</p>
+            </div>
+
+            <div class="grid-2 guide-section-block">
+              <div class="step-box">
+                <div class="step-box-label">2. Core Divisional Charts (Everyday Meaning)</div>
+                <ul class="guide-list">
+                  <li><strong>D1 (Rashi):</strong> The root seed—overall life direction, body, and major patterns.</li>
+                  <li><strong>Chandra (Moon Chart):</strong> How you emotionally experience events, plus fallback chart if exact birth time is unknown.</li>
+                  <li><strong>D9 (Navamsa — 1/9th):</strong> The "fruit of the tree." Reveals true planetary strength, long-term relationship/marriage harmony, and second-half-of-life maturity.</li>
+                  <li><strong>D10 (Dasamsa — 1/10th):</strong> Career authority, workplace environment, reputation, and public achievements.</li>
+                </ul>
+              </div>
+              <div class="step-box">
+                <div class="step-box-label">3. Specialized Focus Charts &amp; Vargottama</div>
+                <ul class="guide-list">
+                  <li><strong>D2 (Hora):</strong> Wealth style—Sun Hora rewards independent drive; Moon Hora rewards diplomacy, service &amp; steadiness.</li>
+                  <li><strong>D4 (Chaturthamsa):</strong> Real estate, vehicles, roots, and long-term inner peace.</li>
+                  <li><strong>D7 (Saptamsa):</strong> Creative legacy, romance joy, children &amp; mentoring.</li>
+                  <li><strong>D12 (Dwadasamsa):</strong> Parents, elders, lineage patterns, and inherited strengths.</li>
+                  <li><strong>Vargottama Rule:</strong> Any planet occupying the exact same sign in D1 and D9 behaves like a tree with deep roots—resilient and reliable.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-box">
+              <div class="step-box-label">4. How Live Gochar (Transits), Sade Sati &amp; Double Transit Work</div>
+              <ul class="guide-list">
+                <li><strong>Gochar (Transits):</strong> Today’s real-time planets moving over your birth chart. They act like weather activating the climate of your active <strong>Dasha</strong>.</li>
+                <li><strong>Jupiter–Saturn Double Transit:</strong> When wise, expansive Jupiter and slow, structuring Saturn simultaneously aspect or sit in the same natal house, major real-world milestones (career shifts, marriage, home moves) frequently crystallize there.</li>
+                <li><strong>Sade Sati (7.5-Year Saturn Moon Cycle):</strong> Simply a season of emotional maturity, pruning distractions, and building honest foundations—not automatic doom!</li>
+              </ul>
+            </div>
+          `
+        };
+      }
+
+      case 'yogas': {
+        const { yogas, sav, jaimini } = k;
+        const sortedSav = [...sav.savByHouse].sort((a, b) => b.bindus - a.bindus);
+        const topHouses = sortedSav.slice(0, 3).map((c) => `H${c.house} (${c.bindus})`).join(', ');
+        const ak = jaimini.atmakaraka;
+        const dk = jaimini.karakas[jaimini.karakas.length - 1];
+        return {
+          kicker: 'Chart Powerhouses & Scorecards · Yogas, Ashtakavarga & Jaimini',
+          title: 'What Are Yogas, Doshas, SAV Bindus & Jaimini Karakas?',
+          inYourChart: `In your chart, our scanner found <strong>${yogas.length} active or cancelled planetary patterns (Yogas/Doshas)</strong>. Your strongest natural battery reservoirs (Sarvashtakavarga) are Houses <strong>${topHouses}</strong> (out of ${sav.totalBindus} total points). In Jaimini astrology, <strong>${esc(ak.planetId)}</strong> is your <strong>Soul Compass (Atmakaraka)</strong> and <strong>${esc(dk.planetId)}</strong> shows your <strong>Partner Archetype (Darakaraka)</strong>.`,
+          html: `
+            <div class="step-box guide-section-block" style="border-left:3.5px solid var(--saffron);">
+              <div class="step-box-label">0. First Things First: What Does "Yoga" Mean in Astrology?</div>
+              <p><strong>It has nothing to do with physical exercise!</strong> In Sanskrit, <em>Yoga</em> literally means <strong>"union"</strong> or <strong>"team-up."</strong> When two or more planets land in helpful positions relative to each other—like teammates passing a ball smoothly—astrologers call that pattern a <strong>Yoga</strong> (a natural talent, boost, or protection).</p>
+              <p style="margin-bottom:0;">When planets land in tense angles or sit isolated, it is called a <strong>Dosha</strong> (a pressure point asking for mindfulness—<strong>never a curse</strong>, and most Doshas get softened or cancelled by supportive planets nearby!).</p>
+            </div>
+
+            <div class="grid-2 guide-section-block">
+              <div class="step-box">
+                <div class="step-box-label">1. Complete Dictionary of Yogas &amp; Doshas Checked Here</div>
+                <ul class="guide-list">
+                  <li><strong>Gajakesari Yoga (Jupiter + Moon):</strong> "Elephant-Lion" team-up. Brings calm wisdom, public goodwill, and steady mentorship when Jupiter anchors the Moon.</li>
+                  <li><strong>Budhaditya Yoga (Sun + Mercury):</strong> Confidence + intellect working together for sharp writing, speaking, and problem-solving.</li>
+                  <li><strong>Pancha Mahapurusha Yogas (Hamsa, Malavya, Bhadra, Ruchaka, Shasha):</strong> Rare "Signature Strength" when a planet sits strongly in one of the 4 main pillar houses (1, 4, 7, 10).</li>
+                  <li><strong>Dhana Yoga:</strong> When money and luck houses connect—supporting financial building power.</li>
+                  <li><strong>Vipareeta Raja Yoga (Harsha, Sarala, Vimala):</strong> "Underdog / Comeback" strength—turning obstacles or unexpected shifts into resilience.</li>
+                  <li><strong>Neecha Bhanga Raja Yoga:</strong> A planet that starts out struggling gets rescued by strong support, often giving late-blooming mastery.</li>
+                  <li><strong>Kemadruma (Moon Alone Check):</strong> Checks if Moon sits between empty houses (2nd/12th); usually <em>Cancelled (Bhanga)</em> by anchor planets—turning solitude into strong independence.</li>
+                  <li><strong>Kuja / Mangal Dosha:</strong> Simply measures Mars passion &amp; directness in relationships; frequently mitigated by Jupiter or Mars's own sign.</li>
+                  <li><strong>Kaal Sarp Yoga:</strong> All 7 planets sitting on one side of Rahu–Ketu, producing intense single-minded ambition and major growth after age 36.</li>
+                </ul>
+              </div>
+              <div class="step-box">
+                <div class="step-box-label">2. Sarvashtakavarga (SAV) — Your 12-House Battery Score</div>
+                <p>Ashtakavarga converts all planetary relationships into a clean point score (<strong>Bindus</strong>, totaling 337 across 12 houses):</p>
+                <ul class="guide-list">
+                  <li><strong>30+ Bindus:</strong> High natural reserve—events here flow easily and handle rough transits smoothly.</li>
+                  <li><strong>25–29 Bindus:</strong> Balanced, reliable everyday performance.</li>
+                  <li><strong>Under 25 Bindus:</strong> Sensitive area asking for steady preparation and patience during busy seasons.</li>
+                </ul>
+                <div class="step-box-label" style="margin-top:12px;">3. Jaimini Chara Karakas (Degree-Based Roles)</div>
+                <p style="margin-bottom:6px;">Ranks planets purely by their degree progress inside a sign (0°–30°):</p>
+                <ul class="guide-list">
+                  <li><strong>Atmakaraka (Highest Degree):</strong> Your core soul theme and lifelong personal growth edge.</li>
+                  <li><strong>Amatyakaraka (2nd Highest):</strong> Your primary career skill and livelihood engine.</li>
+                  <li><strong>Darakaraka (Lowest Degree):</strong> The personality qualities you attract and learn through in close partnerships.</li>
                 </ul>
               </div>
             </div>

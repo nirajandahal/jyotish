@@ -130,20 +130,20 @@
       });
     }
 
-    // Build SVG markup with 4-Color Aspect Arrowhead Markers
+    // Build SVG markup with Crisp Directional Dart Arrowheads (userSpaceOnUse + Halo)
     let svg = `<svg class="kundali-svg" viewBox="-34 -12 508 464" xmlns="http://www.w3.org/2000/svg" aria-label="North Indian Kundali Chart">
       <defs>
-        <marker id="arrow-supportive" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+        <marker id="arrow-supportive" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#10B981" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
         </marker>
-        <marker id="arrow-karmic" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED" />
+        <marker id="arrow-karmic" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#7C3AED" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
         </marker>
-        <marker id="arrow-friction" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+        <marker id="arrow-friction" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#DC2626" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
         </marker>
-        <marker id="arrow-shadow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891B2" />
+        <marker id="arrow-shadow" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#0891B2" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
         </marker>
       </defs>`;
 
@@ -251,36 +251,56 @@
           const dx = toG.cx - fromG.cx;
           const dy = toG.cy - fromG.cy;
           const len = Math.hypot(dx, dy) || 1;
-          // Unit normal perpendicular to chord
+          // Unit normal perpendicular to chord so parallel multi-planet arcs never collide
           const nx = -dy / len;
           const ny = dx / len;
-          const baseCurve = vec.incoming ? -22 : 20;
-          const spread = (idx - (group.length - 1) / 2) * 26;
+          const baseCurve = vec.incoming ? -26 : 24;
+          const spread = (idx - (group.length - 1) / 2) * 28;
           const offsetMag = baseCurve + spread;
           const mx = (fromG.cx + toG.cx) / 2 + nx * offsetMag;
           const my = (fromG.cy + toG.cy) / 2 + ny * offsetMag;
 
-          // Pull endpoints slightly inward from exact centroids so arrowhead & ring are crisp
-          const padS = 10;
-          const padE = 14;
-          const sx = fromG.cx + (dx / len) * padS;
-          const sy = fromG.cy + (dy / len) * padS;
-          const ex = toG.cx - (dx / len) * padE;
-          const ey = toG.cy - (dy / len) * padE;
+          // Pull endpoints along the actual curve tangents so origin dot sits cleanly inside FROM house
+          // and arrowhead stops cleanly inside TO house without burying text
+          const sdx = mx - fromG.cx;
+          const sdy = my - fromG.cy;
+          const slen = Math.hypot(sdx, sdy) || 1;
+          const edx = toG.cx - mx;
+          const edy = toG.cy - my;
+          const elen = Math.hypot(edx, edy) || 1;
+
+          const padS = 14;
+          const padE = 18;
+          const sx = fromG.cx + (sdx / slen) * padS;
+          const sy = fromG.cy + (sdy / slen) * padS;
+          const ex = toG.cx - (edx / elen) * padE;
+          const ey = toG.cy - (edy / elen) * padE;
 
           const dash = vec.dashed ? '5 4' : 'none';
-          const opacity = vec.incoming ? '0.68' : (aspectDisplayMode === 'all' ? '0.52' : '0.92');
-          const sw = vec.incoming ? '1.7' : (aspectDisplayMode === 'all' ? '1.5' : '2.2');
-          svg += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${vec.color}" stroke-width="${sw}" stroke-opacity="${opacity}" stroke-dasharray="${dash}" marker-end="url(#arrow-${vec.category})" />`;
+          const opacity = vec.incoming ? '0.82' : (aspectDisplayMode === 'all' ? '0.62' : '0.94');
+          const sw = vec.incoming ? '1.9' : (aspectDisplayMode === 'all' ? '1.6' : '2.3');
+          const catTitle = vec.category === 'supportive' ? 'Good / Supportive' : (vec.category === 'karmic' ? 'Effort / Karmic' : (vec.category === 'friction' ? 'Challenging / Drive' : 'Sudden / Unconventional'));
+          const pAbbr = (Lore.PLANETS[vec.planet] && Lore.PLANETS[vec.planet].abbr) || vec.planet.slice(0, 2);
 
-          // Aspect-number badge on curved arc midpoint (drawn in selected mode, plus non-cluttered in all mode)
+          svg += `<g class="chart-aspect-vec">`;
+          svg += `<title>${vec.planet} (H${vec.from}) → ${vec.offsetShort} ${catTitle} gaze into H${vec.to}</title>`;
+          // Subtle white halo underneath for crisp visibility across polygon lines
+          svg += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="var(--bg-surface)" stroke-width="${(Number(sw) + 2.2).toFixed(1)}" stroke-opacity="0.65" stroke-linecap="round" />`;
+          // Colored directional arrow path
+          svg += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${vec.color}" stroke-width="${sw}" stroke-opacity="${opacity}" stroke-dasharray="${dash}" stroke-linecap="round" marker-end="url(#arrow-${vec.category})" />`;
+          // Origin anchor dot inside FROM house so user immediately sees where the arrow starts
+          svg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.1" fill="${vec.color}" stroke="#FFFFFF" stroke-width="1.3" />`;
+
+          // Planet + Aspect badge on curve arc (always clear in selected mode, and clean when uncrowded in all mode)
           if (aspectDisplayMode !== 'all' || group.length <= 2) {
-            const t = vec.incoming ? 0.42 : 0.56;
+            const t = vec.incoming ? 0.44 : 0.56;
             const bx = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * mx + t * t * ex;
             const by = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * my + t * t * ey;
-            svg += `<rect x="${(bx - 11).toFixed(1)}" y="${(by - 7).toFixed(1)}" width="22" height="14" rx="7" fill="${vec.color}" fill-opacity="0.94" />`;
-            svg += `<text x="${bx.toFixed(1)}" y="${(by + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">${vec.offsetShort}</text>`;
+            const pillLabel = aspectDisplayMode === 'all' ? `${pAbbr} ${vec.offsetShort}` : `${pAbbr} ${vec.offsetShort}`;
+            svg += `<rect x="${(bx - 18).toFixed(1)}" y="${(by - 7.5).toFixed(1)}" width="36" height="15" rx="7.5" fill="${vec.color}" stroke="#FFFFFF" stroke-width="0.9" fill-opacity="0.96" />`;
+            svg += `<text x="${bx.toFixed(1)}" y="${(by + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="700" fill="#FFFFFF">${pillLabel}</text>`;
           }
+          svg += `</g>`;
         });
       });
       svg += `</g>`;

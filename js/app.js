@@ -176,7 +176,23 @@
     aspectFilters: { supportive: true, karmic: true, friction: true, shadow: true },
     aspectDisplayMode: 'selected',
     houseNavHistory: [],
-    activeTab: 'kundali',
+    activeTab: 'story',
+    entryMode: 'workspace',
+    storyQuestion: 'career',
+    storyLockedHouse: null,
+    fdCalMode: 'ad',
+    fdGoal: 'story',
+    fdShowcaseTab: 'chart',
+    fdShowcaseRashi: null,
+    fdShowcaseDream: 'snake',
+    fdPreviewKundali: null,
+    fdPreviewBirthNum: null,
+    fdPreviewName: '',
+    fdPreviewIsCustom: false,
+    fdPreviewUnknownTime: false,
+    igStoryOpen: false,
+    igStoryIndex: 0,
+    igStoryPaused: false,
     simpleTopicTab: 'overview',
     selectedDailyRashi: 0,
     activeChartVarga: 'D1',
@@ -669,6 +685,8 @@
     const cityObj = Eph.CITY_PRESETS.find((c) => c.id === b.cityId);
     const cityLabel = cityObj ? cityObj.name.split(',')[0] : `${b.lat.toFixed(2)}, ${b.lon.toFixed(2)}`;
     document.getElementById('profile-summary-name').textContent = b.name;
+    const hdrProfileName = document.getElementById('header-profile-name');
+    if (hdrProfileName) hdrProfileName.textContent = b.name;
     const timeLabel = b.unknownTime ? 'Noon / Moon Chart' : `${pad(b.hour)}:${pad(b.minute)}`;
     const lagnaLabel = b.unknownTime
       ? `Moon Chart (${state.kundali.planets.Moon.rashi.id})`
@@ -680,6 +698,7 @@
   }
 
   function renderAllPanels() {
+    UI.renderStoryPanel(state);
     UI.renderDailyPanel(state);
     UI.renderKundaliPanel(state);
     UI.renderDashaPanel(state);
@@ -692,6 +711,9 @@
     UI.renderEncyclopediaPanel(state);
     UI.renderNewsAndApiPanel(state);
     UI.renderBirthEditorPreview(state);
+    if (state.entryMode === 'frontdoor') {
+      UI.renderFrontDoorShowcase(state);
+    }
   }
 
   function buildKundaliSummaryPayload() {
@@ -799,6 +821,230 @@
     }
   }
 
+  function setEntryMode(entry) {
+    state.entryMode = entry === 'frontdoor' ? 'frontdoor' : 'workspace';
+    document.body.setAttribute('data-entry', state.entryMode);
+  }
+
+  function updateFrontDoorDobHint() {
+    const hint = document.getElementById('fd-dob-hint');
+    const yEl = document.getElementById('fd-dob-year');
+    const mEl = document.getElementById('fd-dob-month');
+    const dEl = document.getElementById('fd-dob-day');
+    if (!hint || !yEl || !mEl || !dEl) return;
+    const y = Number(yEl.value);
+    const m = Number(mEl.value);
+    const d = Number(dEl.value);
+    if (state.fdCalMode === 'bs') {
+      const ad = Eph.bsToAd(y, m, d);
+      const pad = (n) => String(n).padStart(2, '0');
+      hint.textContent = `= ${ad.year}-${pad(ad.month)}-${pad(ad.day)} A.D. · Astronomical Sankranti`;
+    } else {
+      const bs = Eph.adToBs(y, m, d);
+      hint.textContent = `= ${bs.year} ${bs.monthName} ${bs.day} B.S. (${bs.monthDevanagari})`;
+    }
+  }
+
+  function populateFrontDoorPickers(overrideInput) {
+    const b = overrideInput || state.birthInput || DEFAULT_BIRTH_INPUT;
+    const pad = (n) => String(n).padStart(2, '0');
+    const fdName = document.getElementById('fd-name');
+    if (fdName) fdName.value = (b.name && b.name !== 'Sample Chart') ? b.name : '';
+
+    const ySel = document.getElementById('fd-dob-year');
+    const mSel = document.getElementById('fd-dob-month');
+    const dSel = document.getElementById('fd-dob-day');
+    if (ySel && mSel && dSel) {
+      const cal = state.fdCalMode === 'bs' ? 'bs' : 'ad';
+      const disp = cal === 'bs' ? Eph.adToBs(b.year, b.month, b.day) : { year: b.year, month: b.month, day: b.day };
+      const minY = cal === 'bs' ? 1980 : 1923;
+      const maxY = cal === 'bs' ? 2092 : 2035;
+      let yOpts = '';
+      for (let y = maxY; y >= minY; y--) yOpts += `<option value="${y}">${y}</option>`;
+      ySel.innerHTML = yOpts;
+      mSel.innerHTML = cal === 'bs'
+        ? Eph.BS_MONTHS.map((bm, i) => `<option value="${i + 1}">${bm.name} (${bm.devanagari})</option>`).join('')
+        : AD_MONTH_NAMES.map((nm, i) => `<option value="${i + 1}">${nm} (${i + 1})</option>`).join('');
+      const safeY = Math.max(minY, Math.min(maxY, disp.year));
+      const safeM = Math.max(1, Math.min(12, disp.month));
+      ySel.value = String(safeY);
+      mSel.value = String(safeM);
+      const maxDays = cal === 'bs' ? Eph.getBsMonthDays(safeY, safeM) : new Date(safeY, safeM, 0).getDate();
+      let dOpts = '';
+      for (let d = 1; d <= maxDays; d++) dOpts += `<option value="${d}">${d}</option>`;
+      dSel.innerHTML = dOpts;
+      dSel.value = String(Math.max(1, Math.min(maxDays, disp.day)));
+      updateFrontDoorDobHint();
+    }
+
+    const hSel = document.getElementById('fd-tob-hour');
+    const minSel = document.getElementById('fd-tob-min');
+    const aSel = document.getElementById('fd-tob-ampm');
+    if (hSel && minSel && aSel) {
+      hSel.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${pad(i + 1)}</option>`).join('');
+      minSel.innerHTML = Array.from({ length: 60 }, (_, i) => `<option value="${i}">${pad(i)}</option>`).join('');
+      const hr24 = b.hour || 8;
+      hSel.value = String((hr24 % 12) === 0 ? 12 : (hr24 % 12));
+      minSel.value = String(b.minute || 0);
+      aSel.value = hr24 >= 12 ? 'PM' : 'AM';
+    }
+
+    const city = Eph.CITY_PRESETS.find((c) => c.id === b.cityId);
+    const fdCitySearch = document.getElementById('fd-city-search');
+    const fdCityHid = document.getElementById('fd-city');
+    if (fdCitySearch) fdCitySearch.value = city ? `${city.name} (${city.tzLabel})` : `${b.lat.toFixed(2)}, ${b.lon.toFixed(2)}`;
+    if (fdCityHid) fdCityHid.value = city ? city.id : 'custom';
+    const fdLat = document.getElementById('fd-lat');
+    const fdLon = document.getElementById('fd-lon');
+    const fdTz = document.getElementById('fd-tz');
+    if (fdLat) fdLat.value = b.lat;
+    if (fdLon) fdLon.value = b.lon;
+    if (fdTz) fdTz.value = formatTzOffset(b.tz);
+
+    const adBtn = document.getElementById('fd-cal-ad');
+    const bsBtn = document.getElementById('fd-cal-bs');
+    if (adBtn) adBtn.classList.toggle('active', state.fdCalMode === 'ad');
+    if (bsBtn) bsBtn.classList.toggle('active', state.fdCalMode === 'bs');
+  }
+
+  function refreshFrontDoorDays() {
+    const yEl = document.getElementById('fd-dob-year');
+    const mEl = document.getElementById('fd-dob-month');
+    const dSel = document.getElementById('fd-dob-day');
+    if (!yEl || !mEl || !dSel) return;
+    const y = Number(yEl.value);
+    const m = Number(mEl.value);
+    const curD = Number(dSel.value) || 1;
+    const maxDays = state.fdCalMode === 'bs' ? Eph.getBsMonthDays(y, m) : new Date(y, m, 0).getDate();
+    let dOpts = '';
+    for (let d = 1; d <= maxDays; d++) dOpts += `<option value="${d}">${d}</option>`;
+    dSel.innerHTML = dOpts;
+    dSel.value = String(Math.max(1, Math.min(maxDays, curD)));
+    updateFrontDoorDobHint();
+  }
+
+  function renderFdCitySuggestions(query) {
+    const box = document.getElementById('fd-city-suggestions');
+    if (!box) return;
+    const q = String(query || '').trim().toLowerCase();
+    const matches = q
+      ? Eph.CITY_PRESETS.filter((c) => c.name.toLowerCase().includes(q) || c.tzLabel.includes(q))
+      : Eph.CITY_PRESETS.slice(0, 10);
+    if (!matches.length) {
+      box.innerHTML = `<div class="muted" style="padding:10px 12px; font-size:0.8rem;">No matching city — open <strong>Advanced coordinates</strong> below to enter Lat/Lon.</div>`;
+    } else {
+      box.innerHTML = matches.slice(0, 10).map((c) => `
+        <button type="button" class="city-option" data-fd-city-pick="${c.id}" role="option">
+          <span>${c.name}</span>
+          <span class="font-mono muted" style="font-size:0.75rem;">${c.tzLabel}</span>
+        </button>
+      `).join('');
+    }
+    box.classList.add('open');
+  }
+
+  function applyFdCitySelection(cityId) {
+    const city = Eph.CITY_PRESETS.find((c) => c.id === cityId);
+    const box = document.getElementById('fd-city-suggestions');
+    if (box) box.classList.remove('open');
+    if (!city) return;
+    document.getElementById('fd-city').value = city.id;
+    document.getElementById('fd-city-search').value = `${city.name} (${city.tzLabel})`;
+    document.getElementById('fd-lat').value = city.lat;
+    document.getElementById('fd-lon').value = city.lon;
+    document.getElementById('fd-tz').value = city.tzLabel;
+  }
+
+  function readFrontDoorSnapshot() {
+    const yEl = document.getElementById('fd-dob-year');
+    const mEl = document.getElementById('fd-dob-month');
+    const dEl = document.getElementById('fd-dob-day');
+    if (!yEl || !mEl || !dEl) return { ...DEFAULT_BIRTH_INPUT };
+    const rawY = Number(yEl.value) || 1995;
+    const rawM = Number(mEl.value) || 5;
+    const rawD = Number(dEl.value) || 15;
+    let adYear = rawY, adMonth = rawM, adDay = rawD;
+    if (state.fdCalMode === 'bs') {
+      const conv = Eph.bsToAd(rawY, rawM, rawD);
+      adYear = conv.year; adMonth = conv.month; adDay = conv.day;
+    }
+    const unkEl = document.getElementById('fd-unknown-time');
+    const isUnknown = unkEl ? unkEl.checked : false;
+    let hr24 = 12, min = 0;
+    if (!isUnknown) {
+      const hEl = document.getElementById('fd-tob-hour');
+      const minEl = document.getElementById('fd-tob-min');
+      const aEl = document.getElementById('fd-tob-ampm');
+      const h12 = hEl ? (Number(hEl.value) || 8) : 8;
+      min = minEl ? (Number(minEl.value) || 0) : 30;
+      const ampm = aEl ? (aEl.value || 'AM') : 'AM';
+      hr24 = h12 % 12;
+      if (ampm === 'PM') hr24 += 12;
+    }
+    const latEl = document.getElementById('fd-lat');
+    const lonEl = document.getElementById('fd-lon');
+    const tzEl = document.getElementById('fd-tz');
+    const ayEl = document.getElementById('fd-ayanamsa');
+    const cityEl = document.getElementById('fd-city');
+    const nameEl = document.getElementById('fd-name');
+    const latNum = latEl ? parseFloat(latEl.value) : 27.7172;
+    const lonNum = lonEl ? parseFloat(lonEl.value) : 85.3240;
+    return {
+      rawName: nameEl ? nameEl.value.trim() : '',
+      input: {
+        name: (nameEl && nameEl.value.trim()) || 'My Reading',
+        year: adYear,
+        month: adMonth,
+        day: adDay,
+        hour: hr24,
+        minute: min,
+        second: 0,
+        unknownTime: isUnknown,
+        lat: Number.isFinite(latNum) ? latNum : 27.7172,
+        lon: Number.isFinite(lonNum) ? lonNum : 85.3240,
+        tz: tzEl ? parseTzOffset(tzEl.value) : 5.75,
+        ayanamsaMode: (ayEl && ayEl.value) || 'lahiri',
+        trueNode: false,
+        cityId: (cityEl && cityEl.value) || 'kathmandu'
+      }
+    };
+  }
+
+  function refreshFrontDoorLivePreview() {
+    const snap = readFrontDoorSnapshot();
+    const inp = snap.input;
+    const now = new Date();
+    const bsDate = Eph.adToBs(inp.year, inp.month, inp.day);
+    const bsNow = Eph.adToBs(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const birthNum = NumLK.calculateBirthNumerology(inp.year, inp.month, inp.day, null, {
+      calMode: state.fdCalMode === 'bs' ? 'bs' : 'ad',
+      bsDate,
+      bsNow
+    });
+    UI.renderFrontDoorLiveNumber(birthNum);
+
+    state.fdPreviewBirthNum = birthNum;
+    state.fdPreviewName = snap.rawName;
+    state.fdPreviewUnknownTime = Boolean(inp.unknownTime);
+    state.fdPreviewIsCustom = Boolean(
+      snap.rawName.length > 0 ||
+      inp.year !== DEFAULT_BIRTH_INPUT.year ||
+      inp.month !== DEFAULT_BIRTH_INPUT.month ||
+      inp.day !== DEFAULT_BIRTH_INPUT.day
+    );
+    state.fdPreviewKundali = Engine.analyzeKundali(inp);
+    if (state.panchang) {
+      UI.renderFrontDoorShowcase(state);
+    }
+  }
+
+  function readFrontDoorIntoState() {
+    const snap = readFrontDoorSnapshot();
+    state.calendarMode = state.fdCalMode;
+    state.numerologyCal = state.fdCalMode;
+    state.birthInput = snap.input;
+  }
+
   function setMode(newMode) {
     state.mode = newMode;
     document.body.setAttribute('data-mode', newMode);
@@ -808,8 +1054,10 @@
     if (advDetails && newMode === 'study') {
       advDetails.open = true;
     }
-    if (newMode === 'simple' && ['milan', 'varga', 'yogas'].includes(state.activeTab)) {
+    if (newMode === 'study' && state.activeTab === 'story') {
       setActiveTab('kundali');
+    } else if (newMode === 'simple' && ['daily', 'lalkitab', 'milan', 'varga', 'yogas', 'encyclopedia', 'news'].includes(state.activeTab)) {
+      setActiveTab('story');
     }
     if (newMode === 'simple' && state.encyclopediaTab !== 'guides') {
       state.encyclopediaTab = 'guides';
@@ -885,7 +1133,66 @@
     }, 1000);
   }
 
+  let igStoryTimer = null;
+
+  function stopIgStoryTimer() {
+    if (igStoryTimer) {
+      clearTimeout(igStoryTimer);
+      igStoryTimer = null;
+    }
+  }
+
+  function scheduleIgStoryAutoAdvance() {
+    stopIgStoryTimer();
+    if (!state.igStoryOpen || state.igStoryPaused || state.igStoryIndex >= 4) return;
+    igStoryTimer = setTimeout(() => {
+      if (!state.igStoryOpen || state.igStoryPaused) return;
+      if (state.igStoryIndex < 4) {
+        state.igStoryIndex += 1;
+        UI.renderIgStoryOverlay(state);
+        scheduleIgStoryAutoAdvance();
+      }
+    }, 8000);
+  }
+
+  function openIgStoryRecap(startIdx) {
+    state.igStoryIndex = Number.isInteger(startIdx) ? startIdx : 0;
+    state.igStoryOpen = true;
+    state.igStoryPaused = false;
+    UI.openIgStoryOverlay(state);
+    scheduleIgStoryAutoAdvance();
+  }
+
+  function closeIgStoryRecap() {
+    state.igStoryOpen = false;
+    stopIgStoryTimer();
+    UI.closeIgStoryOverlay();
+  }
+
   function bindEvents() {
+    // Brand Logo Click -> Return to Welcome / First Page
+    const brandHome = document.getElementById('btn-brand-home');
+    if (brandHome) {
+      const goHome = () => {
+        if (state.igStoryOpen) closeIgStoryRecap();
+        setBirthEditorOpen(false);
+        UI.closeReferenceDrawer();
+        UI.closeMobileHouseSheet();
+        state.fdCalMode = state.calendarMode === 'bs' ? 'bs' : 'ad';
+        populateFrontDoorPickers(state.birthInput);
+        setEntryMode('frontdoor');
+        refreshFrontDoorLivePreview();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      brandHome.addEventListener('click', goHome);
+      brandHome.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goHome();
+        }
+      });
+    }
+
     // Mode Switcher
     document.getElementById('btn-mode-simple').addEventListener('click', () => setMode('simple'));
     document.getElementById('btn-mode-study').addEventListener('click', () => setMode('study'));
@@ -910,6 +1217,24 @@
     const birthBackdrop = document.getElementById('birth-modal-backdrop');
     if (birthBackdrop) birthBackdrop.addEventListener('click', () => setBirthEditorOpen(false));
     document.addEventListener('keydown', (e) => {
+      if (state.igStoryOpen) {
+        if (e.key === 'Escape') {
+          closeIgStoryRecap();
+          return;
+        }
+        if (e.key === 'ArrowRight' && state.igStoryIndex < 4) {
+          state.igStoryIndex += 1;
+          UI.renderIgStoryOverlay(state);
+          scheduleIgStoryAutoAdvance();
+          return;
+        }
+        if (e.key === 'ArrowLeft' && state.igStoryIndex > 0) {
+          state.igStoryIndex -= 1;
+          UI.renderIgStoryOverlay(state);
+          scheduleIgStoryAutoAdvance();
+          return;
+        }
+      }
       if (e.key === 'Escape') {
         const panel = document.getElementById('birth-editor-panel');
         if (panel && !panel.hidden) setBirthEditorOpen(false);
@@ -1038,11 +1363,16 @@
       state.dashaPath = [];
       state.inspectedDashaKey = null;
       state.lockedHouse = null;
+      state.storyLockedHouse = null;
+      setEntryMode('workspace');
       recomputeAll(true);
       renderSavedProfilesUI();
       refreshCosmicNews();
       setBirthEditorOpen(false);
-      setActiveTab('kundali');
+      setActiveTab(state.mode === 'study' ? 'kundali' : (state.activeTab || 'story'));
+      if (state.mode !== 'study') {
+        openIgStoryRecap(0);
+      }
 
       ApiNews.submitToGoogleWebhook({
         action: 'compute_kundali',
@@ -1098,6 +1428,7 @@
       };
       state.hasSubmittedChart = true;
       state.activeChartVarga = 'D1';
+      setEntryMode('workspace');
       addChartToRecent(state.birthInput);
       writeStateIntoForm();
       saveProfileToStorage();
@@ -1105,16 +1436,173 @@
       state.dashaPath = [];
       state.inspectedDashaKey = null;
       state.lockedHouse = null;
+      state.storyLockedHouse = null;
       recomputeAll(true);
       setBirthEditorOpen(false);
-      setActiveTab('kundali');
+      setActiveTab(state.mode === 'study' ? 'kundali' : 'story');
     }
 
     document.getElementById('btn-sample-chart').addEventListener('click', loadSampleChartAndRender);
     const btnSampleInline = document.getElementById('btn-sample-chart-inline');
     if (btnSampleInline) btnSampleInline.addEventListener('click', loadSampleChartAndRender);
-    const btnPreviewSampleLanding = document.getElementById('btn-preview-sample-landing');
-    if (btnPreviewSampleLanding) btnPreviewSampleLanding.addEventListener('click', loadSampleChartAndRender);
+    const btnFdSample = document.getElementById('btn-fd-sample');
+    if (btnFdSample) btnFdSample.addEventListener('click', loadSampleChartAndRender);
+
+    const btnFdSkip = document.getElementById('btn-fd-skip');
+    if (btnFdSkip) {
+      btnFdSkip.addEventListener('click', () => {
+        state.hasSubmittedChart = true;
+        setEntryMode('workspace');
+        saveProfileToStorage();
+        setActiveTab(state.mode === 'study' ? 'kundali' : 'story');
+      });
+    }
+
+    const btnFdPandit = document.getElementById('btn-fd-pandit');
+    if (btnFdPandit) {
+      btnFdPandit.addEventListener('click', () => {
+        state.hasSubmittedChart = true;
+        setEntryMode('workspace');
+        setMode('study');
+        setActiveTab('kundali');
+      });
+    }
+
+    // Front Door Form Calendar Toggle, Goal Hook, Live Preview, City Search, Unknown Time & Submit
+    document.querySelectorAll('[data-fd-goal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.fdGoal = btn.getAttribute('data-fd-goal') || 'story';
+        document.querySelectorAll('[data-fd-goal]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        const ctaLabels = {
+          story: 'Reveal My Reading →',
+          career: 'Reveal My Career Reading →',
+          love: 'Reveal My Love Reading →',
+          numbers: 'Reveal My Numbers & Lo Shu →',
+          dream: 'Open Dream Decoder →'
+        };
+        const subBtn = document.getElementById('btn-fd-submit');
+        if (subBtn) subBtn.textContent = ctaLabels[state.fdGoal] || 'Reveal My Reading →';
+        if (state.fdGoal === 'dream') {
+          state.fdShowcaseTab = 'dream';
+          UI.renderFrontDoorShowcase(state);
+        } else if (state.fdShowcaseTab === 'dream') {
+          state.fdShowcaseTab = 'chart';
+          UI.renderFrontDoorShowcase(state);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-fd-cal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextCal = btn.getAttribute('data-fd-cal');
+        if (nextCal === state.fdCalMode) return;
+        const y = Number(document.getElementById('fd-dob-year').value) || 1995;
+        const m = Number(document.getElementById('fd-dob-month').value) || 5;
+        const d = Number(document.getElementById('fd-dob-day').value) || 15;
+        const conv = nextCal === 'bs' ? Eph.adToBs(y, m, d) : Eph.bsToAd(y, m, d);
+        state.fdCalMode = nextCal;
+        populateFrontDoorPickers({
+          ...state.birthInput,
+          year: nextCal === 'bs' ? Eph.bsToAd(conv.year, conv.month, conv.day).year : conv.year,
+          month: nextCal === 'bs' ? Eph.bsToAd(conv.year, conv.month, conv.day).month : conv.month,
+          day: nextCal === 'bs' ? Eph.bsToAd(conv.year, conv.month, conv.day).day : conv.day
+        });
+        refreshFrontDoorLivePreview();
+      });
+    });
+
+    const fdNameInput = document.getElementById('fd-name');
+    if (fdNameInput) fdNameInput.addEventListener('input', refreshFrontDoorLivePreview);
+
+    const fdYear = document.getElementById('fd-dob-year');
+    const fdMonth = document.getElementById('fd-dob-month');
+    const fdDay = document.getElementById('fd-dob-day');
+    if (fdYear) fdYear.addEventListener('change', () => { refreshFrontDoorDays(); refreshFrontDoorLivePreview(); });
+    if (fdMonth) fdMonth.addEventListener('change', () => { refreshFrontDoorDays(); refreshFrontDoorLivePreview(); });
+    if (fdDay) fdDay.addEventListener('change', () => { updateFrontDoorDobHint(); refreshFrontDoorLivePreview(); });
+
+    const fdHour = document.getElementById('fd-tob-hour');
+    const fdMin = document.getElementById('fd-tob-min');
+    const fdAmpm = document.getElementById('fd-tob-ampm');
+    if (fdHour) fdHour.addEventListener('change', refreshFrontDoorLivePreview);
+    if (fdMin) fdMin.addEventListener('change', refreshFrontDoorLivePreview);
+    if (fdAmpm) fdAmpm.addEventListener('change', refreshFrontDoorLivePreview);
+
+    const fdUnknown = document.getElementById('fd-unknown-time');
+    if (fdUnknown) {
+      fdUnknown.addEventListener('change', (e) => {
+        const wrap = document.getElementById('fd-tob-wrap');
+        if (wrap) wrap.classList.toggle('tob-selects-dimmed', e.target.checked);
+        refreshFrontDoorLivePreview();
+      });
+    }
+
+    const fdCitySearch = document.getElementById('fd-city-search');
+    if (fdCitySearch) {
+      fdCitySearch.addEventListener('focus', () => {
+        fdCitySearch.select();
+        renderFdCitySuggestions('');
+      });
+      fdCitySearch.addEventListener('input', (e) => renderFdCitySuggestions(e.target.value));
+      fdCitySearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const first = document.querySelector('#fd-city-suggestions [data-fd-city-pick]');
+          if (first && document.getElementById('fd-city-suggestions').classList.contains('open')) {
+            e.preventDefault();
+            applyFdCitySelection(first.getAttribute('data-fd-city-pick'));
+            refreshFrontDoorLivePreview();
+          }
+        }
+      });
+    }
+
+    const fdForm = document.getElementById('front-door-form');
+    if (fdForm) {
+      fdForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        readFrontDoorIntoState();
+        state.hasSubmittedChart = true;
+        state.activeChartVarga = state.birthInput.unknownTime ? 'Chandra' : 'D1';
+        state.nameNumInput = state.birthInput.name;
+        if (!state.dreamForm.nameEdited) state.dreamForm.name = state.birthInput.name;
+        state.dashaPath = [];
+        state.inspectedDashaKey = null;
+        state.lockedHouse = null;
+        state.storyLockedHouse = null;
+        if (state.fdGoal === 'career' || state.fdGoal === 'love') {
+          state.storyQuestion = state.fdGoal;
+        }
+        setEntryMode('workspace');
+        writeStateIntoForm();
+        saveProfileToStorage();
+        addChartToRecent(state.birthInput);
+        renderSavedProfilesUI();
+        recomputeAll(true);
+        if (state.kundali && state.kundali.planets.Jupiter) {
+          state.lockedHouse = state.kundali.planets.Jupiter.d1House;
+          state.storyLockedHouse = state.kundali.planets.Jupiter.d1House;
+          UI.renderKundaliPanel(state);
+          UI.renderStoryPanel(state);
+        }
+
+        let targetTab = state.mode === 'study' ? 'kundali' : 'story';
+        if (state.mode !== 'study') {
+          if (state.fdGoal === 'numbers') targetTab = 'numerology';
+          else if (state.fdGoal === 'dream') targetTab = 'dream';
+        }
+        setActiveTab(targetTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        openIgStoryRecap(0);
+
+        ApiNews.submitToGoogleWebhook({
+          action: 'compute_kundali',
+          birthInput: state.birthInput,
+          summary: buildKundaliSummaryPayload()
+        });
+      });
+    }
 
     // Reset to Default Profile
     document.getElementById('btn-reset-default').addEventListener('click', () => {
@@ -1235,7 +1723,106 @@
 
     // Global Click Delegation for Dynamic UI Elements
     document.addEventListener('click', async (ev) => {
+      // Instagram-Style Story Recap Overlay Controls & Deep-Link Exploration
+      if (ev.target.id === 'btn-replay-ig-story') {
+        openIgStoryRecap(0);
+        return;
+      }
+      if (ev.target.id === 'ig-story-overlay' || ev.target.id === 'btn-ig-close' || ev.target.id === 'btn-ig-skip-site') {
+        closeIgStoryRecap();
+        return;
+      }
+      if (ev.target.id === 'btn-ig-pause') {
+        state.igStoryPaused = !state.igStoryPaused;
+        UI.renderIgStoryOverlay(state);
+        scheduleIgStoryAutoAdvance();
+        return;
+      }
+      if (ev.target.id === 'btn-ig-prev') {
+        if (state.igStoryIndex > 0) {
+          state.igStoryIndex -= 1;
+          UI.renderIgStoryOverlay(state);
+          scheduleIgStoryAutoAdvance();
+        }
+        return;
+      }
+      if (ev.target.id === 'btn-ig-next') {
+        if (state.igStoryIndex < 4) {
+          state.igStoryIndex += 1;
+          UI.renderIgStoryOverlay(state);
+          scheduleIgStoryAutoAdvance();
+        }
+        return;
+      }
+      const igSlideBtn = ev.target.closest('[data-ig-slide]');
+      if (igSlideBtn) {
+        state.igStoryIndex = Number(igSlideBtn.getAttribute('data-ig-slide')) || 0;
+        UI.renderIgStoryOverlay(state);
+        scheduleIgStoryAutoAdvance();
+        return;
+      }
+      const igExploreBtn = ev.target.closest('[data-ig-explore]');
+      if (igExploreBtn) {
+        const dest = igExploreBtn.getAttribute('data-ig-explore');
+        closeIgStoryRecap();
+        if (dest === 'pandit') {
+          setMode('study');
+          setActiveTab('kundali');
+        } else if (dest) {
+          setActiveTab(dest);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Front Door Interactive Showcase Tabs, Rashi Mini-Picker, Dream Preview & City Pick
+      const fdShowTab = ev.target.closest('[data-fd-showcase-tab]');
+      if (fdShowTab) {
+        state.fdShowcaseTab = fdShowTab.getAttribute('data-fd-showcase-tab') || 'chart';
+        UI.renderFrontDoorShowcase(state);
+        return;
+      }
+      const fdRashiPick = ev.target.closest('[data-fd-rashi]');
+      if (fdRashiPick) {
+        state.fdShowcaseRashi = Number(fdRashiPick.getAttribute('data-fd-rashi'));
+        UI.renderFrontDoorShowcase(state);
+        return;
+      }
+      const fdDreamPick = ev.target.closest('[data-fd-dream]');
+      if (fdDreamPick) {
+        state.fdShowcaseDream = fdDreamPick.getAttribute('data-fd-dream') || 'snake';
+        UI.renderFrontDoorShowcase(state);
+        return;
+      }
+      if (ev.target.id === 'btn-fd-open-dream') {
+        const sym = Swapna.SYMBOL_DICT.find((s) => s.id === (state.fdShowcaseDream || 'snake'));
+        if (sym && sym.chip) {
+          state.dreamForm.selectedSymbols = [sym.chip];
+          state.dreamForm.dreamText = sym.stems && sym.stems[0] ? `Saw ${sym.stems[0]} in my dream` : '';
+          const nowJD = getNowJD();
+          const chain = state.kundali ? Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD) : [];
+          state.dreamResult = Swapna.analyzeDream(state.dreamForm, state.kundali, chain);
+        }
+        state.hasSubmittedChart = true;
+        setEntryMode('workspace');
+        UI.renderDreamPanel(state);
+        setActiveTab('dream');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
       // City autocomplete pick / outside click dismissal
+      const openModalTrigger = ev.target.closest('[data-open-birth-modal]');
+      if (openModalTrigger) {
+        setBirthEditorOpen(true);
+        return;
+      }
+      const fdCityPick = ev.target.closest('[data-fd-city-pick]');
+      if (fdCityPick) {
+        applyFdCitySelection(fdCityPick.getAttribute('data-fd-city-pick'));
+        refreshFrontDoorLivePreview();
+        return;
+      }
       const cityPick = ev.target.closest('[data-city-pick]');
       if (cityPick) {
         applyCitySelection(cityPick.getAttribute('data-city-pick'));
@@ -1244,6 +1831,8 @@
       if (!ev.target.closest('.city-autocomplete-wrap')) {
         const sugBox = document.getElementById('city-suggestions');
         if (sugBox) sugBox.classList.remove('open');
+        const fdSugBox = document.getElementById('fd-city-suggestions');
+        if (fdSugBox) fdSugBox.classList.remove('open');
       }
 
       // Glossary popover tap for mobile/touch users
@@ -1326,7 +1915,14 @@
         }
         return;
       }
-      // 0. Open In-Context "Read in Detail ->" Guide Drawer or Switch Guide Topic
+      // 0. Open In-Context "Read in Detail ->" Guide Drawer, Custom Detail Drawer, or Switch Guide Topic
+      const openDetailBtn = ev.target.closest('[data-open-detail]');
+      if (openDetailBtn) {
+        const detailKey = openDetailBtn.getAttribute('data-open-detail');
+        UI.openDetailDrawer(detailKey, state);
+        return;
+      }
+
       const openGuideBtn = ev.target.closest('[data-open-guide]');
       if (openGuideBtn) {
         const topic = openGuideBtn.getAttribute('data-open-guide');
@@ -1619,15 +2215,51 @@
         return;
       }
 
+      // My Story One-Tap Questions, Pulse Jump & Tab Switching
+      const storyQBtn = ev.target.closest('[data-story-q]');
+      if (storyQBtn) {
+        state.storyQuestion = storyQBtn.getAttribute('data-story-q');
+        UI.renderStoryPanel(state);
+        return;
+      }
+      const storyQJump = ev.target.closest('[data-story-q-jump]');
+      if (storyQJump) {
+        state.storyQuestion = storyQJump.getAttribute('data-story-q-jump');
+        UI.renderStoryPanel(state);
+        const qSec = document.getElementById('story-questions-section');
+        if (qSec && qSec.scrollIntoView) qSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      const storyJump = ev.target.closest('[data-story-jump]');
+      if (storyJump) {
+        const target = storyJump.getAttribute('data-story-jump');
+        if (target === 'chart') {
+          const sec = document.getElementById('story-chart-dasha-section');
+          if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
+      const switchTabBtn = ev.target.closest('[data-switch-tab]');
+      if (switchTabBtn) {
+        const targetTab = switchTabBtn.getAttribute('data-switch-tab');
+        if (targetTab) {
+          setActiveTab(targetTab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
       // 12. Shareable Triad Card Actions & URL Share Trigger
-      if (ev.target.id === 'btn-copy-whatsapp') {
+      const copyWaBtn = ev.target.id === 'btn-copy-whatsapp' ? ev.target : ev.target.closest('[data-action="copy-whatsapp"]');
+      if (copyWaBtn) {
         const nowJD = getNowJD();
         const chain = Engine.findActiveDashaChain(state.kundali.dashaRoot, nowJD);
         const v = Engine.buildSimpleProfileContent(state.kundali, chain[0], chain[1] || chain[0]).vibe;
         const waText = `✨ *${v.name} — My Cosmic Triad*\n• *Outer Vibe:* ${v.rising}\n• *Inner Mind:* ${v.moon}\n• *Birth Star:* ${v.star} (Syllable: ${v.namakshar})\n• *Current Chapter:* ${v.chapter}\n• *Vibe:* ${v.tagline}\n\nExplore your Kundali:\n${buildShareUrl()}`;
         try { if (navigator.clipboard) await navigator.clipboard.writeText(waText); } catch (_) {}
-        ev.target.textContent = '✓ WhatsApp Summary Copied!';
-        setTimeout(() => { ev.target.textContent = '💬 Copy WhatsApp Summary'; }, 2000);
+        const origText = copyWaBtn.textContent;
+        copyWaBtn.textContent = '✓ Summary Copied!';
+        setTimeout(() => { copyWaBtn.textContent = origText; }, 2000);
         return;
       }
 
@@ -1642,7 +2274,7 @@
         return;
       }
 
-      if (ev.target.id === 'btn-download-vibe') {
+      if (ev.target.id === 'btn-download-vibe' || ev.target.closest('[data-action="download-vibe"]')) {
         UI.downloadVibeCardPNG(state.kundali);
         return;
       }
@@ -2073,28 +2705,38 @@
         isFirstTimeVisitor = true;
       }
     }
+    if (isFirstTimeVisitor) {
+      setEntryMode('frontdoor');
+      state.activeTab = 'story';
+    } else {
+      setEntryMode('workspace');
+    }
     state.dreamForm.name = state.birthInput.name || '';
-    state.numSandbox = {
-      ...state.numSandbox,
-      name: state.birthInput.name || DEFAULT_BIRTH_INPUT.name,
-      year: state.birthInput.year,
-      month: state.birthInput.month,
-      day: state.birthInput.day
-    };
+    resetNumBrowserToChart();
     state.milanPerson1 = { ...state.birthInput };
     state.milanResult = Engine.calculateKundaliMilan(state.milanPerson1, state.milanPerson2);
     if (state.birthInput.unknownTime) state.activeChartVarga = 'Chandra';
     writeStateIntoForm();
+    populateFrontDoorPickers();
     renderSavedProfilesUI();
     renderRecentChipsUI();
     UI.renderPinnedDrawer(state);
     syncLandingVsProfileVisibility();
     bindEvents();
     recomputeAll(true);
-    setActiveTab(state.activeTab || 'kundali');
+    if (state.kundali && state.kundali.planets.Jupiter) {
+      if (!state.lockedHouse) state.lockedHouse = state.kundali.planets.Jupiter.d1House;
+      if (!state.storyLockedHouse) state.storyLockedHouse = state.kundali.planets.Jupiter.d1House;
+      UI.renderKundaliPanel(state);
+      UI.renderStoryPanel(state);
+    }
     if (isFirstTimeVisitor) {
-      const editBtn = document.getElementById('btn-toggle-birth-editor');
-      if (editBtn) editBtn.textContent = '✏️ Enter Your Details';
+      refreshFrontDoorLivePreview();
+    } else {
+      const initialTab = state.mode === 'study'
+        ? (state.activeTab === 'story' ? 'kundali' : state.activeTab)
+        : (state.activeTab || 'story');
+      setActiveTab(initialTab);
     }
     refreshCosmicNews();
     startNewsAutoRefreshTimer();
