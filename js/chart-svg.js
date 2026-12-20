@@ -355,8 +355,251 @@
     });
   }
 
+  /**
+   * Standard South Indian Fixed-Sign 4x4 Perimeter Square Chart
+   * Clockwise from top-left Pisces (11): Pi, Ar, Ta, Ge | Ca, Le | Vi, Li, Sc, Sg | Cp, Aq
+   */
+  const SOUTH_SIGN_CELLS = {
+    11: { x: 40,  y: 40 },
+    0:  { x: 130, y: 40 },
+    1:  { x: 220, y: 40 },
+    2:  { x: 310, y: 40 },
+    3:  { x: 310, y: 130 },
+    4:  { x: 310, y: 220 },
+    5:  { x: 310, y: 310 },
+    6:  { x: 220, y: 310 },
+    7:  { x: 130, y: 310 },
+    8:  { x: 40,  y: 310 },
+    9:  { x: 40,  y: 220 },
+    10: { x: 40,  y: 130 }
+  };
+
+  function renderSouthIndianChart(container, kundali, opts = {}) {
+    const vargaKey = opts.vargaKey || 'D1';
+    const varga = kundali.vargas[vargaKey] || kundali.vargas.D1;
+    const ascSign = varga.ascSign;
+    const lockedHouse = opts.lockedHouse || null;
+    const showGochar = Boolean(opts.showGochar && opts.gocharData);
+    const gocharData = opts.gocharData || null;
+    const aspectFilters = opts.aspectFilters || { supportive: true, karmic: true, friction: true, shadow: true };
+    const aspectDisplayMode = opts.aspectDisplayMode || 'selected';
+
+    // Map signIdx (0..11) -> houseNum (1..12) and resident planets
+    const signPlanets = {};
+    for (let s = 0; s < 12; s++) signPlanets[s] = [];
+    Lore.PLANET_ORDER.forEach((pid) => {
+      const vp = varga.planets[pid];
+      if (vp) signPlanets[vp.signIdx].push(kundali.planets[pid]);
+    });
+
+    const houseToGeom = (hNum) => {
+      const s = (ascSign + hNum - 1) % 12;
+      const cell = SOUTH_SIGN_CELLS[s];
+      return { cx: cell.x + 45, cy: cell.y + 45, signIdx: s };
+    };
+
+    const ownedHighlights = new Set();
+    const aspectVectors = [];
+    if (vargaKey === 'D1' && kundali.houses && kundali.houses[0] && kundali.houses[0].outgoingAspects) {
+      if (aspectDisplayMode === 'all') {
+        for (let h = 1; h <= 12; h++) {
+          kundali.houses[h - 1].outgoingAspects.forEach((out) => {
+            if (aspectFilters[out.aspectCategory] !== false) {
+              aspectVectors.push({
+                from: out.fromHouse, to: out.toHouse, category: out.aspectCategory,
+                color: out.aspectColor, dashed: out.aspectDashed, offsetShort: out.offsetShort,
+                planet: out.fromPlanet, incoming: false
+              });
+            }
+          });
+        }
+      } else if (lockedHouse) {
+        const lockedSign = (ascSign + lockedHouse - 1) % 12;
+        const lockedLord = Lore.RASHIS[lockedSign].ruler;
+        signPlanets[lockedSign].forEach((p) => {
+          if (p.funcNature) p.funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+        });
+        if (kundali.planets[lockedLord] && kundali.planets[lockedLord].funcNature) {
+          kundali.planets[lockedLord].funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+        }
+        kundali.houses[lockedHouse - 1].outgoingAspects.forEach((out) => {
+          if (aspectFilters[out.aspectCategory] !== false) {
+            aspectVectors.push({
+              from: out.fromHouse, to: out.toHouse, category: out.aspectCategory,
+              color: out.aspectColor, dashed: out.aspectDashed, offsetShort: out.offsetShort,
+              planet: out.fromPlanet, incoming: false
+            });
+          }
+        });
+        kundali.houses[lockedHouse - 1].incomingAspects.forEach((inc) => {
+          if (aspectFilters[inc.aspectCategory] !== false) {
+            aspectVectors.push({
+              from: inc.fromHouse, to: lockedHouse, category: inc.aspectCategory,
+              color: inc.aspectColor, dashed: inc.aspectDashed, offsetShort: inc.offsetShort,
+              planet: inc.fromPlanet, incoming: true
+            });
+          }
+        });
+      }
+    }
+
+    const gocharBySign = {};
+    if (showGochar && gocharData) {
+      for (let s = 0; s < 12; s++) gocharBySign[s] = [];
+      Lore.PLANET_ORDER.forEach((pid) => {
+        const tp = gocharData.transitHouses[pid];
+        if (tp) gocharBySign[tp.rashiIndex].push(tp);
+      });
+    }
+
+    let svg = `<svg class="kundali-svg south-indian-svg" viewBox="-16 -12 472 464" xmlns="http://www.w3.org/2000/svg" aria-label="South Indian Kundali Chart">
+      <defs>
+        <marker id="s-arrow-supportive" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#10B981" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
+        </marker>
+        <marker id="s-arrow-karmic" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#7C3AED" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
+        </marker>
+        <marker id="s-arrow-friction" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#DC2626" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
+        </marker>
+        <marker id="s-arrow-shadow" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#0891B2" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
+        </marker>
+      </defs>`;
+
+    // Center 2x2 info sanctuary (130, 130, 180x180)
+    const lagnaRashi = Lore.RASHIS[ascSign];
+    const centerTitle = opts.centerTitle || `${vargaKey} Chart`;
+    const centerSub = opts.centerSub || `${lagnaRashi.id} Asc`;
+    svg += `<rect x="130" y="130" width="180" height="180" fill="var(--bg-surface-inset)" stroke="var(--chart-stroke)" stroke-width="1.3" pointer-events="none" />`;
+    svg += `<text x="220" y="206" text-anchor="middle" dominant-baseline="middle" font-family="Cinzel, serif" font-size="14" font-weight="700" fill="var(--marigold-bright)" pointer-events="none">${centerTitle}</text>`;
+    svg += `<text x="220" y="228" text-anchor="middle" dominant-baseline="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="var(--text-secondary)" pointer-events="none">${centerSub}</text>`;
+    svg += `<text x="220" y="248" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--text-muted)" pointer-events="none">South Indian (Fixed)</text>`;
+
+    // 12 Fixed-Sign Squares
+    for (let s = 0; s < 12; s++) {
+      const cell = SOUTH_SIGN_CELLS[s];
+      const hNum = ((s - ascSign + 12) % 12) + 1;
+      const isAsc = s === ascSign;
+      const isLocked = lockedHouse === hNum;
+      const isOwned = ownedHighlights.has(hNum) && !isLocked;
+      const res = signPlanets[s];
+      const rashi = Lore.RASHIS[s];
+      const cls = `house-poly${isLocked ? ' locked' : ''}${isOwned ? ' owned-highlight' : ''}`;
+
+      svg += `<rect class="${cls}" x="${cell.x}" y="${cell.y}" width="90" height="90" data-house="${hNum}" />`;
+
+      // Traditional diagonal Ascendant corner slash in Lagna cell
+      if (isAsc) {
+        svg += `<line x1="${cell.x}" y1="${cell.y + 22}" x2="${cell.x + 22}" y2="${cell.y}" stroke="var(--saffron)" stroke-width="1.8" pointer-events="none" />`;
+        svg += `<text x="${cell.x + 7}" y="${cell.y + 9}" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="800" fill="var(--saffron)" pointer-events="none">As</text>`;
+      }
+
+      // Sign abbr top-right + House number bottom-right
+      svg += `<text class="chart-rashi-num" x="${cell.x + 83}" y="${cell.y + 12}" text-anchor="end" dominant-baseline="middle">${rashi.id.slice(0, 3)}</text>`;
+      svg += `<text class="chart-house-num" x="${cell.x + 83}" y="${cell.y + 80}" text-anchor="end" dominant-baseline="middle">H${hNum}</text>`;
+
+      if (res.length) {
+        const perRow = 2;
+        const rows = [];
+        for (let i = 0; i < res.length; i += perRow) rows.push(res.slice(i, i + perRow));
+        const rowStep = rows.length >= 3 ? 14 : 17;
+        const chipSize = res.length >= 4 ? 'font-size="11.2"' : 'font-size="13"';
+        const startY = (cell.y + 46) - ((rows.length - 1) * rowStep) / 2;
+        rows.forEach((row, rIdx) => {
+          const y = startY + rIdx * rowStep;
+          const span = row.map((p) => {
+            const tags = [];
+            if (p.retrograde && p.id !== 'Rahu' && p.id !== 'Ketu') tags.push('R');
+            if (p.combust) tags.push('C');
+            const suffix = tags.length ? `(${tags.join('')})` : '';
+            const c = p.aspectColor || '#10B981';
+            return `<tspan fill="${c}" ${chipSize} font-weight="700" class="chart-planet-chip" data-planet="${p.id}" data-house="${hNum}">●${p.info.abbr}${suffix}</tspan>`;
+          }).join(' ');
+          svg += `<text x="${cell.x + 45}" y="${y}" text-anchor="middle" dominant-baseline="middle">${span}</text>`;
+        });
+      }
+
+      if (showGochar && gocharBySign[s] && gocharBySign[s].length) {
+        const items = gocharBySign[s].map((tp) => Lore.PLANETS[tp.id].abbr).join(' ');
+        svg += `<text class="chart-transit-chip" x="${cell.x + 6}" y="${cell.y + 80}" text-anchor="start" dominant-baseline="middle">T:${items}</text>`;
+      }
+    }
+
+    // Crisp Directional Aspect Arrows across Perimeter Cells
+    if (aspectVectors.length) {
+      svg += `<g pointer-events="none">`;
+      aspectVectors.forEach((vec, idx) => {
+        const fg = houseToGeom(vec.from);
+        const tg = houseToGeom(vec.to);
+        const dx = tg.cx - fg.cx;
+        const dy = tg.cy - fg.cy;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const offset = (vec.incoming ? -18 : 18) + ((idx % 3) - 1) * 14;
+        const mx = (fg.cx + tg.cx) / 2 + nx * offset;
+        const my = (fg.cy + tg.cy) / 2 + ny * offset;
+        const sx = fg.cx + ((mx - fg.cx) / (Math.hypot(mx - fg.cx, my - fg.cy) || 1)) * 12;
+        const sy = fg.cy + ((my - fg.cy) / (Math.hypot(mx - fg.cx, my - fg.cy) || 1)) * 12;
+        const ex = tg.cx - ((tg.cx - mx) / (Math.hypot(tg.cx - mx, tg.cy - my) || 1)) * 16;
+        const ey = tg.cy - ((tg.cy - my) / (Math.hypot(tg.cx - mx, tg.cy - my) || 1)) * 16;
+        const dash = vec.dashed ? '5 4' : 'none';
+        const sw = vec.incoming ? '1.8' : '2.1';
+        svg += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${vec.color}" stroke-width="${sw}" stroke-opacity="0.86" stroke-dasharray="${dash}" marker-end="url(#s-arrow-${vec.category})" />`;
+        svg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.6" fill="${vec.color}" stroke="#FFFFFF" stroke-width="1.2" />`;
+      });
+      svg += `</g>`;
+    }
+
+    svg += `</svg>`;
+    container.innerHTML = svg;
+
+    container.querySelectorAll('.house-poly').forEach((poly) => {
+      const hNum = Number(poly.getAttribute('data-house'));
+      poly.addEventListener('mouseenter', (ev) => { if (opts.onHouseHover) opts.onHouseHover(hNum, ev, vargaKey); });
+      poly.addEventListener('mousemove', (ev) => { if (opts.onHouseMove) opts.onHouseMove(ev); });
+      poly.addEventListener('mouseleave', (ev) => {
+        const rel = ev.relatedTarget;
+        if (rel && rel.closest && rel.closest('[data-planet]')) return;
+        if (opts.onHouseLeave) opts.onHouseLeave();
+      });
+      poly.addEventListener('click', () => { if (opts.onHouseClick) opts.onHouseClick(hNum); });
+    });
+
+    container.querySelectorAll('[data-planet]').forEach((el) => {
+      const pid = el.getAttribute('data-planet');
+      const hNum = Number(el.getAttribute('data-house'));
+      el.addEventListener('mouseenter', (ev) => { if (opts.onPlanetHover) opts.onPlanetHover(pid, hNum, ev, vargaKey); });
+      el.addEventListener('mousemove', (ev) => { if (opts.onHouseMove) opts.onHouseMove(ev); });
+      el.addEventListener('mouseleave', (ev) => {
+        const rel = ev.relatedTarget;
+        if (rel && rel.closest && rel.closest('.house-poly')) {
+          const destH = Number(rel.closest('.house-poly').getAttribute('data-house'));
+          if (opts.onHouseHover && destH) opts.onHouseHover(destH, ev, vargaKey);
+          return;
+        }
+        if (opts.onHouseLeave) opts.onHouseLeave();
+      });
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (opts.onPlanetClick) opts.onPlanetClick(pid);
+      });
+    });
+  }
+
+  function renderChart(container, kundali, opts = {}) {
+    if (opts.chartStyle === 'south') {
+      return renderSouthIndianChart(container, kundali, opts);
+    }
+    return renderNorthIndianChart(container, kundali, opts);
+  }
+
   global.JyotishChartSVG = {
     renderNorthIndianChart,
+    renderSouthIndianChart,
+    renderChart,
     HOUSES_GEOM
   };
 })(window);

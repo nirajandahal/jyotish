@@ -18,18 +18,21 @@
   }
 
   const GUIDE_TOPICS = [
-    { id: 'kundali', label: '☸ Kundali 101' },
-    { id: 'yuti-drishti', label: '🔗 Yuti & Drishti' },
-    { id: 'dasha', label: '⏳ Dasha Cycles' },
-    { id: 'panchang', label: '🌅 Panchang & Daily' },
-    { id: 'varga', label: '◈ Varga & Transits' },
-    { id: 'yogas', label: '✦ Yogas & Strength' },
-    { id: 'birth-numerology', label: '🔢 Birth Numerology' },
-    { id: 'loshu', label: '⊞ Lo Shu Grid' },
-    { id: 'name-numerology', label: '✍️ Name Numerology' },
-    { id: 'lalkitab', label: '📕 Lal Kitab & Rin' },
-    { id: 'dream', label: '🌙 Swapna Shastra' },
-    { id: 'milan', label: '💞 Kundali Milan' }
+    { id: 'kundali', label: '☸ Kundali 101', shortDesc: 'Learn how the 12 fixed diamond houses (North) vs. 12 fixed signs (South), Ascendant, Moon Sign, and Birth Star work together in your chart.' },
+    { id: 'yuti-drishti', label: '🔗 Yuti & Drishti', shortDesc: 'Understand why planets sharing a house blend agendas (Yuti), how the 4 arrow colors map planetary gazes (Drishti), and how degree orbs decide intensity.' },
+    { id: 'dasha', label: '⏳ Vimshottari Dasha', shortDesc: 'Explore the gold-standard 120-year 9-planet life clock (Mahadasha → Prana) showing which houses and promises switch on right now.' },
+    { id: 'yogini', label: '🪷 Yogini Dasha', shortDesc: 'Master the fast 36-year 8-Yogini cycle widely trusted in Nepal & North India—how Mangala through Sankata map sharp real-life chapters.' },
+    { id: 'panchang', label: '🌅 Panchang & Outlooks', shortDesc: 'See how Tithi, Vara, Nakshatra, Abhijit Muhurat, Rahu Kaal, and Today/Week/Month Moon transits shape your daily and weekly momentum.' },
+    { id: 'varshaphal', label: '☀️ Varshaphal (Year)', shortDesc: 'Discover how your Annual Solar Return chart, Muntha house spotlight, and Year Lord (Varshesh) forecast the 12 months from birthday to birthday.' },
+    { id: 'varga', label: '◈ Varga & Gochar', shortDesc: 'Zoom past the main D1 chart into D9 (Marriage), D10 (Career), D2 (Wealth), D4 (Home), D7 (Creativity), D12 (Lineage) plus live Sade Sati & Double Transits.' },
+    { id: 'yogas', label: '✦ Yogas & Strength', shortDesc: 'Demystify Yogas (planetary team-ups), Dosha cancellations, 337-point Sarvashtakavarga scores, and Jaimini soul roles in plain English.' },
+    { id: 'ratna', label: '💎 Gemstones & Maitri', shortDesc: 'Learn how Vedic Ratna (gemstones, colors, metals, Rudrakshas) and 5-fold Panchadha Planetary Friendships are chosen safely from your Ascendant.' },
+    { id: 'birth-numerology', label: '🔢 Birth Numerology', shortDesc: 'Compare Mulank (Driver), Bhagyank (Life Path), Personal Year cycles, Master Numbers, and why A.D. vs. B.S. dates highlight complementary patterns.' },
+    { id: 'loshu', label: '⊞ Lo Shu Grid', shortDesc: 'Decode the 3×3 4-9-2 / 3-5-7 / 8-1-6 magic square, repeating numbers, and practical daily habits for missing planes.' },
+    { id: 'name-numerology', label: '✍️ Name Numerology', shortDesc: 'Compare Chaldean (1–8 sound compound numbers) vs. Pythagorean (Expression, Soul Urge, Personality) and how spelling tweaks align career.' },
+    { id: 'lalkitab', label: '📕 Lal Kitab & Rin', shortDesc: 'Understand Lal Kitab’s fixed 12-house template, Pakka Ghar seats, quiet ("sleeping") planets, Karmic Debts (Rin), and gentle Upay.' },
+    { id: 'dream', label: '🌙 Swapna Shastra', shortDesc: 'Explore the 4 night Prahars, emotional vs. reverse dream symbolism, planetary symbol links, and calming Swapna Shanti morning steps.' },
+    { id: 'milan', label: '💞 Kundali Milan', shortDesc: 'Breakdown of the 36-point Ashta Koota compatibility score, Manglik (Kuja) Dosha balance, and classical cancellation rules.' }
   ];
 
   const DASHA_ERA_GUIDE = [
@@ -105,9 +108,8 @@
           inYourChart: `In your chart, <strong>House 1 (Top Center Diamond)</strong> holds <strong>${esc(k.lagna.rashi.id)} (${esc(k.lagna.english || k.lagna.rashi.english)}, Sign #${k.lagna.signIdx + 1})</strong>, making <strong>${esc(k.lagna.lordId)}</strong> your Chart Ruler (Lagna Lord). Meanwhile, your emotional Moon sits in <strong>House ${k.planets.Moon.d1House} (${esc(k.planets.Moon.rashi.id)}, ${esc(k.planets.Moon.nakshatra.id)})</strong>, filtering your daily feelings through ${esc(k.houses[k.planets.Moon.d1House - 1].plainDomain)}.`,
           html: `
             <div class="step-box guide-section-block">
-              <div class="step-box-label">1. House Number vs. Sign (Rashi) Number — Clearing the #1 Confusion</div>
-              <p>In a <strong>North Indian diamond chart</strong>, the <strong>12 house boxes never move</strong>. The top-center diamond is always <strong>House 1 (Self &amp; Life Direction)</strong>, and counting counter-clockwise gives Houses 2 through 12.</p>
-              <p>The numbers written inside the corners (<strong>1–12</strong>) are NOT house numbers—they are <strong>Rashi (Zodiac Sign) numbers</strong>! Your birth time determines which sign sits in House 1, shifting every subsequent sign around the wheel.</p>
+              <div class="step-box-label">1. North vs. South Indian Chart &amp; House vs. Sign Number — Clearing the #1 Confusion</div>
+              <p>In a <strong>North Indian diamond chart</strong>, the <strong>12 house boxes never move</strong>: the top-center diamond is always <strong>House 1 (Self)</strong>, moving counter-clockwise to House 12, while corner numbers (<strong>1–12</strong>) mark Zodiac Signs (Rashis). In a <strong>South Indian square chart</strong>, the <strong>12 Signs never move</strong> (Pisces top-left, Aries top-second, moving clockwise) and your Ascendant (<strong>Asc</strong>) marks where House 1 begins!</p>
             </div>
 
             <div class="grid-2 guide-section-block">
@@ -295,12 +297,79 @@
               </div>
             </div>
 
-            <div class="step-box">
+            <div class="step-box guide-section-block">
               <div class="step-box-label">4. Complete 9-Planet Vimshottari Cycle (Always Fixed Order · 120 Years Total)</div>
               <div class="data-table-wrap" style="margin-top:8px;">
                 <table class="data-table">
                   <thead><tr><th>Mahadasha Lord</th><th>Duration</th><th>Core Life Era Focus</th></tr></thead>
                   <tbody>${dashaRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="step-box" style="border-left:3.5px solid var(--saffron);">
+              <div class="step-box-label">5. How Vimshottari Differs From Yogini Dasha (36-Year Cycle)</div>
+              <p style="margin:4px 0 8px;">Jyotish uses <strong>Vimshottari (120 years)</strong> for the big macro life chapters and <strong>Yogini (36 years)</strong> as a faster secondary clock—especially popular in Nepal and Northern India to confirm medium-term turning points.</p>
+              <button type="button" class="btn-secondary btn-compact" data-guide-topic="yogini" data-in-drawer="0">🪷 Open Full Yogini Dasha Guide →</button>
+            </div>
+          `
+        };
+      }
+
+      case 'yogini': {
+        const nowJD = global.JyotishEphemeris.toJulianDayUTC(
+          new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate(),
+          new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
+        );
+        const yRoot = k.yoginiRoot || Engine.buildYoginiDashaRoot(k.planets.Moon.siderealLon, k.jd, k.birthInput.tz);
+        const yChain = Engine.findActiveYoginiChain(yRoot, nowJD);
+        const activeY = yChain[0] || yRoot.periods[0];
+        const yArch = Engine.YOGINI_ARCHETYPES || {};
+        const yOrder = [
+          { name: 'Mangala', years: 1, planet: 'Moon' },
+          { name: 'Pingala', years: 2, planet: 'Sun' },
+          { name: 'Dhanya', years: 3, planet: 'Jupiter' },
+          { name: 'Bhramari', years: 4, planet: 'Mars' },
+          { name: 'Bhadrika', years: 5, planet: 'Mercury' },
+          { name: 'Ulka', years: 6, planet: 'Saturn' },
+          { name: 'Siddha', years: 7, planet: 'Venus' },
+          { name: 'Sankata', years: 8, planet: 'Rahu' }
+        ];
+        const yRows = yOrder.map((yo) => {
+          const info = yArch[yo.name] || {};
+          const isCur = activeY && activeY.yogini === yo.name;
+          return `
+            <tr ${isCur ? 'style="background:var(--saffron-soft);"' : ''}>
+              <td><strong>${esc(yo.name)}</strong>${isCur ? ' <span class="badge badge-saffron">ACTIVE</span>' : ''}</td>
+              <td>${esc(yo.planet)}</td>
+              <td class="font-mono">${yo.years} yr${yo.years > 1 ? 's' : ''}</td>
+              <td style="font-size:0.79rem;"><strong>${esc(info.vibe || '')}</strong><div class="muted">${esc(info.focus || '')}</div></td>
+            </tr>
+          `;
+        }).join('');
+
+        return {
+          kicker: 'Nepali & Classical Timing · 36-Year Yogini Dasha',
+          title: 'Yogini Dasha Explained: All 8 Cycles, Calculation & Practical Meaning',
+          inYourChart: `From your birth Moon in <strong>${esc(k.planets.Moon.nakshatra.id)}</strong> (Star #${k.planets.Moon.nakshatraIndex + 1}), your active Yogini sequence right now is <strong>${esc(yChain.map((c) => `${c.yogini} (${c.planet})`).join(' → '))}</strong>, running through <strong>${esc((yChain[1] || activeY).endLabel)}</strong>.`,
+          html: `
+            <div class="grid-2 guide-section-block">
+              <div class="step-box">
+                <div class="step-box-label">1. What Is Yogini Dasha?</div>
+                <p><strong>Yogini Dasha</strong> is a crisp <strong>36-year timing wheel</strong> attributed to Lord Shiva’s Shaiva-Agama tradition and widely relied upon by Jyotishis in Nepal, Kashi, and Northern India. Because the full cycle completes in 36 years (instead of 120), almost everyone experiences every Yogini twice or three times in one lifetime—making shifts very easy to feel and verify.</p>
+              </div>
+              <div class="step-box">
+                <div class="step-box-label">2. How Your Starting Yogini Is Computed</div>
+                <p>Take your birth <strong>Nakshatra number (1–27)</strong>, add <strong>3</strong>, and divide by <strong>8</strong> (using the remainder 1 = Mangala through 8/0 = Sankata). Your starting balance uses the exact remaining degree percentage of your birth Nakshatra—matching astronomical precision without guesswork.</p>
+              </div>
+            </div>
+
+            <div class="step-box">
+              <div class="step-box-label">3. Complete 8-Yogini Cycle Table (36 Years Total)</div>
+              <div class="data-table-wrap" style="margin-top:8px;">
+                <table class="data-table">
+                  <thead><tr><th>Yogini</th><th>Planet Ruler</th><th>Length</th><th>Meaning &amp; Practical Focus</th></tr></thead>
+                  <tbody>${yRows}</tbody>
                 </table>
               </div>
             </div>
@@ -773,9 +842,85 @@
         };
       }
 
+      case 'varshaphal': {
+        const yr = new Date().getFullYear();
+        const vf = (state.timeframeOutlook && state.timeframeOutlook.year) || Engine.calculateVarshaphal(k, yr);
+        const mRows = [
+          '1: Personal visibility, renewal & leadership', '2: Savings, family & clear speech',
+          '3: Courage, short travel & outreach', '4: Home comfort, property & inner peace',
+          '5: Creativity, learning & romance joy', '6: Disciplined health, service & overcoming rivals',
+          '7: Partnerships, contracts & public rapport', '8: Deep research, restructuring & quiet renewal',
+          '9: Fortune, mentors, long travel & Dharma', '10: Peak career rise, recognition & responsibility',
+          '11: Income gains, allies & milestone fulfillment', '12: Rest, foreign ventures, charity & clean budgeting'
+        ];
+        return {
+          kicker: `Annual Tajika System · Varshaphal ${vf.targetYear}`,
+          title: 'Varshaphal (Annual Solar Return), Muntha & Year Lord Explained',
+          inYourChart: `For <strong>${vf.targetYear} (Age ${vf.age})</strong>, your Sun returns to its exact birth degree on <strong>${esc(vf.returnDateLabel)}</strong>. Your <strong>Annual Rising Sign is ${esc(vf.varshaLagna.id)} (${esc(vf.varshaLagna.english)})</strong>, your <strong>Muntha sits in House ${vf.munthaHouse} (${esc(vf.munthaRashi.id)})</strong>, and your <strong>Year Lord (Varshesh) is ${esc(vf.varshesh)}</strong>.`,
+          html: `
+            <div class="grid-3 guide-section-block">
+              <div class="step-box">
+                <div class="step-box-label">1. Solar Return Chart</div>
+                <p>Unlike calendar Jan–Dec forecasts, Vedic <strong>Varshaphal (Tajika)</strong> casts a fresh birth chart for the exact minute each year when the transiting Sun hits the exact degree, minute, and second of your natal Sun—governing the next 12 months until your next birthday.</p>
+              </div>
+              <div class="step-box">
+                <div class="step-box-label">2. What Is Muntha?</div>
+                <p>Think of <strong>Muntha</strong> as the moving spotlight of the year. Starting at your birth Ascendant at age 0, it advances 1 sign every birthday (` + "`(Birth Sign + Age) mod 12`" + `), spotlighting whichever house it lands inside that year’s Varsha chart.</p>
+              </div>
+              <div class="step-box">
+                <div class="step-box-label">3. Varshesh (Lord of the Year)</div>
+                <p>Evaluated among your Birth Lagna Lord, Annual Lagna Lord, and Muntha Lord, the strongest dignitary becomes <strong>Varshesh</strong>—indicating how smoothly the year's biggest goals come together.</p>
+              </div>
+            </div>
+
+            <div class="step-box">
+              <div class="step-box-label">4. Quick Key: Muntha in All 12 Houses</div>
+              <div class="grid-3" style="margin-top:8px;">
+                ${mRows.map((row, idx) => `
+                  <div class="step-box" style="padding:8px 10px; ${(idx + 1) === vf.munthaHouse ? 'border-left:3.5px solid var(--saffron); background:var(--saffron-soft);' : ''}">
+                    <strong style="font-size:0.8rem;">H${row.split(':')[0]}${(idx + 1) === vf.munthaHouse ? ' (YOUR YEAR)' : ''}</strong>
+                    <div class="muted" style="font-size:0.78rem; margin-top:2px;">${esc(row.split(': ')[1])}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+        };
+      }
+
+      case 'ratna': {
+        const ratna = Engine.calculateRatnaSuggestions(k);
+        return {
+          kicker: 'Remedial Science & Compound Relationships · Ratna & Panchadha Maitri',
+          title: 'How Vedic Gemstones (Ratna), Colors, Rudraksha & Friendships Work',
+          inYourChart: `For your <strong>${esc(k.lagna.rashi.id)} Rising</strong> chart, supportive gemstones are <strong>${esc(ratna.recommended.map((r) => `${r.gem} (${r.planet})`).join(', '))}</strong>, while Dusthana rulers (<strong>${esc(ratna.avoid.map((a) => `${a.planet}`).join(', ') || 'none')}</strong>) are left un-amplified. Your supportive daily hue is <strong>${esc(ratna.luckyColor)}</strong>.`,
+          html: `
+            <div class="grid-2 guide-section-block">
+              <div class="step-box">
+                <div class="step-box-label">1. Golden Rule of Gemstone (Ratna) Selection</div>
+                <p>A common myth is "wear the gem of a weak or scary planet." In classical Jyotish, gemstones act like <strong>amplifiers</strong>—so strengthening a 6th, 8th, or 12th lord can unintentionally amplify friction! Instead, Ratnas safely strengthen your <strong>Lagna Lord (1st)</strong>, <strong>Fortune Lord (9th)</strong>, and <strong>Yogakaraka / 5th / 10th Trikona-Kendra pillars</strong>.</p>
+              </div>
+              <div class="step-box">
+                <div class="step-box-label">2. What Is Panchadha Maitri (5-Fold Friendship)?</div>
+                <p>Planets don't just have permanent friends and rivals (<em>Naisargika Maitri</em>)—in your personal birth chart, two planets sitting 2, 3, 4, 10, 11, or 12 houses apart become <strong>temporary allies (Tatkalika Mitra)</strong>! Combining permanent + temporary creates 5 precise tiers: <strong>Adhi Mitra</strong> (Great Friend), <strong>Mitra</strong> (Friend), <strong>Sama</strong> (Neutral), <strong>Shatru</strong> (Enemy), and <strong>Adhi Shatru</strong> (Great Enemy).</p>
+              </div>
+            </div>
+
+            <div class="step-box">
+              <div class="step-box-label">3. Gentle Zero-Cost Alternatives (Colors, Metals &amp; Rudraksha)</div>
+              <p>You never need expensive jewelry to align with a supportive planet: wearing your <strong>Lucky Color</strong> on key days, donating warm food/items on a planet's weekday, or keeping a clean <strong>Rudraksha</strong> recommended for your Ascendant gives gentle focus with zero financial pressure.</p>
+            </div>
+          `
+        };
+      }
+
       default:
         return getGuideContent('kundali', state);
     }
+  }
+
+  function getTopicMeta(topicId) {
+    return GUIDE_TOPICS.find((t) => t.id === topicId) || GUIDE_TOPICS[0];
   }
 
   function renderGuideHtml(topicId, state, insideDrawer) {
@@ -785,7 +930,13 @@
     `).join('');
 
     return `
-      <div class="pill-row" style="margin-bottom:14px;">${pills}</div>
+      <div class="pill-row swipe-pill-row" style="margin-bottom:14px;">${pills}</div>
+      ${insideDrawer ? '' : `
+        <div style="margin-bottom:12px;">
+          <div class="muted font-mono" style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em;">${esc(content.kicker)}</div>
+          <h3 class="font-vedic" style="margin:3px 0 0; font-size:1.18rem; color:var(--saffron);">${esc(content.title)}</h3>
+        </div>
+      `}
       <div class="personal-signifies-box">
         <div class="step-box-label">✨ In Your Chart, This Signifies...</div>
         <div>${content.inYourChart}</div>
@@ -796,6 +947,7 @@
 
   global.JyotishLearnGuides = {
     GUIDE_TOPICS,
+    getTopicMeta,
     getGuideContent,
     renderGuideHtml
   };

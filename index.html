@@ -35,7 +35,10 @@
           <span class="simple-only">☸ Chart</span>
           <span class="study-only">☸ Kundali</span>
         </button>
-        <button type="button" class="nav-tab study-only" data-tab="daily">🌅 Horoscope</button>
+        <button type="button" class="nav-tab" data-tab="daily">
+          <span class="simple-only">🌅 Outlook</span>
+          <span class="study-only">🌅 Horoscope</span>
+        </button>
         <button type="button" class="nav-tab" data-tab="dasha">
           <span class="simple-only">⏳ Timing</span>
           <span class="study-only">⏳ Dasha</span>
@@ -124,56 +127,54 @@
               </div>
             </div>
 
-            <!-- Optional Time & City (Kept sleek and unintimidating) -->
-            <details id="fd-time-city-details" class="fd-time-city-box">
-              <summary>⏰ Know your birth time &amp; city? <span class="muted" style="font-weight:500;">(Optional · unlocks Rising Sign)</span></summary>
-              <div class="fd-time-city-inner">
-                <div class="fd-step-field">
-                  <label for="fd-tob-hour">Birth Time</label>
-                  <div class="triple-select" id="fd-tob-wrap">
-                    <select id="fd-tob-hour" aria-label="Birth Hour"></select>
-                    <select id="fd-tob-min" aria-label="Birth Minute"></select>
-                    <select id="fd-tob-ampm" aria-label="AM or PM">
-                      <option value="AM">AM</option>
-                      <option value="PM">PM</option>
-                    </select>
-                  </div>
-                  <label class="unknown-time-toggle" for="fd-unknown-time" style="margin-top:6px;">
-                    <input type="checkbox" id="fd-unknown-time" />
-                    <span>I don't know my exact birth time</span>
-                  </label>
+            <!-- Visible Birth Time & Birth City (Required for accurate Rising Sign & Houses) -->
+            <div class="fd-time-city-row">
+              <div class="fd-step-field">
+                <label for="fd-tob-hour">3. Birth Time</label>
+                <div class="triple-select triple-select-compact" id="fd-tob-wrap">
+                  <select id="fd-tob-hour" aria-label="Birth Hour"></select>
+                  <select id="fd-tob-min" aria-label="Birth Minute"></select>
+                  <select id="fd-tob-ampm" aria-label="AM or PM">
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                  </select>
                 </div>
+                <label class="unknown-time-toggle" for="fd-unknown-time" style="margin-top:6px;">
+                  <input type="checkbox" id="fd-unknown-time" />
+                  <span>I don't know my exact birth time (use noon &amp; Moon chart)</span>
+                </label>
+              </div>
 
-                <div class="fd-step-field city-autocomplete-wrap">
-                  <label for="fd-city-search">Birth City</label>
-                  <input id="fd-city-search" type="text" autocomplete="off" value="Kathmandu, Nepal (+05:45)" placeholder="Search city (e.g. Kathmandu, Delhi, London)..." />
-                  <input id="fd-city" type="hidden" value="kathmandu" />
-                  <div id="fd-city-suggestions" class="city-suggestions" role="listbox" aria-label="Birth city suggestions"></div>
-                  <details class="fd-advanced-details">
-                    <summary>Advanced coordinates &amp; calculation settings</summary>
-                    <div class="fd-adv-grid">
-                      <div class="field" style="margin:0;">
-                        <label for="fd-lat">Latitude</label>
-                        <input id="fd-lat" type="number" step="0.0001" value="27.7172" />
-                      </div>
-                      <div class="field" style="margin:0;">
-                        <label for="fd-lon">Longitude</label>
-                        <input id="fd-lon" type="number" step="0.0001" value="85.3240" />
-                      </div>
-                      <div class="field" style="margin:0;">
-                        <label for="fd-tz">UTC Offset</label>
-                        <input id="fd-tz" type="text" value="+05:45" />
-                      </div>
-                      <div class="field" style="margin:0;">
-                        <label for="fd-ayanamsa">Ayanamsa</label>
-                        <select id="fd-ayanamsa">
-                          <option value="lahiri">Lahiri</option>
-                          <option value="kp">KP</option>
-                          <option value="raman">B.V. Raman</option>
-                        </select>
-                      </div>
-                    </div>
-                  </details>
+              <div class="fd-step-field city-autocomplete-wrap">
+                <label for="fd-city-search">4. Birth City</label>
+                <input id="fd-city-search" type="text" autocomplete="off" value="Kathmandu, Nepal (+05:45)" placeholder="Search city (e.g. Kathmandu, Delhi, London)..." required />
+                <input id="fd-city" type="hidden" value="kathmandu" />
+                <div id="fd-city-suggestions" class="city-suggestions" role="listbox" aria-label="Birth city suggestions"></div>
+              </div>
+            </div>
+
+            <details id="fd-advanced-details" class="fd-advanced-details">
+              <summary>⚙️ Advanced coordinates &amp; calculation settings</summary>
+              <div class="fd-adv-grid">
+                <div class="field" style="margin:0;">
+                  <label for="fd-lat">Latitude</label>
+                  <input id="fd-lat" type="number" step="0.0001" value="27.7172" />
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="fd-lon">Longitude</label>
+                  <input id="fd-lon" type="number" step="0.0001" value="85.3240" />
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="fd-tz">UTC Offset</label>
+                  <input id="fd-tz" type="text" value="+05:45" />
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="fd-ayanamsa">Ayanamsa</label>
+                  <select id="fd-ayanamsa">
+                    <option value="lahiri">Lahiri</option>
+                    <option value="kp">KP</option>
+                    <option value="raman">B.V. Raman</option>
+                  </select>
                 </div>
               </div>
             </details>
@@ -390,11 +391,17 @@
               <span class="badge badge-gold font-mono" id="chart-lagna-badge"></span>
             </div>
 
-            <div class="pill-row study-only" id="chart-varga-quickbar" style="margin-bottom: 10px;"></div>
+            <div class="pill-row swipe-pill-row study-only" id="chart-varga-quickbar" style="margin-bottom: 8px;"></div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
-              <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Overlay Live Gochar (Transits)</button>
-              <button type="button" class="pill-btn" id="btn-clear-lock">Clear House Lock</button>
+            <div class="chart-top-controls" style="display:flex; flex-wrap:nowrap; overflow-x:auto; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Overlay Live Gochar (Transits)</button>
+                <button type="button" class="pill-btn" id="btn-clear-lock">Clear House Lock</button>
+              </div>
+              <div class="chart-style-toggle" role="group" aria-label="Chart Style">
+                <button type="button" class="cal-btn active" data-chart-style="north">North</button>
+                <button type="button" class="cal-btn" data-chart-style="south">South</button>
+              </div>
             </div>
 
             <div id="kundali-svg-container"></div>

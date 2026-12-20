@@ -41,6 +41,7 @@
   const SAVED_PROFILES_KEY = 'jyotish_saved_profiles_v1';
   const FEEDBACK_STORAGE_KEY = 'jyotish_beta_feedback_v1';
   const PINNED_STORAGE_KEY = 'jyotish_pinned_insights_v1';
+  const CHART_STYLE_KEY = 'jyotish_chart_style_v1';
 
   const DEFAULT_BIRTH_INPUT = {
     name: 'Sample Chart',
@@ -169,6 +170,12 @@
   const state = {
     mode: 'simple',
     theme: 'parchment',
+    chartStyle: 'north',
+    dashaSystem: 'vimshottari',
+    yoginiPath: [],
+    inspectedYoginiKey: null,
+    horoscopeTimeframe: 'today',
+    timeframeOutlook: null,
     hasSubmittedChart: true,
     milanSubmitted: false,
     selectedLifeQuestion: 'career',
@@ -228,7 +235,7 @@
     nameNumGoal: 'all',
     selectedLoShuDigit: null,
     browsedBirthNumDigit: null,
-    numBrowserOpen: true,
+    numBrowserOpen: false,
     nameNumInput: undefined,
     nameNumVariant: '',
     numBrowser: {
@@ -670,6 +677,7 @@
       state.birthInput.ayanamsaMode
     );
     state.gocharData = Engine.evaluateGocharStatus(state.kundali, state.panchang.positions);
+    state.timeframeOutlook = Engine.buildTimeframeOutlook(state.kundali, state.panchang, new Date().getFullYear());
     computeNumerologyAndLalKitab();
 
     if (syncDailyToMoon) {
@@ -1580,12 +1588,6 @@
         addChartToRecent(state.birthInput);
         renderSavedProfilesUI();
         recomputeAll(true);
-        if (state.kundali && state.kundali.planets.Jupiter) {
-          state.lockedHouse = state.kundali.planets.Jupiter.d1House;
-          state.storyLockedHouse = state.kundali.planets.Jupiter.d1House;
-          UI.renderKundaliPanel(state);
-          UI.renderStoryPanel(state);
-        }
 
         let targetTab = state.mode === 'study' ? 'kundali' : 'story';
         if (state.mode !== 'study') {
@@ -2128,6 +2130,64 @@
       if (aspectModeBtn) {
         state.aspectDisplayMode = aspectModeBtn.getAttribute('data-aspect-mode');
         UI.renderKundaliPanel(state);
+        return;
+      }
+
+      // North / South Chart Style Toggle (Persisted in localStorage)
+      const styleBtn = ev.target.closest('[data-chart-style]');
+      if (styleBtn) {
+        const nextStyle = styleBtn.getAttribute('data-chart-style') === 'south' ? 'south' : 'north';
+        state.chartStyle = nextStyle;
+        try { localStorage.setItem(CHART_STYLE_KEY, nextStyle); } catch (_) { /* ignore */ }
+        UI.renderKundaliPanel(state);
+        UI.renderStoryPanel(state);
+        UI.renderDailyPanel(state);
+        UI.renderVargaGocharPanel(state);
+        return;
+      }
+
+      // Timeframe Outlook Tabs (Today | This Week | This Month | This Year)
+      const tfBtn = ev.target.closest('[data-horoscope-tf]');
+      if (tfBtn) {
+        state.horoscopeTimeframe = tfBtn.getAttribute('data-horoscope-tf') || 'today';
+        UI.renderDailyPanel(state);
+        return;
+      }
+      const openTfBtn = ev.target.closest('[data-open-timeframe]');
+      if (openTfBtn) {
+        state.horoscopeTimeframe = openTfBtn.getAttribute('data-open-timeframe') || 'today';
+        setActiveTab('daily');
+        UI.renderDailyPanel(state);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Dasha System Switcher (Vimshottari 120 Yr | Yogini 36 Yr) & Yogini Controls
+      const dSysBtn = ev.target.closest('[data-dasha-system]');
+      if (dSysBtn) {
+        state.dashaSystem = dSysBtn.getAttribute('data-dasha-system') === 'yogini' ? 'yogini' : 'vimshottari';
+        UI.renderDashaPanel(state);
+        return;
+      }
+      const yDrillBtn = ev.target.closest('[data-yogini-drill]');
+      if (yDrillBtn) {
+        ev.stopPropagation();
+        state.yoginiPath = [Number(yDrillBtn.getAttribute('data-yogini-drill'))];
+        state.inspectedYoginiKey = null;
+        UI.renderDashaPanel(state);
+        return;
+      }
+      const yCrumbBtn = ev.target.closest('[data-yogini-crumb]');
+      if (yCrumbBtn) {
+        state.yoginiPath = [];
+        state.inspectedYoginiKey = null;
+        UI.renderDashaPanel(state);
+        return;
+      }
+      const yInspBtn = ev.target.closest('[data-yogini-inspect]');
+      if (yInspBtn) {
+        state.inspectedYoginiKey = yInspBtn.getAttribute('data-yogini-inspect');
+        UI.renderDashaPanel(state);
         return;
       }
 
@@ -2689,6 +2749,10 @@
   }
 
   function init() {
+    try {
+      const savedStyle = localStorage.getItem(CHART_STYLE_KEY);
+      if (savedStyle === 'north' || savedStyle === 'south') state.chartStyle = savedStyle;
+    } catch (_) { /* ignore */ }
     populateCities();
     const fromUrl = applyUrlParamsIfPresent();
     let isFirstTimeVisitor = false;
@@ -2724,12 +2788,6 @@
     syncLandingVsProfileVisibility();
     bindEvents();
     recomputeAll(true);
-    if (state.kundali && state.kundali.planets.Jupiter) {
-      if (!state.lockedHouse) state.lockedHouse = state.kundali.planets.Jupiter.d1House;
-      if (!state.storyLockedHouse) state.storyLockedHouse = state.kundali.planets.Jupiter.d1House;
-      UI.renderKundaliPanel(state);
-      UI.renderStoryPanel(state);
-    }
     if (isFirstTimeVisitor) {
       refreshFrontDoorLivePreview();
     } else {

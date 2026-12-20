@@ -1426,11 +1426,35 @@ body.drawer-open {
 /* ==========================================================================
    Simple Mode Topic Tabs & Shareable Vibe Card
    ========================================================================== */
-.topic-tabs-row {
+.topic-tabs-row,
+.swipe-pill-row,
+#aspect-legend-bar .aspect-legend-pills,
+.chart-top-controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
+  flex-wrap: nowrap;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+
+.topic-tabs-row::-webkit-scrollbar,
+.swipe-pill-row::-webkit-scrollbar,
+#aspect-legend-bar .aspect-legend-pills::-webkit-scrollbar,
+.chart-top-controls::-webkit-scrollbar {
+  display: none;
+}
+
+.topic-tabs-row > *,
+.swipe-pill-row > *,
+#aspect-legend-bar .aspect-legend-pills > *,
+.chart-top-controls > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+  scroll-snap-align: start;
 }
 
 .vibe-card {
@@ -4487,5 +4511,96 @@ body[data-entry="frontdoor"] .front-door-wrap {
   }
   .dasha-list-row {
     align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   LANG SWITCHER, FRONT DOOR VISIBLE TIME/CITY, SOUTH CHART & OUTLOOK
+   ========================================================= */
+.lang-switcher,
+.chart-style-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.lang-btn.active {
+  background: var(--saffron);
+  color: #FFFFFF;
+}
+
+.fd-time-city-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.fd-advanced-details {
+  border: 1px dashed var(--border-subtle);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--bg-surface-inset);
+}
+
+.fd-advanced-details > summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.fd-adv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.timeframe-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.week-days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.maitri-table th,
+.maitri-table td {
+  text-align: center;
+  padding: 7px 6px;
+}
+
+.maitri-table th:first-child,
+.maitri-table td:first-child {
+  text-align: left;
+}
+
+@media (max-width: 680px) {
+  .fd-time-city-row {
+    grid-template-columns: 1fr;
+  }
+  .fd-adv-grid {
+    grid-template-columns: 1fr;
   }
 }

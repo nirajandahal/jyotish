@@ -513,13 +513,15 @@
       }
     }
 
-    // Vimshottari Dasha
+    // Vimshottari & Yogini Dashas
     const dashaRoot = buildVimshottariRoot(pos.planets.Moon.siderealLon, jd, birthInput.tz);
+    const yoginiRoot = buildYoginiDashaRoot(pos.planets.Moon.siderealLon, jd, birthInput.tz);
 
     // Automated Yogas, Doshas, SAV, Jaimini
     const yogas = scanYogasAndDoshas(enrichedPlanets, houses, pos, lagnaSign, moonSign);
     const sav = calculateAshtakavarga(enrichedPlanets, lagnaSign);
     const jaimini = calculateJaiminiKarakas(enrichedPlanets, vargas.D9);
+    const panchadhaMatrix = calculatePanchadhaMatrix(enrichedPlanets);
 
     // Bikram Sambat Date, Birth Panchang, Namakshar & Avakahada Chakra
     const bsDate = Eph.adToBs(birthInput.year, birthInput.month, birthInput.day);
@@ -570,9 +572,11 @@
       deductions,
       conjunctions,
       dashaRoot,
+      yoginiRoot,
       yogas,
       sav,
-      jaimini
+      jaimini,
+      panchadhaMatrix
     };
   }
 
@@ -1751,6 +1755,443 @@
     };
   }
 
+  /**
+   * 36-Year Yogini Dasha Cycle (8 Yoginis: Mangala 1 .. Sankata 8)
+   * Classical rule: startNum = ((nakshatraIndex + 1) + 3) % 8 (1=Mangala ... 0/8=Sankata)
+   */
+  const YOGINI_SEQUENCE = [
+    { name: 'Mangala', planet: 'Moon', years: 1 },
+    { name: 'Pingala', planet: 'Sun', years: 2 },
+    { name: 'Dhanya', planet: 'Jupiter', years: 3 },
+    { name: 'Bhramari', planet: 'Mars', years: 4 },
+    { name: 'Bhadrika', planet: 'Mercury', years: 5 },
+    { name: 'Ulka', planet: 'Saturn', years: 6 },
+    { name: 'Siddha', planet: 'Venus', years: 7 },
+    { name: 'Sankata', planet: 'Rahu', years: 8 }
+  ];
+
+  const YOGINI_ARCHETYPES = {
+    Mangala: { years: 1, planet: 'Moon', vibe: 'Gentle warmth, family peace, emotional clarity & auspicious fresh starts.', focus: 'Nurture relationships, health routines, and quiet inner balance.' },
+    Pingala: { years: 2, planet: 'Sun', vibe: 'Bold drive, frank speech, visibility & pushing past hesitation.', focus: 'Channel fiery ambition into structured leadership rather than impatience.' },
+    Dhanya: { years: 3, planet: 'Jupiter', vibe: 'Abundance, supportive mentors, steady income & fortunate timing.', focus: 'Invest in learning, advisory growth, and long-term commitments.' },
+    Bhramari: { years: 4, planet: 'Mars', vibe: 'Restless momentum, travel, relocation & bold pivots.', focus: 'Double-check contracts before rushing and channel energy into action.' },
+    Bhadrika: { years: 5, planet: 'Mercury', vibe: 'Smart communication, helpful friendships, skill-building & career progress.', focus: 'Network actively, write, teach, and upgrade practical skills.' },
+    Ulka: { years: 6, planet: 'Saturn', vibe: 'Serious responsibility, endurance tests, trimming clutter & steady maturity.', focus: 'Stay patient with slow timelines—consistent discipline builds lasting ground.' },
+    Siddha: { years: 7, planet: 'Venus', vibe: 'Breakthrough success, recognition, comforts, creativity & rewarding partnerships.', focus: 'Launch creative or collaborative ventures with grace and confidence.' },
+    Sankata: { years: 8, planet: 'Rahu', vibe: 'Unconventional turns, deep transformation, sudden shifts & fresh horizons.', focus: 'Stay adaptable, protect routines, and avoid impulsive shortcuts.' }
+  };
+
+  function buildYoginiDashaRoot(moonLon, birthJD, tzOffset) {
+    const nakSize = 360 / 27;
+    const nakIdx = Math.floor(moonLon / nakSize) % 27;
+    const fracTraversed = (moonLon % nakSize) / nakSize;
+    const fracRemaining = 1 - fracTraversed;
+
+    const startNum = ((nakIdx + 1) + 3) % 8; // 1=Mangala .. 7=Siddha, 0=Sankata(8)
+    const startIdx = startNum === 0 ? 7 : startNum - 1;
+
+    const periods = [];
+    let cursorJD = birthJD;
+    // Generate 3 full 36-year cycles (24 eras = ~108 years)
+    for (let i = 0; i < 24; i++) {
+      const seq = YOGINI_SEQUENCE[(startIdx + i) % 8];
+      const durYears = (i === 0) ? (seq.years * fracRemaining) : seq.years;
+      const durDays = durYears * DAYS_PER_YEAR;
+      const endJD = cursorJD + durDays;
+      const theoreticalStartJD = (i === 0) ? (endJD - seq.years * DAYS_PER_YEAR) : cursorJD;
+
+      periods.push({
+        level: 0,
+        levelName: 'Yogini Mahadasha',
+        yogini: seq.name,
+        planet: seq.planet,
+        lineage: [seq.name],
+        startJD: cursorJD,
+        theoreticalStartJD,
+        endJD,
+        fullSpanYears: seq.years,
+        durationDays: durDays,
+        startLabel: Eph.formatDateParts(Eph.jdToDateParts(cursorJD, tzOffset)),
+        endLabel: Eph.formatDateParts(Eph.jdToDateParts(endJD, tzOffset))
+      });
+      cursorJD = endJD;
+    }
+
+    return {
+      birthJD,
+      tzOffset,
+      nakshatra: Lore.NAKSHATRAS[nakIdx],
+      fracRemainingPct: Math.round(fracRemaining * 1000) / 10,
+      periods
+    };
+  }
+
+  function generateYoginiSubDashas(parentPeriod, tzOffset) {
+    const startIdx = YOGINI_SEQUENCE.findIndex((y) => y.name === parentPeriod.yogini);
+    const parentTheoreticalStart = parentPeriod.theoreticalStartJD !== undefined
+      ? parentPeriod.theoreticalStartJD
+      : parentPeriod.startJD;
+    const parentFullDays = parentPeriod.endJD - parentTheoreticalStart;
+    const children = [];
+    let cursor = parentTheoreticalStart;
+
+    for (let i = 0; i < 8; i++) {
+      const seq = YOGINI_SEQUENCE[(startIdx + i) % 8];
+      const subDays = parentFullDays * (seq.years / 36.0);
+      const endJD = cursor + subDays;
+      if (endJD > parentPeriod.startJD + 0.0001) {
+        const clippedStart = Math.max(cursor, parentPeriod.startJD);
+        children.push({
+          level: 1,
+          levelName: 'Yogini Antardasha',
+          yogini: seq.name,
+          planet: seq.planet,
+          lineage: [...parentPeriod.lineage, seq.name],
+          startJD: clippedStart,
+          theoreticalStartJD: cursor,
+          endJD,
+          durationDays: endJD - clippedStart,
+          startLabel: Eph.formatDateParts(Eph.jdToDateParts(clippedStart, tzOffset)),
+          endLabel: Eph.formatDateParts(Eph.jdToDateParts(endJD, tzOffset))
+        });
+      }
+      cursor = endJD;
+    }
+    return children;
+  }
+
+  function findActiveYoginiChain(yoginiRoot, nowJD) {
+    if (!yoginiRoot || !yoginiRoot.periods) return [];
+    const md = yoginiRoot.periods.find((p) => nowJD >= p.startJD && nowJD < p.endJD) || yoginiRoot.periods[0];
+    if (!md) return [];
+    const subs = generateYoginiSubDashas(md, yoginiRoot.tzOffset);
+    const ad = subs.find((p) => nowJD >= p.startJD && nowJD < p.endJD) || subs[0];
+    return ad ? [md, ad] : [md];
+  }
+
+  /**
+   * Gemstones, Lucky Color, Metal, Day & Rudraksha (Ratna Suggestions)
+   */
+  function calculateRatnaSuggestions(kundali) {
+    const h1Lord = kundali.houses[0].lordId;
+    const h5Lord = kundali.houses[4].lordId;
+    const h9Lord = kundali.houses[8].lordId;
+    const h10Lord = kundali.houses[9].lordId;
+    const yogakaraka = Lore.PLANET_ORDER.find((pid) => kundali.planets[pid].funcNature.tag === 'yogakaraka');
+
+    const pickSlot = (role, pid, why) => {
+      const p = Lore.PLANETS[pid];
+      return {
+        role,
+        planet: pid,
+        gem: p.gemShort || p.gemstone.split('—')[0].trim(),
+        metal: p.metal || 'Gold or Silver',
+        wearDay: p.wearDay || 'Morning',
+        rudraksha: p.rudraksha || '5-Mukhi Rudraksha',
+        why
+      };
+    };
+
+    const recommended = [];
+    const usedPlanets = new Set();
+    recommended.push(pickSlot('Primary Life Gem (Lagna Lord)', h1Lord, `Supports your core vitality and Ascendant (${kundali.lagna.rashi.id}).`));
+    usedPlanets.add(h1Lord);
+
+    const luckPid = !usedPlanets.has(h9Lord) ? h9Lord : (!usedPlanets.has(h5Lord) ? h5Lord : null);
+    if (luckPid) {
+      recommended.push(pickSlot(luckPid === h9Lord ? 'Fortune & Luck Gem (9th Lord)' : 'Creativity & Wisdom Gem (5th Lord)', luckPid, `Strengthens ${luckPid === h9Lord ? 'long-term fortune, Dharma & mentors' : 'intellect, creativity & inner clarity'}.`));
+      usedPlanets.add(luckPid);
+    }
+
+    const strengthPid = yogakaraka && !usedPlanets.has(yogakaraka)
+      ? yogakaraka
+      : (!usedPlanets.has(h10Lord) && kundali.planets[h10Lord].funcNature.tag !== 'malefic' ? h10Lord : null);
+    if (strengthPid) {
+      recommended.push(pickSlot(strengthPid === yogakaraka ? 'Power Yogakaraka Gem' : 'Career & Standing Gem (10th Lord)', strengthPid, `Fuels steady career growth and balanced authority.`));
+      usedPlanets.add(strengthPid);
+    }
+
+    // Gems to Avoid (functional malefics / 6-8-12 lords not already chosen as Lagna/Trikona protectors)
+    const avoid = [];
+    ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].forEach((pid) => {
+      if (usedPlanets.has(pid)) return;
+      const ep = kundali.planets[pid];
+      const rulesDusthana = ep.funcNature.ruledHouses.some((h) => [6, 8, 12].includes(h));
+      if (ep.funcNature.tag === 'malefic' || rulesDusthana) {
+        avoid.push({
+          planet: pid,
+          gem: ep.info.gemShort || pid,
+          reason: `Rules challenging house(s) ${ep.funcNature.ruledHouses.join(' & ')} for ${kundali.lagna.rashi.id} Lagna.`
+        });
+      }
+    });
+
+    const primaryPlanet = Lore.PLANETS[h1Lord];
+    return {
+      recommended,
+      avoid: avoid.slice(0, 3),
+      luckyColor: kundali.lagna.rashi.color,
+      moonColor: kundali.planets.Moon.rashi.color,
+      metal: primaryPlanet.metal,
+      wearDay: primaryPlanet.wearDay,
+      rudraksha: primaryPlanet.rudraksha,
+      disclaimer: 'Traditional astrological suggestions for reflection—consult a trusted Pandit/gemologist before wearing.'
+    };
+  }
+
+  /**
+   * 5-Fold Planetary Friendship Matrix (Panchadha Maitri)
+   */
+  function calculatePanchadhaMatrix(planets) {
+    const seven = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+    const posMap = {};
+    seven.forEach((p) => { posMap[p] = { rashiIndex: planets[p].rashiIndex }; });
+    return seven.map((rowPid) => ({
+      planet: rowPid,
+      cells: seven.map((colPid) => ({
+        target: colPid,
+        relation: getPanchadhaFriendship(rowPid, colPid, posMap)
+      }))
+    }));
+  }
+
+  /**
+   * Varshaphal (Annual Solar Return / Tajika Chart) for Target Year
+   */
+  function calculateVarshaphal(kundali, targetYear) {
+    const b = kundali.birthInput;
+    const yr = Number(targetYear) || new Date().getFullYear();
+    const age = Math.max(0, yr - b.year);
+    const targetSunLon = kundali.positions.planets.Sun.siderealLon;
+    const opts = { ayanamsaMode: b.ayanamsaMode || 'lahiri', trueNode: Boolean(b.trueNode) };
+
+    // Start near target year birthday at 12:00 UTC and converge via Sun daily motion
+    let srJD = Eph.toJulianDayUTC(yr, b.month, b.day, 12, 0, 0, 0);
+    for (let iter = 0; iter < 10; iter++) {
+      const curPos = Eph.calculatePositions(srJD, b.lat, b.lon, opts);
+      const diff = Eph.norm180(targetSunLon - curPos.planets.Sun.siderealLon);
+      if (Math.abs(diff) < 0.0001) break;
+      srJD += diff / 0.985647;
+    }
+
+    const vPos = Eph.calculatePositions(srJD, b.lat, b.lon, opts);
+    const varshaAscSign = vPos.ascRashiIndex;
+    const varshaAscLord = Lore.RASHIS[varshaAscSign].ruler;
+    const munthaSign = (kundali.lagna.signIdx + age) % 12;
+    const munthaRashi = Lore.RASHIS[munthaSign];
+    const munthaHouse = houseOf(munthaSign, varshaAscSign);
+    const munthaLord = munthaRashi.ruler;
+
+    // Score Tajika Year Lord (Varshesh) candidates cleanly
+    const candidates = Array.from(new Set([munthaLord, varshaAscLord, kundali.lagna.lordId]));
+    const scoreCand = (pid) => {
+      const s = vPos.planets[pid].rashiIndex;
+      const h = houseOf(s, varshaAscSign);
+      let sc = [1, 4, 7, 10, 5, 9, 11].includes(h) ? 3 : 1;
+      const pInfo = Lore.PLANETS[pid];
+      if (pInfo.ownSigns.includes(s) || (pInfo.exaltation && pInfo.exaltation.sign === s)) sc += 3;
+      return sc;
+    };
+    const varshesh = candidates.sort((a, b2) => scoreCand(b2) - scoreCand(a))[0];
+
+    const vPlanetsMap = {};
+    const varshaPlanets = {};
+    Lore.PLANET_ORDER.forEach((pid) => {
+      const vp = vPos.planets[pid];
+      const h = houseOf(vp.rashiIndex, varshaAscSign);
+      vPlanetsMap[pid] = { signIdx: vp.rashiIndex, house: h };
+      varshaPlanets[pid] = {
+        ...vp,
+        id: pid,
+        info: Lore.PLANETS[pid],
+        rashi: Lore.RASHIS[vp.rashiIndex],
+        d1House: h,
+        aspectColor: ['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(pid) ? '#10B981' : (pid === 'Saturn' ? '#7C3AED' : ((pid === 'Rahu' || pid === 'Ketu') ? '#0891B2' : '#DC2626'))
+      };
+    });
+
+    const munthaHouseNotes = {
+      1: 'High visibility, personal renewal, and stepping directly into leadership.',
+      2: 'Focus on savings, family milestones, and clear financial priorities.',
+      3: 'Momentum through initiative, short travel, writing, and courageous starts.',
+      4: 'Home comfort, family peace, property/vehicle planning, and inner stability.',
+      5: 'Creativity, learning breakthroughs, romance joy, and smart strategic bets.',
+      6: 'Victory over daily hurdles through disciplined routines, health focus & service.',
+      7: 'Major partnership, marriage/collaborative ventures, and public rapport.',
+      8: 'Quiet transformation, research, inheritance/shared assets, and pacing energy carefully.',
+      9: 'Good fortune, long travel, mentors, higher studies, and aligned Dharma.',
+      10: 'Peak career advancement, authority, tangible recognition, and major goals.',
+      11: 'Social gains, income expansion, supportive networks, and fulfilling ambitions.',
+      12: 'Rest, international connections, spiritual clarity, and intentional budgeting.'
+    };
+
+    const returnParts = Eph.jdToDateParts(srJD, b.tz);
+    const varshaKundali = {
+      birthInput: b,
+      lagna: { signIdx: varshaAscSign, rashi: Lore.RASHIS[varshaAscSign], lordId: varshaAscLord },
+      vargas: { D1: { ascSign: varshaAscSign, planets: vPlanetsMap } },
+      planets: varshaPlanets,
+      houses: Array.from({ length: 12 }, (_, idx) => ({
+        house: idx + 1,
+        rashi: Lore.RASHIS[signOfHouse(idx + 1, varshaAscSign)],
+        incomingAspects: [],
+        outgoingAspects: []
+      }))
+    };
+
+    return {
+      targetYear: yr,
+      age,
+      srJD,
+      returnDateLabel: Eph.formatDateTimeParts(returnParts),
+      returnDateShort: Eph.formatDateParts(returnParts),
+      varshaAscSign,
+      varshaLagna: Lore.RASHIS[varshaAscSign],
+      varshaAscLord,
+      munthaSign,
+      munthaRashi,
+      munthaHouse,
+      munthaLord,
+      munthaMeaning: munthaHouseNotes[munthaHouse] || 'Balanced annual focus.',
+      varshesh,
+      varshaPlanets,
+      varshaKundali
+    };
+  }
+
+  /**
+   * Week (7-Day) & Month (30-Day) + Year (Varshaphal) Outlook Engine
+   */
+  function buildTimeframeOutlook(kundali, panchang, targetYear) {
+    const b = kundali.birthInput;
+    const now = new Date();
+    const nowJD = Eph.toJulianDayUTC(
+      now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(),
+      now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds(), 0
+    );
+    const opts = { ayanamsaMode: b.ayanamsaMode || 'lahiri', trueNode: Boolean(b.trueNode) };
+    const natalMoonIdx = kundali.planets.Moon.rashiIndex;
+
+    // 7-day daily Moon transit scan
+    const weekDays = [];
+    for (let d = 0; d < 7; d++) {
+      const dJD = nowJD + d;
+      const dPos = Eph.calculatePositions(dJD, b.lat, b.lon, opts);
+      const parts = Eph.jdToDateParts(dJD, b.tz);
+      const mSign = dPos.planets.Moon.rashiIndex;
+      const hFromMoon = ((mSign - natalMoonIdx + 12) % 12) + 1;
+      const favorable = [1, 3, 6, 7, 10, 11].includes(hFromMoon);
+      const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      weekDays.push({
+        dayOffset: d,
+        dayName: d === 0 ? 'Today' : weekdayNames[parts.weekday],
+        dateLabel: Eph.formatDateParts(parts),
+        moonRashi: Lore.RASHIS[mSign],
+        hFromMoon,
+        favorable,
+        note: favorable ? 'Flowing & supportive for action/meetings' : (hFromMoon === 8 ? 'Quiet / double-check details' : 'Steady pace & focus')
+      });
+    }
+    const favorableDays = weekDays.filter((x) => x.favorable).map((x) => x.dayName);
+
+    // 30-day scan for Sun/Mars/Venus/Mercury shifts + Purnima / Amavasya
+    const monthShifts = [];
+    let prevPos = Eph.calculatePositions(nowJD, b.lat, b.lon, opts);
+    let nextPurnima = null;
+    let nextAmavasya = null;
+    for (let d = 1; d <= 30; d++) {
+      const dJD = nowJD + d;
+      const curPos = Eph.calculatePositions(dJD, b.lat, b.lon, opts);
+      const dLabel = Eph.formatDateParts(Eph.jdToDateParts(dJD, b.tz));
+      ['Sun', 'Mars', 'Mercury', 'Venus'].forEach((pid) => {
+        if (curPos.planets[pid].rashiIndex !== prevPos.planets[pid].rashiIndex) {
+          const newSign = Lore.RASHIS[curPos.planets[pid].rashiIndex];
+          monthShifts.push(`${pid} enters ${newSign.id} (${newSign.english}) on ${dLabel}`);
+        }
+      });
+      const prevDiff = Eph.norm360(prevPos.planets.Moon.siderealLon - prevPos.planets.Sun.siderealLon);
+      const curDiff = Eph.norm360(curPos.planets.Moon.siderealLon - curPos.planets.Sun.siderealLon);
+      if (!nextPurnima && prevDiff < 180 && curDiff >= 180) nextPurnima = dLabel;
+      if (!nextAmavasya && prevDiff > 300 && curDiff < 60) nextAmavasya = dLabel;
+      prevPos = curPos;
+    }
+
+    const activeChain = findActiveDashaChain(kundali.dashaRoot, nowJD);
+    const activeYogini = findActiveYoginiChain(kundali.yoginiRoot, nowJD);
+    const yr = targetYear || now.getFullYear();
+    const varshaphal = calculateVarshaphal(kundali, yr);
+
+    const mdLord = activeChain[0] ? activeChain[0].planet : kundali.lagna.lordId;
+    const adLord = activeChain[1] ? activeChain[1].planet : mdLord;
+    const adHouse = kundali.planets[adLord] ? kundali.planets[adLord].d1House : 1;
+    const adDomain = (HOUSE_PLAIN_DOMAINS[adHouse] || 'personal growth').split(',').slice(0, 2).join(', ');
+    const moonSignObj = kundali.planets.Moon.rashi;
+    const h10Lord = kundali.houses[9] ? kundali.houses[9].rashi.ruler : kundali.lagna.lordId;
+    const h7Lord = kundali.houses[6] ? kundali.houses[6].rashi.ruler : 'Venus';
+
+    const weekScore = Math.min(96, Math.max(46, 48 + Math.round((favorableDays.length / 7) * 44)));
+    const weekMood = weekScore >= 76 ? 'High-Momentum Week' : (weekScore >= 60 ? 'Balanced Build-and-Refine Week' : 'Steady & Grounded Week');
+    const bestDaysStr = favorableDays.slice(0, 3).join(', ') || weekDays[1].dayName;
+    const quietDays = weekDays.filter((x) => !x.favorable).map((x) => x.dayName);
+    const quietDayTip = quietDays.length ? `${quietDays[0]} (${weekDays.find((x) => x.dayName === quietDays[0]).moonRashi.english})` : 'Late evening hours';
+    const weekColor = (Lore.PLANETS[mdLord] && Lore.PLANETS[mdLord].luckyColor) || 'Saffron Gold & Warm Cream';
+
+    const monthPositive = monthShifts.filter((s) => !s.includes('Mars')).length + (kundali.deductions[adLord] && kundali.deductions[adLord].statusTone === 'supportive' ? 2 : 1);
+    const monthScore = Math.min(95, Math.max(52, 58 + monthPositive * 6));
+    const monthMood = monthScore >= 78 ? 'Clear Breakthrough Window' : (monthScore >= 64 ? 'Steady Compounding Month' : 'Deep Refinement & Prep Month');
+    const monthColor = (Lore.PLANETS[adLord] && Lore.PLANETS[adLord].luckyColor) || 'Warm Amber & Soft White';
+
+    const varsheshStrong = !['Rahu', 'Ketu', 'Saturn'].includes(varshaphal.varshesh);
+    const yearPositiveHouses = [1, 2, 3, 4, 5, 7, 9, 10, 11].includes(varshaphal.munthaHouse);
+    const yearScore = yearPositiveHouses ? (varsheshStrong ? 86 : 78) : 64;
+    const yearMood = yearScore >= 82 ? 'Expansive Turning-Point Year' : (yearScore >= 72 ? 'Productive Growth Year' : 'Reflective Rebuilding Year');
+    varshaphal.energyScore = yearScore;
+    varshaphal.moodLabel = yearMood;
+    varshaphal.luckyColor = (Lore.PLANETS[varshaphal.varshesh] && Lore.PLANETS[varshaphal.varshesh].luckyColor) || 'Saffron & Gold';
+    varshaphal.powerFocus = `House ${varshaphal.munthaHouse} (${(HOUSE_PLAIN_DOMAINS[varshaphal.munthaHouse] || 'growth').split(',')[0]})`;
+    varshaphal.cautionNote = yearPositiveHouses
+      ? `Avoid spreading ${varshaphal.varshesh}'s energy across too many half-finished plans; finish 1–2 flagship goals.`
+      : `Pace heavy commitments gently around Muntha H${varshaphal.munthaHouse} and prioritize steady recovery + clean systems.`;
+
+    return {
+      week: {
+        days: weekDays,
+        favorableDays,
+        energyScore: weekScore,
+        moodLabel: weekMood,
+        headline: weekMood,
+        summary: `Strongest days this week: ${bestDaysStr}. Moon travels from ${weekDays[0].moonRashi.english} into ${weekDays[weekDays.length - 1].moonRashi.english}, shaping emotional flow.`,
+        careerText: `With ${h10Lord} guiding your 10th career house and ${adLord} active in House ${adHouse}, pitch bold ideas or schedule key meetings on ${bestDaysStr} when Moon alignments back clear communication.`,
+        loveText: `Your ${moonSignObj.english} Moon thrives on genuine warmth this week—use ${favorableDays.length >= 3 ? 'mid-week openings' : 'calm unhurried evenings'} for open conversations rather than multitasking.`,
+        financeText: `Stick to high-conviction essentials and review recurring subscriptions on quieter days; save bigger negotiations or purchases for ${bestDaysStr}.`,
+        healthText: `Energy dips naturally on ${quietDayTip}—honor sleep rhythms, stay hydrated, and avoid overbooking back-to-back commitments.`,
+        luckyColor: weekColor,
+        powerDays: bestDaysStr,
+        cautionWindow: `${quietDayTip} · Keep routine light`,
+        transitReason: `7-day Chandra Gochar scans how daily Moon transits interact with your natal ${moonSignObj.id} (${moonSignObj.english}) Moon while your ${mdLord}–${adLord} Dasha steers underlying priorities.`
+      },
+      month: {
+        shifts: monthShifts.slice(0, 5),
+        nextPurnima: nextPurnima || 'Within ~15–29 days',
+        nextAmavasya: nextAmavasya || 'Within ~15–29 days',
+        activeDashaLabel: activeChain.slice(0, 3).map((c) => c.planet).join(' → '),
+        activeYoginiLabel: activeYogini.map((y) => `${y.yogini} (${y.planet})`).join(' → '),
+        energyScore: monthScore,
+        moodLabel: monthMood,
+        headline: `${adLord} Chapter · ${monthMood}`,
+        careerText: `Over the next 30 days, your active ${mdLord}–${adLord} period puts the spotlight on ${adDomain}${monthShifts.length ? `, while sky shifts (${monthShifts[0]}) refresh external momentum.` : '—rewarding focused execution on core goals.'}`,
+        loveText: `${h7Lord} and ${activeYogini[0] ? activeYogini[0].planet : 'Moon'} set the relationship tone this month: honest listening around New Moon (${nextAmavasya || 'mid-cycle'}) clears subtle misunderstandings cleanly.`,
+        financeText: `Build steady momentum between today and Purnima (${nextPurnima || 'upcoming Full Moon'}); use the days near Amavasya for budgeting, invoicing, and closing loose ends rather than impulse spending.`,
+        healthText: `Match your workload to the lunar rhythm—push outward projects during waxing days and protect rest, digestion, and mental quiet in the waning half.`,
+        luckyColor: monthColor,
+        keyWindow: `Purnima Peak: ${nextPurnima || 'Next Full Moon'}`,
+        bestHabit: `Review ${adLord} (H${adHouse}) goals weekly before making new promises`,
+        transitReason: `Combines 30-day fast planetary sign changes with your active ${mdLord}–${adLord} Vimshottari sub-period and ${activeYogini[0] ? activeYogini[0].yogini : 'current'} Yogini cycle.`
+      },
+      year: varshaphal
+    };
+  }
+
   global.JyotishEngine = {
     houseOf,
     signOfHouse,
@@ -1758,6 +2199,15 @@
     analyzeKundali,
     generateSubDashas,
     findActiveDashaChain,
+    buildYoginiDashaRoot,
+    generateYoginiSubDashas,
+    findActiveYoginiChain,
+    YOGINI_SEQUENCE,
+    YOGINI_ARCHETYPES,
+    calculateRatnaSuggestions,
+    calculatePanchadhaMatrix,
+    calculateVarshaphal,
+    buildTimeframeOutlook,
     evaluateGocharStatus,
     getDailyHoroscopeForRashi,
     interpretDashaPeriod,
