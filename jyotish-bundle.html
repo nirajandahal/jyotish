@@ -258,7 +258,6 @@ body[data-entry="workspace"] .frontdoor-only {
   max-width: 190px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   transition: border-color 0.16s ease, color 0.16s ease;
 }
 
@@ -267,7 +266,14 @@ body[data-entry="workspace"] .frontdoor-only {
   color: var(--saffron);
 }
 
+#header-profile-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .header-profile-pill .pill-edit-tag {
+  flex-shrink: 0;
   color: var(--saffron);
   font-weight: 700;
 }
@@ -344,6 +350,13 @@ body[data-entry="frontdoor"] .brand-full-suffix {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
+  margin-left: auto;
+}
+
+#kundali-positions-anchor,
+#kundali-study-positions-anchor,
+#varga-gochar-anchor {
+  scroll-margin-top: 76px;
 }
 
 .mode-switcher {
@@ -406,30 +419,22 @@ body[data-entry="frontdoor"] .brand-full-suffix {
   color: var(--saffron);
 }
 
-/* Sub-navigation Tab Bar (Centered inline in Simple Mode; Full-width bar in Pandit View) */
+/* Primary Navigation Categories (Clean Row 2 below Top Modes in BOTH Simple & Pandit View) */
 .nav-tabs-bar {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 4px;
-}
-
-body[data-mode="study"] .nav-tabs-bar {
   flex-basis: 100%;
   order: 3;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  align-items: center;
+  gap: 6px;
   border-top: 1px solid var(--border-subtle);
   padding: 6px 0 2px;
 }
 
 @media (max-width: 1020px) {
   .nav-tabs-bar {
-    flex-basis: 100%;
-    order: 3;
-    border-top: 1px solid var(--border-subtle);
-    padding: 6px 0 2px;
+    gap: 5px;
   }
 }
 
@@ -1610,21 +1615,11 @@ body.drawer-open {
 #aspect-legend-bar .aspect-legend-pills,
 .chart-top-controls {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 7px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x proximity;
-  padding-bottom: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow-x: visible;
+  padding-bottom: 2px;
   margin-bottom: 10px;
-}
-
-.topic-tabs-row::-webkit-scrollbar,
-.swipe-pill-row::-webkit-scrollbar,
-#aspect-legend-bar .aspect-legend-pills::-webkit-scrollbar,
-.chart-top-controls::-webkit-scrollbar {
-  display: none;
 }
 
 .topic-tabs-row > *,
@@ -1633,7 +1628,6 @@ body.drawer-open {
 .chart-top-controls > * {
   flex-shrink: 0;
   white-space: nowrap;
-  scroll-snap-align: start;
 }
 
 .vibe-card {
@@ -2312,6 +2306,17 @@ body.drawer-open {
 
 .chart-sticky-col {
   position: static;
+}
+
+@media (min-width: 1025px) {
+  .chart-sticky-col {
+    position: sticky;
+    top: 108px;
+    align-self: start;
+    max-height: calc(100vh - 118px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
 .kundali-split .data-table {
@@ -3114,9 +3119,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
 .front-door-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
+  grid-template-columns: 1fr 1.05fr;
   gap: 20px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .front-door-card {
@@ -3124,49 +3129,54 @@ body[data-entry="frontdoor"] .front-door-wrap {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  padding: 24px 24px;
+  padding: 20px 22px;
   box-shadow: 0 12px 36px rgba(28, 25, 23, 0.05);
 }
 
 .front-door-hero {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .front-door-kicker {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--saffron);
-  margin-bottom: 8px;
+  margin-bottom: 5px;
 }
 
 .front-door-title {
-  margin: 0 0 8px;
-  font-size: clamp(1.7rem, 3.6vw, 2.2rem);
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 3vw, 1.95rem);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.15;
   color: var(--text-primary);
 }
 
 .front-door-sub {
   margin: 0;
-  max-width: 44ch;
-  font-size: 0.94rem;
-  line-height: 1.58;
+  max-width: 46ch;
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
+.fd-trust-inline {
+  margin-top: 6px;
+  font-size: 0.74rem;
+}
+
 .fd-goal-wrap {
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .fd-goal-label {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .fd-goal-pills {
@@ -4760,14 +4770,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
 
 .timeframe-tabs-bar {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  flex-wrap: wrap;
+  overflow-x: visible;
   gap: 6px;
-}
-.timeframe-tabs-bar::-webkit-scrollbar {
-  display: none;
 }
 .timeframe-tabs-bar > * {
   flex-shrink: 0;
@@ -4918,6 +4923,431 @@ body[data-entry="frontdoor"] .front-door-wrap {
   }
 }
 
+/* =========================================================
+   SPRINT 1: 9-SECTION LANDING PAGE & WORKSPACE SUBNAV
+   ========================================================= */
+.fd-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.fd-trust-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.landing-section {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.landing-section-head {
+  margin-bottom: 18px;
+}
+
+.landing-h2 {
+  margin: 4px 0 6px;
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  color: var(--text-primary);
+}
+
+.landing-lead {
+  margin: 0;
+  font-size: 0.96rem;
+  max-width: 66ch;
+  line-height: 1.62;
+}
+
+.landing-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.landing-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.landing-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.landing-card h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.landing-card p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.58;
+}
+
+.landing-card-icon {
+  font-size: 1.4rem;
+}
+
+.landing-tool-card {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.landing-tool-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.landing-tool-card strong {
+  font-size: 0.98rem;
+}
+
+.landing-tool-card > span.muted {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.landing-tool-cta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--saffron);
+}
+
+.landing-sample-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 16px;
+}
+
+.landing-sample-facts {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.landing-sample-facts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border-subtle);
+  font-size: 0.85rem;
+}
+
+.landing-sample-facts > div > span {
+  color: var(--text-secondary);
+}
+
+.landing-trust-inner {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.landing-trust-metrics {
+  display: grid;
+  gap: 10px;
+}
+
+.landing-trust-metrics .step-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.landing-faq-list {
+  display: grid;
+  gap: 10px;
+}
+
+.landing-faq-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.landing-faq-item > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: var(--text-primary);
+}
+
+.landing-faq-item > p {
+  margin: 8px 0 0;
+  font-size: 0.87rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.landing-footer {
+  margin-top: 44px;
+  padding: 24px 0 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.landing-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.workspace-subnav {
+  margin: 10px 0 16px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.workspace-subnav-inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 980px) {
+  .landing-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-grid-3,
+  .landing-sample-grid,
+  .landing-trust-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .landing-section {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+  .fd-hero-actions .btn-primary,
+  .fd-hero-actions .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* =========================================================
+   LANDING CONSOLIDATION + 68/32 FAQ SPLIT + SPRINT 2 ONBOARDING
+   ========================================================= */
+.fd-progress-strip {
+  margin-bottom: 4px;
+}
+
+.fd-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.fd-prog-step.active {
+  color: var(--saffron);
+}
+
+.fd-progress-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bg-surface-inset);
+  overflow: hidden;
+}
+
+.fd-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--saffron), var(--marigold));
+  transition: width 0.2s ease;
+}
+
+.fd-why-hint {
+  font-size: 0.74rem;
+  line-height: 1.42;
+  margin-top: 4px;
+}
+
+.fd-discover-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.fd-discover-strip > span {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.landing-faq-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.landing-aside-card {
+  background: var(--bg-surface-inset);
+  border-style: dashed;
+}
+
+@media (max-width: 900px) {
+  .landing-faq-split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* =========================================================
+   OPTION A RIGHT COLUMN + COMPACT LEFT FORM + SPRINT 3 STORY
+   ========================================================= */
+.fd-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fd-right-col .fd-showcase-card {
+  padding: 20px 20px;
+  gap: 12px;
+}
+
+.fd-sky-companion-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fd-sky-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fd-sky-mini-cell {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.fd-sky-mini-cell span {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.fd-hero-ad-slot {
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+  background: var(--bg-surface-inset);
+}
+
+.fd-lbl-hint {
+  font-weight: 400;
+  font-size: 0.73rem;
+}
+
+.fd-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fd-submit-row .fd-cta-btn {
+  flex: 1 1 200px;
+}
+
+.story-facts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.77rem;
+}
+
+.story-facts-label {
+  font-weight: 700;
+  color: var(--saffron);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.69rem;
+  margin-right: 4px;
+}
+
+.story-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 780px) {
+  .fd-sky-mini-grid,
+  .story-chapter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 <body data-mode="simple" data-theme="parchment" data-entry="workspace">
@@ -4928,55 +5358,36 @@ body[data-entry="frontdoor"] .front-door-wrap {
         <div class="brand" id="btn-brand-home" role="button" tabindex="0" title="Back to Welcome / Home Page" aria-label="Jyotish Home — Return to Start Page">
           <div class="brand-emblem font-devanagari" aria-hidden="true">ॐ</div>
           <div class="brand-text">
-            <h1 class="brand-title">Jyotish <span class="brand-full-suffix">Vidya Peeth</span> <span class="font-devanagari brand-sanskrit">ज्योतिष</span></h1>
-            <span class="font-mono study-only" id="header-ayanamsa-pill" style="font-size:0.68rem; color: var(--marigold-bright);"></span>
+            <h1 class="brand-title">Jyotish</h1>
+            <span class="sr-only" id="header-ayanamsa-pill"></span>
           </div>
         </div>
-        <button type="button" class="header-profile-pill workspace-only simple-only" id="btn-header-edit-profile" data-open-birth-modal="1" title="Edit birth details">
+        <button type="button" class="header-profile-pill workspace-only" id="btn-header-edit-profile" data-open-birth-modal="1" title="Edit birth details">
           <span id="header-profile-name">Sample Chart</span>
           <span class="pill-edit-tag">· Edit</span>
         </button>
       </div>
 
-      <!-- Center 5 Clean Simple Tabs / Full 11 Pandit Tabs -->
+      <!-- Center 5 Clean Primary Navigation Sections -->
       <nav class="nav-tabs-bar workspace-only" aria-label="Primary Sections">
-        <button type="button" class="nav-tab simple-only active" data-tab="story">✨ My Story</button>
-        <button type="button" class="nav-tab" data-tab="kundali">
-          <span class="simple-only">☸ Chart</span>
-          <span class="study-only">☸ Kundali</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="daily">
-          <span class="simple-only">🌅 Outlook</span>
-          <span class="study-only">🌅 Horoscope</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="dasha">
-          <span class="simple-only">⏳ Timing</span>
-          <span class="study-only">⏳ Dasha</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="numerology">
-          <span class="simple-only">🔢 Numbers</span>
-          <span class="study-only">🔢 Numerology</span>
-        </button>
-        <button type="button" class="nav-tab study-only" data-tab="lalkitab">📕 Lal Kitab</button>
-        <button type="button" class="nav-tab" data-tab="dream">🌙 Dreams</button>
-        <button type="button" class="nav-tab study-only" data-tab="milan">💞 Milan</button>
-        <button type="button" class="nav-tab study-only" data-tab="varga">◈ Varga</button>
-        <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas</button>
-        <button type="button" class="nav-tab study-only" data-tab="encyclopedia">📚 Learn</button>
-        <button type="button" class="nav-tab study-only" data-tab="news">📡 News</button>
+        <button type="button" class="nav-tab active" data-nav-group="story" data-tab="story">✨ My Story</button>
+        <button type="button" class="nav-tab" data-nav-group="chart" data-tab="kundali">☸ Birth Chart</button>
+        <button type="button" class="nav-tab" data-nav-group="timing" data-tab="daily">⏳ Predictions &amp; Timing</button>
+        <button type="button" class="nav-tab" data-nav-group="numerology" data-tab="numerology">🔢 Numerology</button>
+        <button type="button" class="nav-tab" data-nav-group="explore" data-tab="dream">📚 Explore &amp; Learn</button>
       </nav>
 
       <div class="header-controls">
+        <button type="button" class="theme-toggle-btn frontdoor-only" id="btn-fd-pandit" title="Open full Pandit workspace">📜 Pandit Mode</button>
+        <button type="button" class="theme-toggle-btn workspace-only simple-only" id="btn-header-share" data-action="share-url-trigger" title="Copy shareable link">🔗 Share</button>
+        <button type="button" class="theme-toggle-btn workspace-only study-only" id="btn-open-pinned" title="View Pinned Insights &amp; Notes">
+          <span>📌</span>
+          <span id="pinned-count-label">Pinned (0)</span>
+        </button>
         <div class="mode-switcher workspace-only" role="group" aria-label="Experience Mode">
           <button type="button" class="mode-btn active" id="btn-mode-simple" data-mode="simple">✨ Simple</button>
           <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Pandit View</button>
         </div>
-        <button type="button" class="theme-toggle-btn frontdoor-only" id="btn-fd-pandit" title="Open full Pandit workspace">📜 Pandit Mode</button>
-        <button type="button" class="theme-toggle-btn workspace-only simple-only" id="btn-header-share" data-action="share-url-trigger" title="Copy shareable link">🔗 Share</button>
-        <button type="button" class="theme-toggle-btn study-only" id="btn-open-pinned" title="View Pinned Insights &amp; Notes">
-          <span>📌</span>
-          <span id="pinned-count-label">Pinned (0)</span>
-        </button>
         <button type="button" class="theme-toggle-btn icon-only-btn" id="btn-theme-toggle" title="Toggle Sacred Parchment / Temple Night Dark Mode" aria-label="Toggle Light/Dark Theme">
           <span id="theme-toggle-icon">🌙</span>
           <span id="theme-toggle-label" class="sr-only">Dark Mode</span>
@@ -4985,23 +5396,25 @@ body[data-entry="frontdoor"] .front-door-wrap {
     </div>
   </header>
 
-  <!-- CALM STORY-FIRST ENTRY SCREEN ("FRONT DOOR" — INTERACTIVE VISUAL HERO) -->
-  <section id="front-door-screen" class="front-door-wrap" aria-label="Welcome — Enter Birth Details">
+  <!-- CALM STORY-FIRST LANDING PAGE ("FRONT DOOR" — 9 EDITORIAL SECTIONS) -->
+  <section id="front-door-screen" class="front-door-wrap" aria-label="Welcome — Jyotish Vidya Peeth">
     <div class="front-door-shell">
+      <!-- 1. HERO + COMPACT GUIDED ENTRY + BALANCED OPTION-A RIGHT COLUMN -->
       <div class="front-door-grid">
-        <!-- LEFT COLUMN: CONVERSATIONAL 2-STEP ENTRY CARD -->
         <div class="front-door-card">
           <div class="front-door-hero">
-            <div class="front-door-kicker">VEDIC ASTROLOGY &amp; NUMEROLOGY IN PLAIN ENGLISH</div>
-            <h2 class="front-door-title font-vedic">Who are you, really?</h2>
-            <p class="front-door-sub">See your personality, active life chapter &amp; lucky numbers in 15 seconds—no signup required.</p>
+            <div class="front-door-kicker">VEDIC ASTROLOGY &amp; NUMEROLOGY · PLAIN ENGLISH</div>
+            <h2 class="front-door-title font-vedic">Your birth chart has a story. Discover yours.</h2>
+            <p class="front-door-sub">Explore your personality, career, relationships and life journey through Vedic astrology.</p>
+            <div class="fd-trust-inline muted">No account required · Traditional Lahiri calculations · English &amp; नेपाली B.S.</div>
           </div>
 
-          <!-- 1-Tap Curiosity Goal Hook -->
+          <!-- 6 Curiosity Interest Selection Pills -->
           <div class="fd-goal-wrap">
-            <div class="fd-goal-label">What are you most curious about?</div>
-            <div class="fd-goal-pills" role="group" aria-label="Curiosity Focus">
-              <button type="button" class="pill-btn active" data-fd-goal="story">✨ Full Story</button>
+            <div class="fd-goal-label">What would you like to explore first?</div>
+            <div class="fd-goal-pills" role="group" aria-label="Interest Selection">
+              <button type="button" class="pill-btn active" data-fd-goal="story">✨ Full Chart</button>
+              <button type="button" class="pill-btn" data-fd-goal="personality">🧭 Personality</button>
               <button type="button" class="pill-btn" data-fd-goal="career">💼 Career</button>
               <button type="button" class="pill-btn" data-fd-goal="love">💛 Love</button>
               <button type="button" class="pill-btn" data-fd-goal="numbers">🔢 Numbers</button>
@@ -5010,14 +5423,32 @@ body[data-entry="frontdoor"] .front-door-wrap {
           </div>
 
           <form id="front-door-form" class="front-door-form">
-            <div class="fd-step-field">
-              <label for="fd-name">1. What should we call you?</label>
-              <input id="fd-name" type="text" placeholder="Your first name or nickname" autocomplete="name" />
+            <div id="fd-step-progress" class="fd-progress-strip" aria-live="polite">
+              <div class="fd-progress-labels">
+                <span class="fd-prog-step active" data-prog="1">1. Name</span>
+                <span class="fd-prog-step active" data-prog="2">2. Date</span>
+                <span class="fd-prog-step active" data-prog="3">3. Time</span>
+                <span class="fd-prog-step active" data-prog="4">4. City</span>
+              </div>
+              <div class="fd-progress-track"><div id="fd-progress-fill" class="fd-progress-fill" style="width:100%;"></div></div>
+            </div>
+
+            <div class="fd-time-city-row">
+              <div class="fd-step-field">
+                <label for="fd-name">1. Name <span class="muted fd-lbl-hint">(personalizes name numbers)</span></label>
+                <input id="fd-name" type="text" placeholder="First name or nickname" autocomplete="name" />
+              </div>
+              <div class="fd-step-field city-autocomplete-wrap">
+                <label for="fd-city-search">4. Birth city <span class="muted fd-lbl-hint">(sets timezone)</span></label>
+                <input id="fd-city-search" type="text" autocomplete="off" value="Kathmandu, Nepal (+05:45)" placeholder="Search city..." required />
+                <input id="fd-city" type="hidden" value="kathmandu" />
+                <div id="fd-city-suggestions" class="city-suggestions" role="listbox" aria-label="Birth city suggestions"></div>
+              </div>
             </div>
 
             <div class="fd-step-field fd-dob-compact">
               <div class="dob-cal-header">
-                <label for="fd-dob-year">2. Birth Date</label>
+                <label for="fd-dob-year">2. Birth date <span class="muted fd-lbl-hint">(sets stars &amp; Dashas)</span></label>
                 <div class="dob-cal-choose">
                   <span class="dob-cal-caption">Calendar:</span>
                   <div class="cal-toggle" role="group" aria-label="Choose Birth Calendar">
@@ -5037,29 +5468,21 @@ body[data-entry="frontdoor"] .front-door-wrap {
               </div>
             </div>
 
-            <!-- Visible Birth Time & Birth City (Required for accurate Rising Sign & Houses) -->
-            <div class="fd-time-city-row">
-              <div class="fd-step-field">
-                <label for="fd-tob-hour">3. Birth Time</label>
-                <div class="triple-select triple-select-compact" id="fd-tob-wrap">
-                  <select id="fd-tob-hour" aria-label="Birth Hour"></select>
-                  <select id="fd-tob-min" aria-label="Birth Minute"></select>
-                  <select id="fd-tob-ampm" aria-label="AM or PM">
-                    <option value="AM">AM</option>
-                    <option value="PM">PM</option>
-                  </select>
-                </div>
-                <label class="unknown-time-toggle" for="fd-unknown-time" style="margin-top:6px;">
+            <div class="fd-step-field">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <label for="fd-tob-hour">3. Birth time <span class="muted fd-lbl-hint">(for Rising Sign &amp; houses)</span></label>
+                <label class="unknown-time-toggle" for="fd-unknown-time" style="margin:0;">
                   <input type="checkbox" id="fd-unknown-time" />
-                  <span>I don't know my exact birth time (use noon &amp; Moon chart)</span>
+                  <span>Don't know exact time (use Moon Chart)</span>
                 </label>
               </div>
-
-              <div class="fd-step-field city-autocomplete-wrap">
-                <label for="fd-city-search">4. Birth City</label>
-                <input id="fd-city-search" type="text" autocomplete="off" value="Kathmandu, Nepal (+05:45)" placeholder="Search city (e.g. Kathmandu, Delhi, London)..." required />
-                <input id="fd-city" type="hidden" value="kathmandu" />
-                <div id="fd-city-suggestions" class="city-suggestions" role="listbox" aria-label="Birth city suggestions"></div>
+              <div class="triple-select triple-select-compact" id="fd-tob-wrap">
+                <select id="fd-tob-hour" aria-label="Birth Hour"></select>
+                <select id="fd-tob-min" aria-label="Birth Minute"></select>
+                <select id="fd-tob-ampm" aria-label="AM or PM">
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
               </div>
             </div>
 
@@ -5089,32 +5512,176 @@ body[data-entry="frontdoor"] .front-door-wrap {
               </div>
             </details>
 
-            <button type="submit" id="btn-fd-submit" class="btn-primary fd-cta-btn">Reveal My Reading →</button>
+            <div class="fd-submit-row">
+              <button type="submit" id="btn-fd-submit" class="btn-primary fd-cta-btn">Discover My Birth Chart →</button>
+              <button type="button" class="btn-secondary" id="btn-fd-sample-hero">Explore a Sample Reading</button>
+            </div>
           </form>
 
           <div class="front-door-quiet-links">
-            <button type="button" class="fd-link-btn" id="btn-fd-sample">Try a sample chart</button>
+            <button type="button" class="fd-link-btn" id="btn-fd-sample">Sample Chart</button>
             <span aria-hidden="true">·</span>
-            <button type="button" class="fd-link-btn" id="btn-fd-skip">Skip to full workspace</button>
+            <button type="button" class="fd-link-btn" id="btn-fd-skip">Open Full Workspace</button>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: COMPACT LIVE LIFE-PLAN PREVIEW -->
-        <aside id="fd-visual-showcase" class="fd-showcase-card" aria-label="What Your Reading Reveals">
-          <div class="fd-showcase-top">
-            <div>
-              <div class="story-kicker" style="margin-bottom:2px;">WHAT THIS MAPS FOR YOUR LIFE</div>
-              <strong style="font-size:1.05rem;">Your predictions &amp; life plan—in plain English</strong>
+        <!-- RIGHT COLUMN (OPTION A): COMPACT SNAPSHOT + TODAY'S SKY & BANNER SLOT -->
+        <div class="fd-right-col">
+          <aside id="fd-visual-showcase" class="fd-showcase-card" aria-label="Live Chart Preview">
+            <div class="fd-showcase-top">
+              <div>
+                <div class="story-kicker" style="margin-bottom:2px;">INSTANT CHART SNAPSHOT</div>
+                <strong style="font-size:1.02rem;">Understand yourself. Navigate life with clarity.</strong>
+              </div>
+              <span class="badge badge-saffron" id="fd-preview-status-badge">Sample Preview</span>
             </div>
-            <span class="badge badge-saffron" id="fd-preview-status-badge">Live Preview</span>
-          </div>
-          <div id="fd-showcase-body" class="fd-showcase-body"></div>
-        </aside>
+            <div id="fd-showcase-body" class="fd-showcase-body"></div>
+          </aside>
+
+          <aside id="fd-today-sky-card" class="fd-sky-companion-card" aria-label="Today's Vedic Sky and Partner Slot">
+            <div id="fd-today-sky-body"></div>
+            <div class="fd-hero-ad-slot" data-ad-slot="hero-right-bottom">
+              <span class="muted font-mono" style="font-size:0.7rem; letter-spacing:0.04em;">RESERVED NON-INTRUSIVE FEATURE / PARTNER BANNER</span>
+            </div>
+          </aside>
+        </div>
       </div>
+
+      <!-- 2. SAMPLE ASTROLOGY READING & WHAT YOU DISCOVER -->
+      <section class="landing-section" id="fd-sample-section" aria-labelledby="fd-sample-title">
+        <div class="landing-section-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div class="story-kicker">SAMPLE ASTROLOGY READING &amp; DISCOVERY</div>
+            <h3 id="fd-sample-title" class="font-vedic landing-h2">See what a real reading looks like</h3>
+            <p class="landing-lead muted" style="margin-bottom:0;">Personality, career timing, love patterns &amp; lucky numbers computed from an actual chart (12 Nov 1990 · New Delhi).</p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-fd-sample-reading">Open Full Sample Reading →</button>
+        </div>
+        <div class="fd-discover-strip" aria-label="Key Insights Covered">
+          <span>🧭 Personality &amp; Rising Vibe</span>
+          <span>⏳ Career &amp; Active Dasha</span>
+          <span>💛 Love &amp; Compatibility</span>
+          <span>🔢 Numbers, Lo Shu &amp; Dreams</span>
+        </div>
+        <div id="fd-sample-reading-grid" class="landing-sample-wrap"></div>
+      </section>
+
+      <!-- 3. EXPLORE TOOLS & PLAIN-ENGLISH GUIDES -->
+      <section class="landing-section" id="fd-tools" aria-labelledby="fd-tools-title">
+        <div class="landing-section-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div class="story-kicker">TOOLS &amp; PLAIN-ENGLISH GUIDES</div>
+            <h3 id="fd-tools-title" class="font-vedic landing-h2">Everything organized clearly in one place</h3>
+          </div>
+          <button type="button" class="btn-secondary btn-compact" data-fd-jump-learn="kundali">📚 Browse All 15 Beginner Guides →</button>
+        </div>
+        <div class="landing-grid-4">
+          <button type="button" class="landing-tool-card" data-fd-open-tool="kundali">
+            <strong>☸ Birth Chart &amp; Vargas</strong>
+            <span class="muted">North &amp; South charts, tap-to-inspect houses, 4-color aspect arrows, and D9/D10 divisional lenses.</span>
+            <span class="landing-tool-cta">Open Birth Chart →</span>
+          </button>
+          <button type="button" class="landing-tool-card" data-fd-open-tool="daily">
+            <strong>⏳ Predictions &amp; Dashas</strong>
+            <span class="muted">Today, This Week, This Month, Varshaphal year forecast, plus Vimshottari (120y) &amp; Yogini (36y) Dashas.</span>
+            <span class="landing-tool-cta">Explore Timing →</span>
+          </button>
+          <button type="button" class="landing-tool-card" data-fd-open-tool="numerology">
+            <strong>🔢 Numerology &amp; Lo Shu</strong>
+            <span class="muted">Mulank, Bhagyank, Personal Year, 3×3 Lo Shu Grid &amp; name spelling balance in A.D. and B.S.</span>
+            <span class="landing-tool-cta">Check Numbers →</span>
+          </button>
+          <button type="button" class="landing-tool-card" data-fd-open-tool="dream">
+            <strong>🌙 Dreams, Lal Kitab &amp; Learn</strong>
+            <span class="muted">Swapna Shastra dream decoding, gentle Lal Kitab Upay, Yogas, Milan match &amp; 15 plain-English guides.</span>
+            <span class="landing-tool-cta">Explore &amp; Learn →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. HOW IT WORKS & WHY TRUST OUR CALCULATIONS -->
+      <section class="landing-section landing-trust-box" id="fd-trust" aria-labelledby="fd-trust-title">
+        <div class="landing-trust-inner">
+          <div>
+            <div class="story-kicker">HOW IT WORKS &amp; CALCULATION TRANSPARENCY</div>
+            <h3 id="fd-trust-title" class="font-vedic landing-h2">Honest astronomy separated from calm guidance</h3>
+            <p class="muted" style="max-width:66ch; margin:6px 0 14px; line-height:1.62;">
+              Enter your birth details → our browser ephemeris computes exact <strong>Chitrapaksha (Lahiri)</strong> longitudes (plus KP/Raman options in Pandit View) → explore plain-English stories first, or switch into Pandit View anytime for full Graha Sphuta &amp; classical proofs.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" data-open-detail="methodology">🔍 Methodology &amp; Transparency</button>
+              <button type="button" class="btn-secondary" data-open-detail="privacy">🔒 Privacy Policy</button>
+            </div>
+          </div>
+          <div class="landing-trust-metrics">
+            <div class="step-box"><strong>1. Enter Details (AD or BS)</strong><span class="muted">Unknown-time Moon Chart fallback built in</span></div>
+            <div class="step-box"><strong>2. Sidereal Lahiri Engine</strong><span class="muted">Calculated facts separated from interpretations</span></div>
+            <div class="step-box"><strong>3. Simple or Pandit View</strong><span class="muted">100% browser-private; zero signup required</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FAQ (68% LEFT) + CALM ASIDE / RESERVED AD SLOT (32% RIGHT) -->
+      <section class="landing-section" id="fd-faq" aria-labelledby="fd-faq-title">
+        <div class="landing-faq-split">
+          <div class="landing-faq-col">
+            <div class="landing-section-head">
+              <div class="story-kicker">FREQUENTLY ASKED QUESTIONS</div>
+              <h3 id="fd-faq-title" class="font-vedic landing-h2">Quick answers before you begin</h3>
+            </div>
+            <div class="landing-faq-list">
+              <details class="landing-faq-item">
+                <summary>What if I don’t know my exact birth time?</summary>
+                <p>Check <strong>“I don’t know my exact birth time”</strong> in the form above. We use 12:00 PM noon as a neutral reference and center your reading on your <strong>Chandra (Moon) Kundali</strong>—keeping your Moon sign, Nakshatra personality, planetary Dashas, Numerology, and Lo Shu Grid completely accurate while flagging time-dependent Lagna details transparently.</p>
+              </details>
+              <details class="landing-faq-item">
+                <summary>What is the difference between Simple Mode and Pandit View?</summary>
+                <p><strong>Simple Mode</strong> focuses on plain-English insights without intimidating terminology. <strong>Pandit View</strong> reveals exact astronomical longitudes (Graha Sphuta), 4-step Parashari deduction traces, 5-fold Panchadha Maitri tables, Ayanamsa/Node selectors, and full divisional chart tables—using the exact same underlying calculations.</p>
+              </details>
+              <details class="landing-faq-item">
+                <summary>Does Jyotish Vidya Peeth support Nepali (B.S.) dates?</summary>
+                <p>Yes. Both the birth form and Numerology / Lo Shu explorer support instant <strong>A.D. ↔ B.S. (Bikram Sambat)</strong> conversion using astronomical solar Sankranti calculations.</p>
+              </details>
+              <details class="landing-faq-item">
+                <summary>Do I need to create an account or pay to view my chart?</summary>
+                <p>No account, login, or payment is required. Saved charts and your personal study notes stay privately in your browser’s local storage.</p>
+              </details>
+            </div>
+          </div>
+
+          <aside class="landing-faq-aside" aria-label="Highlights and Future Partner Slot">
+            <div class="landing-card landing-aside-card" data-ad-slot="faq-right">
+              <span class="badge badge-gold" style="align-self:flex-start;">FREE &amp; PRIVATE BETA</span>
+              <h4 style="margin-top:4px;">Explore at your own pace</h4>
+              <p class="muted">Save up to 5 birth charts locally in your browser, download printable A4 Kundali summaries, and keep personal study notes with zero signup.</p>
+              <button type="button" class="btn-secondary btn-compact" data-fd-jump-learn="kundali" style="align-self:flex-start; margin-top:4px;">📖 Start Kundali 101 Guide →</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 9. LANDING FOOTER -->
+      <footer class="landing-footer" aria-label="Site Footer">
+        <div class="landing-footer-top">
+          <div>
+            <strong class="font-vedic">Jyotish Vidya Peeth</strong>
+            <span class="muted" style="font-size:0.8rem; margin-left:8px;">Understand yourself. Understand your timing. Navigate life with clarity.</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary btn-compact" data-open-detail="privacy">🔒 Privacy Policy</button>
+            <button type="button" class="btn-secondary btn-compact" data-open-detail="methodology">🔍 Methodology &amp; Transparency</button>
+          </div>
+        </div>
+        <p class="muted" style="font-size:0.78rem; margin:8px 0 0; line-height:1.55;">
+          Educational &amp; Reflective Disclaimer: Jyotish Vidya Peeth presents astronomical calculations alongside traditional Vedic interpretive frameworks for personal reflection and learning. It does not replace medical, psychological, financial, or legal advice.
+        </p>
+      </footer>
     </div>
   </section>
 
   <main class="app-container workspace-only">
+    <!-- Contextual Secondary Sub-Navigation for Multi-Tool Primary Pillars -->
+    <div id="workspace-subnav" class="workspace-subnav" aria-label="Section Tools" hidden></div>
     <!-- Compact Birth Profile Summary Strip (Visible in Pandit View; Modal opens on Edit Details) -->
     <section id="janma-profile-bar" class="birth-bar birth-bar-compact study-only" aria-label="Birth Chart Details">
       <div class="birth-summary-row">
@@ -5296,14 +5863,14 @@ body[data-entry="frontdoor"] .front-door-wrap {
         <!-- Left Column: Sticky Interactive SVG Chart & Legends -->
         <div class="chart-sticky-col">
           <div class="chart-wrapper">
-            <div class="card-title" style="margin-bottom:10px;">
+            <div class="card-title" style="margin-bottom:8px;">
               <span id="chart-heading">D1 Lagna Kundali (North Indian)</span>
               <span class="badge badge-gold font-mono" id="chart-lagna-badge"></span>
             </div>
 
-            <div class="pill-row swipe-pill-row study-only" id="chart-varga-quickbar" style="margin-bottom: 8px;"></div>
+            <div id="chart-varga-note" class="muted" style="font-size:0.78rem; line-height:1.42; margin-bottom:8px;"></div>
 
-            <div class="chart-top-controls" style="display:flex; flex-wrap:nowrap; overflow-x:auto; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <div class="chart-top-controls" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
               <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
                 <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Overlay Live Gochar (Transits)</button>
                 <button type="button" class="pill-btn" id="btn-clear-lock">Clear House Lock</button>
@@ -5388,6 +5955,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       <div class="trust-footer-top">
         <span class="badge badge-gold badge-wrap font-mono">Chitrapaksha (Lahiri) Ayanamsa · Sidereal Nirayana Ephemeris</span>
         <button type="button" class="btn-secondary btn-compact" id="btn-open-methodology" data-open-detail="methodology">🔍 Methodology &amp; Transparency</button>
+        <button type="button" class="btn-secondary btn-compact" id="btn-open-privacy" data-open-detail="privacy">🔒 Privacy Policy</button>
         <span class="muted" style="font-size:0.72rem;">Beta transparency: Chart &amp; feedback interactions send anonymous usage metrics to improve accuracy and clarity.</span>
       </div>
       <div class="prose-block" style="font-size:0.78rem; max-width:none;">
@@ -15077,10 +15645,25 @@ body[data-entry="frontdoor"] .front-door-wrap {
       btn.classList.toggle('active', btn.getAttribute('data-chart-style') === chartStyle);
     });
 
+    const vargaNotes = {
+      D1: 'Main birth chart (Lagna) — overall personality, health, life path, and core strengths.',
+      Chandra: 'Moon chart (Chandra Lagna) — emotional temperament, mind, and daily instincts.',
+      D9: 'Navamsa (D9) — marriage, partnerships, dharma, and true planetary strength.',
+      D10: 'Dasamsa (D10) — career, profession, public recognition, and status.',
+      D2: 'Hora (D2) — personal wealth, savings, and financial flow.',
+      D4: 'Chaturthamsa (D4) — home, property, vehicles, and peace of mind.',
+      D7: 'Saptamsa (D7) — children, creativity, and joyful legacy.',
+      D12: 'Dwadasamsa (D12) — parents, ancestry, and family heritage.'
+    };
+    const vargaNoteEl = document.getElementById('chart-varga-note');
+    if (vargaNoteEl) vargaNoteEl.textContent = vargaNotes[activeChartVarga] || '';
+
     const quickbar = document.getElementById('chart-varga-quickbar');
-    quickbar.innerHTML = Object.keys(vargaLabels).map((vk) => `
-      <button type="button" class="pill-btn ${vk === activeChartVarga ? 'active' : ''}" data-varga-pick="${vk}">${esc(vargaLabels[vk])}</button>
-    `).join('');
+    if (quickbar) {
+      quickbar.innerHTML = Object.keys(vargaLabels).map((vk) => `
+        <button type="button" class="pill-btn ${vk === activeChartVarga ? 'active' : ''}" data-varga-pick="${vk}">${esc(vargaLabels[vk])}</button>
+      `).join('');
+    }
 
     const gocharBtn = document.getElementById('btn-toggle-gochar');
     gocharBtn.classList.toggle('active', showGochar);
@@ -15463,6 +16046,24 @@ body[data-entry="frontdoor"] .front-door-wrap {
 
       ${renderRatnaCardHtml(kundali, state)}
 
+      <div id="kundali-positions-anchor" class="card" style="margin-bottom:16px;">
+        <div class="card-title">
+          <span>🪐 Your 9 Planetary Placements (Plain Summary)</span>
+          <span class="badge badge-gold">Click any planet for details</span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Planet</th><th>Sign</th><th>House</th><th>Core Life Role</th></tr></thead>
+            <tbody>
+              ${Lore.PLANET_ORDER.map((pid) => {
+                const ep = kundali.planets[pid];
+                return `<tr><td>${entityLink('planet', pid, `${ep.info.symbol} ${pid}`)}</td><td>${entityLink('rashi', ep.rashiIndex, ep.rashi.english)}</td><td><strong>H${ep.d1House}</strong></td><td class="muted">${esc(PLANET_PLAIN_SIGNIF[pid] || '')}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Share My Triad Card -->
       <div id="share-triad-card" class="vibe-card">
         <div class="card-title">
@@ -15647,7 +16248,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:18px;">
+      <div id="kundali-study-positions-anchor" class="card" style="margin-bottom:18px;">
         <div class="card-title">
           <span>🔭 Graha Sphuta (Nirayana Planetary Longitudes) &amp; Telemetry</span>
           <span class="badge badge-gold font-mono">JD ${pos.jd.toFixed(5)}</span>
@@ -16150,7 +16751,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
         </p>
       </div>
 
-      <div class="card-elevated" style="margin-bottom:18px;">
+      <div id="varga-gochar-anchor" class="card-elevated" style="margin-bottom:18px;">
         ${renderAboutSectionStrip('gochar')}
         <div class="card-title">
           <span>🛰️ Live Gochar (Today’s Planetary Sky) vs. Your Birth Chart</span>
@@ -17307,6 +17908,41 @@ body[data-entry="frontdoor"] .front-door-wrap {
           </div>
 
           <button type="button" class="btn-primary" id="btn-drawer-done">← Return to My Reading</button>
+        `
+      };
+    }
+
+    // 9. PRIVACY POLICY DETAIL DRAWER
+    if (key === 'privacy') {
+      return {
+        kicker: 'Privacy & Data Stewardship · Zero Account Required',
+        title: 'Privacy Policy — Jyotish Vidya Peeth',
+        body: `
+          <div class="personal-signifies-box">
+            <div class="step-box-label">🔒 Core Privacy Commitment</div>
+            <div>
+              Jyotish Vidya Peeth does <strong>not</strong> require user registration, passwords, or payment details. All birth chart calculations run locally inside your web browser—saved profiles and personal study notes stay inside your device's <code>localStorage</code>.
+            </div>
+          </div>
+
+          <div class="step-box" style="margin-bottom:12px;">
+            <div class="step-box-label">1. What Stays Strictly Local on Your Device</div>
+            <ul class="guide-list" style="margin:4px 0 0;">
+              <li>Saved charts (up to 5 bookmarked profiles) and recent chart quick-chips.</li>
+              <li>Your Personal Study Notebook pins &amp; notes, UI theme preference, and Simple / Pandit mode selection.</li>
+              <li>Optional FreeAstrologyAPI cross-check key (only stored locally if you choose to enter one).</li>
+            </ul>
+          </div>
+
+          <div class="step-box" style="margin-bottom:12px;">
+            <div class="step-box-label">2. Sharing Links &amp; Optional Beta Telemetry</div>
+            <ul class="guide-list" style="margin:4px 0 0;">
+              <li><strong>Share URLs:</strong> If you click Share Link, birth parameters are encoded in the link itself only for whomever you choose to send it to.</li>
+              <li><strong>Beta Clarity Feedback &amp; Submissions:</strong> When submitting a chart calculation or feedback note, lightweight telemetry is posted to help improve calculation clarity and beta accuracy. We do not run third-party advertising trackers or sell personal information.</li>
+            </ul>
+          </div>
+
+          <button type="button" class="btn-primary" id="btn-drawer-done">← Return to Page</button>
         `
       };
     }
@@ -19080,6 +19716,31 @@ body[data-entry="frontdoor"] .front-door-wrap {
     const chartStyle = state.chartStyle || 'north';
     const outlook = state.timeframeOutlook || Engine.buildTimeframeOutlook(kundali, panchang, new Date().getFullYear());
 
+    // Derived real data for Sprint 3 7-Chapter My Story (Facts vs Interpretations)
+    const mercuryP = kundali.planets.Mercury;
+    const h4Lord = kundali.planets[kundali.houses[3].lordId];
+    const sortedByDignity = Lore.PLANET_ORDER.map((pid) => kundali.planets[pid]).sort((a, b) => b.dignityScore - a.dignityScore);
+    const strongestP = sortedByDignity[0];
+    const challengeP = sortedByDignity[sortedByDignity.length - 1];
+    const activeYogini = Engine.findActiveYoginiChain(kundali.yoginiRoot, nowJD);
+    const curYogini = activeYogini[0] || kundali.yoginiRoot.periods[0];
+    const subPeriods = Engine.generateSubDashas(md, kundali.birthInput.tz);
+    const adIdx = subPeriods.findIndex((p) => p.planet === ad.planet && Math.abs(p.startJD - ad.startJD) < 1);
+    const nextAd = (adIdx >= 0 && subPeriods[adIdx + 1]) ? subPeriods[adIdx + 1] : null;
+    const ak = kundali.jaimini && kundali.jaimini.atmakaraka;
+    const amk = kundali.jaimini && kundali.jaimini.karakas && kundali.jaimini.karakas[1];
+    const dk = kundali.jaimini && kundali.jaimini.karakas && kundali.jaimini.karakas[kundali.jaimini.karakas.length - 1];
+    const activeYogaList = (kundali.yogas || []).slice(0, 3);
+    const bn = state.numerology && state.numerology.birthNum;
+    const ls = state.numerology && state.numerology.loShu;
+
+    const unknownNoticeHtml = isUnk ? `
+      <div class="moon-fallback-banner" style="margin-bottom:14px;">
+        <strong>🌙 Birth Time Unknown — Uncertainty Note</strong>
+        <div style="margin-top:4px;">Calculations below use 12:00 PM noon and your <strong>Moon Sign (Chandra Kundali)</strong>. Your Moon Rashi, Nakshatra, Sun Sign, active Dashas, Numerology, and planetary combinations remain solid; exact Rising Sign (Lagna) and specific house numbers are intentionally flagged as approximate.</div>
+      </div>
+    ` : '';
+
     container.innerHTML = `
       <!-- SECTION A: ULTRA-SLIM PERSONAL HEADER STRIP -->
       <section class="story-identity-strip" aria-label="Your Chart Summary">
@@ -19104,7 +19765,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
         </div>
       </section>
 
-      <!-- SECTION B: ULTRA-COMPACT 4-CHIP PREDICTIONS GLANCE BAR (2x2 ON MOBILE) -->
+      ${unknownNoticeHtml}
+
+      <!-- QUICK GLANCE BAR -->
       <section class="story-glance-bar" aria-label="Quick Life Predictions">
         <button type="button" class="story-glance-chip" data-open-timeframe="today">
           <span class="story-glance-kicker">Today’s Sky</span>
@@ -19124,7 +19787,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
         </button>
       </section>
 
-      <!-- SECTION C: PREDICTIONS & LIFE PLAN + CHART SIDE-BY-SIDE ABOVE THE FOLD -->
+      <!-- VISUAL CHART + INTERACTIVE LIFE PLAN SPLIT -->
       <section class="story-main-split" aria-label="Life Predictions and Birth Chart">
         <div id="story-questions-section" class="story-card story-plan-main-card">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
@@ -19185,7 +19848,138 @@ body[data-entry="frontdoor"] .front-door-wrap {
         </div>
       </section>
 
-      <section style="margin-top:16px;" aria-label="Gemstones and Remedies">
+      <!-- SPRINT 3 CHAPTERS (SECTIONS A–G: CALCULATED FACTS SEPARATED FROM INTERPRETATIONS) -->
+      <section id="story-snapshot" class="story-card" aria-label="Astrological Snapshot">
+        <div class="card-title">
+          <span>A. Your Astrological Snapshot (Calculated Facts)</span>
+          <span class="badge badge-gold font-mono">${esc((b.ayanamsaMode || 'lahiri').toUpperCase())} Sidereal</span>
+        </div>
+        <div class="grid-4" style="margin-top:8px;">
+          <div class="step-box">
+            <div class="step-box-label">Ascendant (Lagna)</div>
+            <strong>${isUnk ? 'Approx. (Noon Ref)' : `${kundali.lagna.rashi.symbol} ${esc(kundali.lagna.rashi.english)} (${esc(kundali.lagna.rashi.id)})`}</strong>
+            <div class="muted" style="font-size:0.77rem;">Ruler: ${esc(kundali.lagna.lordId)}</div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">Moon Sign (Rashi)</div>
+            <strong>${moonP.rashi.symbol} ${esc(moonP.rashi.english)} (${esc(moonP.rashi.id)})</strong>
+            <div class="muted" style="font-size:0.77rem;">House ${moonP.d1House} · ${esc(moonP.dignity)}</div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">Sun Sign (Surya)</div>
+            <strong>${sunP.rashi.symbol} ${esc(sunP.rashi.english)} (${esc(sunP.rashi.id)})</strong>
+            <div class="muted" style="font-size:0.77rem;">House ${sunP.d1House} · ${esc(sunP.dignity)}</div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">Birth Star (Nakshatra)</div>
+            <strong>✨ ${esc(moonP.nakshatra.id)} (Pada ${moonP.pada})</strong>
+            <div class="muted" style="font-size:0.77rem;">Namakshar: ${esc(simpleData.vibe.namakshar)}</div>
+          </div>
+        </div>
+        <div class="story-facts-bar" style="margin-top:10px; margin-bottom:0;">
+          <span class="story-facts-label">Key Placements:</span>
+          ${['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].map((pid) => {
+            const p = kundali.planets[pid];
+            return `<span><strong>${esc(pid)}:</strong> ${esc(p.rashi.english)} (H${p.d1House})</span>`;
+          }).join('<span class="muted">·</span>')}
+        </div>
+      </section>
+
+      <div class="story-chapter-grid">
+        <section id="story-personality" class="story-card" aria-label="My Personality">
+          <div class="card-title">
+            <span>B. My Personality</span>
+            <span class="badge badge-neutral">Facts → Meaning</span>
+          </div>
+          <div class="story-facts-bar">
+            <span class="story-facts-label">Calculated Basis:</span>
+            <span>${isUnk ? `Sun in ${esc(sunP.rashi.english)}` : `${esc(kundali.lagna.rashi.english)} Rising`} · Moon in ${esc(moonP.rashi.english)} · Mercury in ${esc(mercuryP.rashi.english)} · Anchor ${esc(strongestP.id)} (${esc(strongestP.dignity)})</span>
+          </div>
+          <p class="prose-block" style="margin:0 0 8px;"><strong>Core Wiring &amp; Strengths:</strong> ${esc(simpleData.aboutParagraph1)} Strongest natural ally is <strong>${esc(strongestP.id)}</strong> (${esc((PLANET_PLAIN_SIGNIF[strongestP.id] || '').split(',').slice(0, 2).join(' & ').toLowerCase())}).</p>
+          <p class="prose-block muted" style="margin:0 0 6px; font-size:0.88rem;"><strong>Emotional &amp; Communication Style:</strong> Your emotional center (${esc(moonP.rashi.english)} Moon${!isUnk ? `, with home-peace lord ${esc(h4Lord.id)} in H${h4Lord.d1House}` : ''}) processes feelings quietly, while ${esc(mercuryP.rashi.english)} Mercury shapes a ${esc(mercuryP.rashi.traits.split(',').slice(0, 2).join(' and ').toLowerCase())} communication tone.</p>
+          <p class="muted" style="margin:0; font-size:0.84rem;"><strong>Watchout / Growth Edge:</strong> ${esc(challengeP.id)} in ${esc(challengeP.rashi.english)} asks for patience so tension around ${(PLANET_PLAIN_SIGNIF[challengeP.id] || 'balance').split(',')[0].toLowerCase()} becomes steady wisdom.</p>
+        </section>
+
+        <section id="story-career" class="story-card" aria-label="My Career">
+          <div class="card-title">
+            <span>C. My Career</span>
+            <span class="badge badge-neutral">Work &amp; Timing</span>
+          </div>
+          <div class="story-facts-bar">
+            <span class="story-facts-label">Calculated Basis:</span>
+            <span>${isUnk ? `Saturn in ${esc(saturnP.rashi.english)} · Career Skill ${esc(amk ? amk.planetId : 'Mercury')}` : `10th Lord ${esc(h10.lordId)} in H${h10Lord.d1House} · Saturn H${saturnP.d1House} · Amatyakaraka ${esc(amk ? amk.planetId : h10.lordId)}`}</span>
+          </div>
+          <p class="prose-block" style="margin:0 0 8px;"><strong>Career Tendencies &amp; Preferences:</strong> ${esc((simpleData.careerText && simpleData.careerText[0]) || '')}</p>
+          <p class="prose-block muted" style="margin:0 0 6px; font-size:0.88rem;"><strong>Relevant Combinations &amp; Strengths:</strong> ${(simpleData.careerText && simpleData.careerText[1]) ? esc(simpleData.careerText[1]) : `Born under ${esc(moonP.nakshatra.id)}, natural excellence shows in ${esc(moonP.nakshatra.careers.split(',').slice(0, 3).join(', '))}.`} ${activeYogaList.length ? `Active chart team-ups (${esc(activeYogaList.map((y) => y.name).join(', '))}) add distinct leverage.` : ''}</p>
+          <p class="muted" style="margin:0; font-size:0.84rem;"><strong>Important Timing:</strong> Your current <strong>${esc(md.planet)}–${esc(ad.planet)}</strong> chapter spotlights ${esc((Engine.HOUSE_PLAIN_DOMAINS[kundali.planets[ad.planet].d1House] || 'steady skill').split(',')[0])} through <strong>${esc(ad.endLabel)}</strong>.</p>
+        </section>
+
+        <section id="story-relationships" class="story-card" aria-label="My Relationships">
+          <div class="card-title">
+            <span>D. My Relationships</span>
+            <span class="badge badge-neutral">Heart &amp; Bonds</span>
+          </div>
+          <div class="story-facts-bar">
+            <span class="story-facts-label">Calculated Basis:</span>
+            <span>Venus in ${esc(venusP.rashi.english)} (H${venusP.d1House}) · Moon in ${esc(moonP.rashi.english)}${!isUnk ? ` · 7th Lord ${esc(h7.lordId)} in H${h7Lord.d1House}` : ''} · Darakaraka ${esc(dk ? dk.planetId : 'Venus')}</span>
+          </div>
+          <p class="prose-block" style="margin:0 0 8px;"><strong>Tendencies &amp; Emotional Patterns:</strong> ${esc((simpleData.loveText && simpleData.loveText[0]) || '')}</p>
+          <p class="prose-block muted" style="margin:0 0 6px; font-size:0.88rem;"><strong>Communication &amp; Partner Resonance:</strong> ${(simpleData.loveText && simpleData.loveText[1]) ? esc(simpleData.loveText[1]) : `With ${esc(venusP.rashi.english)} Venus and Darakaraka ${esc(dk ? dk.planetId : 'Venus')}, relationships thrive on steady honesty rather than guesswork.`}</p>
+          <p class="muted" style="margin:0; font-size:0.84rem;"><strong>Compatibility Consideration:</strong> Compare emotional temperament (Moon signs &amp; <em>Graha Maitri</em>) and D9 Navamsa balance rather than looking at isolated single factors.</p>
+        </section>
+
+        <section id="story-chapter" class="story-card" aria-label="My Current Life Chapter">
+          <div class="card-title">
+            <span>E. My Current Life Chapter</span>
+            <span class="badge badge-saffron">${esc(md.planet)}–${esc(ad.planet)}</span>
+          </div>
+          <div class="story-facts-bar">
+            <span class="story-facts-label">Calculated Basis:</span>
+            <span>Vimshottari ${esc(md.planet)} → ${esc(ad.planet)} (${esc(ad.endLabel)}) · Yogini ${esc(curYogini.yogini)} (${esc(curYogini.planet)}) · ${esc(gocharData && gocharData.sadeSati ? gocharData.sadeSati.phase : 'Normal Gochar')}</span>
+          </div>
+          <p class="prose-block" style="margin:0 0 8px;">${esc(chapterInterp.plainMeaning)}</p>
+          <p class="prose-block muted" style="margin:0 0 6px; font-size:0.88rem;"><strong>Transit &amp; Yogini Layer:</strong> ${esc(gocharData && gocharData.sadeSati ? gocharData.sadeSati.desc : '')} Currently walking through <strong>${esc(curYogini.yogini)}</strong> (${esc(curYogini.planet)}) in the 36-year Yogini cycle.</p>
+          <p class="muted" style="margin:0; font-size:0.84rem;"><strong>Upcoming Period Shift:</strong> ${nextAd ? `Next sub-chapter shifts to <strong>${esc(md.planet)}–${esc(nextAd.planet)}</strong> starting <strong>${esc(nextAd.startLabel)}</strong>.` : `Your next Mahadasha era opens after <strong>${esc(md.endLabel)}</strong>.`}</p>
+        </section>
+      </div>
+
+      <div class="story-chapter-grid">
+        <section id="story-numerology" class="story-card" aria-label="My Numerology">
+          <div class="card-title">
+            <span>F. My Numerology &amp; Lo Shu Snapshot</span>
+            <button type="button" class="btn-secondary btn-compact" data-switch-tab="numerology">Open Full Numbers →</button>
+          </div>
+          ${bn ? `
+            <div class="grid-3" style="margin-top:8px;">
+              <div class="step-box"><div class="step-box-label">Driver (Mulank)</div><strong>#${bn.mulank} · ${esc(bn.mulankInfo.planet)}</strong></div>
+              <div class="step-box"><div class="step-box-label">Life Path (Bhagyank)</div><strong>#${bn.bhagyank} · ${esc(bn.bhagyankInfo.planet)}</strong></div>
+              <div class="step-box"><div class="step-box-label">Personal Year</div><strong>Year ${bn.personalYear}</strong></div>
+            </div>
+            <p class="muted" style="margin:8px 0 0; font-size:0.86rem; line-height:1.55;">
+              <strong>Year Focus:</strong> ${esc(bn.pyInfo.yearFocus)}
+              ${ls ? `<br/><strong>Lo Shu Grid:</strong> ${ls.repeating.length ? `Amplified ${ls.repeating.map((r) => `${r.digit} (${r.count}×)`).join(', ')}` : 'Balanced distribution'} · Growth habits for missing digit(s): <strong>${ls.missingDigitsList.join(', ') || 'None (Full 1–9 Grid)'}</strong>.` : ''}
+            </p>
+          ` : '<div class="muted">Numerology data updates cleanly when birth date is computed.</div>'}
+        </section>
+
+        <section id="story-explore-further" class="story-card" aria-label="Explore Further">
+          <div class="card-title">
+            <span>G. Explore Further (Based on Your Chart)</span>
+            <span class="badge badge-gold">Next Steps</span>
+          </div>
+          <p class="muted" style="margin:4px 0 10px; font-size:0.85rem;">Personalized deep dives matched to what stands out most in your birth chart:</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="pill-btn" data-switch-tab="dasha">⏳ Explore Your ${esc(md.planet)}–${esc(ad.planet)} Dasha</button>
+            <button type="button" class="pill-btn" data-switch-tab="yogas">✦ Understand Your ${kundali.yogas.length} Yogas &amp; Bindus</button>
+            <button type="button" class="pill-btn" data-switch-tab="varga">◈ View D9 Navamsa &amp; D10 Career Charts</button>
+            <button type="button" class="pill-btn" data-subnav-tab="varga" data-subnav-focus="gochar">🛰️ Explore Live Gochar Transits</button>
+            <button type="button" class="pill-btn" data-switch-tab="daily">🌅 Check Week, Month &amp; ${outlook.year.targetYear} Varshaphal</button>
+            <button type="button" class="pill-btn" data-switch-tab="dream">🌙 Decode a Recent Dream</button>
+          </div>
+        </section>
+      </div>
+
+      <section style="margin-top:4px;" aria-label="Gemstones and Remedies">
         ${renderRatnaCardHtml(kundali, state)}
       </section>
     `;
@@ -19298,6 +20092,85 @@ body[data-entry="frontdoor"] .front-door-wrap {
         aspectDisplayMode: 'selected'
       });
     }
+
+    const skyBody = document.getElementById('fd-today-sky-body');
+    if (skyBody && pan) {
+      const mR = Lore.RASHIS[pan.positions.planets.Moon.rashiIndex];
+      const mN = Lore.NAKSHATRAS[pan.nakshatraIndex];
+      skyBody.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:0.88rem;">☀️ Today’s Vedic Sky &amp; Muhurat</strong>
+          <span class="badge badge-gold font-mono" style="font-size:0.68rem;">${esc(pan.vara.name)}</span>
+        </div>
+        <div class="fd-sky-mini-grid">
+          <div class="fd-sky-mini-cell">
+            <span>Sky Moon</span>
+            <strong>${esc(mR.english)} · ${esc(mN.id)}</strong>
+          </div>
+          <div class="fd-sky-mini-cell">
+            <span>Best Window</span>
+            <strong style="color:var(--benefic);">${esc(pan.abhijitWindow)}</strong>
+          </div>
+          <div class="fd-sky-mini-cell">
+            <span>Pause / Routine</span>
+            <strong style="color:var(--caution);">${esc(pan.rahuKaalWindow)}</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    renderFrontDoorSampleSection(state);
+  }
+
+  function renderFrontDoorSampleSection(state) {
+    const grid = document.getElementById('fd-sample-reading-grid');
+    if (!grid) return;
+    const sampleInput = {
+      name: 'Sample Scholar Chart',
+      year: 1990,
+      month: 11,
+      day: 12,
+      hour: 9,
+      minute: 15,
+      second: 0,
+      unknownTime: false,
+      lat: 28.6139,
+      lon: 77.2090,
+      tz: 5.5,
+      ayanamsaMode: 'lahiri',
+      trueNode: false,
+      cityId: 'new_delhi'
+    };
+    const sk = state._cachedLandingSampleKundali || (state._cachedLandingSampleKundali = Engine.analyzeKundali(sampleInput));
+    const nowJD = Eph.toJulianDayUTC(
+      new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate(),
+      new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
+    );
+    const chain = Engine.findActiveDashaChain(sk.dashaRoot, nowJD);
+    const md = chain[0] || sk.dashaRoot.periods[0];
+    const ad = chain[1] || md;
+    const simple = Engine.buildSimpleProfileContent(sk, md, ad);
+    const moonP = sk.planets.Moon;
+    const sunP = sk.planets.Sun;
+
+    grid.innerHTML = `
+      <div class="landing-sample-grid">
+        <div class="landing-card">
+          <div class="story-kicker">CALCULATED FACTS (12 NOV 1990 · NEW DELHI)</div>
+          <div class="landing-sample-facts">
+            <div><span>Ascendant (Lagna)</span><strong>${sk.lagna.rashi.symbol} ${esc(sk.lagna.rashi.english)} (${esc(sk.lagna.rashi.id)})</strong></div>
+            <div><span>Moon Sign (Rashi)</span><strong>${moonP.rashi.symbol} ${esc(moonP.rashi.english)} · ${esc(moonP.nakshatra.id)}</strong></div>
+            <div><span>Sun Sign</span><strong>${sunP.rashi.symbol} ${esc(sunP.rashi.english)} (H${sunP.d1House})</strong></div>
+            <div><span>Active Dasha Chapter</span><strong>⏳ ${esc(md.planet)} – ${esc(ad.planet)} (until ${esc(ad.endLabel)})</strong></div>
+          </div>
+        </div>
+        <div class="landing-card">
+          <div class="story-kicker">PLAIN-ENGLISH INTERPRETATION EXCERPT</div>
+          <p style="margin:6px 0 8px; line-height:1.6;">${esc(simple.aboutParagraph1)}</p>
+          <p class="muted" style="margin:0; font-size:0.86rem; line-height:1.58;"><strong>Career Direction:</strong> ${esc((simple.careerText && simple.careerText[0]) || '')}</p>
+        </div>
+      </div>
+    `;
   }
 
   /**
@@ -20617,6 +21490,20 @@ body[data-entry="frontdoor"] .front-door-wrap {
     if (state.panchang) {
       UI.renderFrontDoorShowcase(state);
     }
+
+    const nameDone = Boolean(snap.rawName.length > 0);
+    const cityDone = Boolean(document.getElementById('fd-city-search') && document.getElementById('fd-city-search').value.trim().length > 0);
+    const progSteps = document.querySelectorAll('#fd-step-progress [data-prog]');
+    progSteps.forEach((el) => {
+      const idx = Number(el.getAttribute('data-prog'));
+      const done = idx === 1 ? nameDone : (idx === 4 ? cityDone : true);
+      el.classList.toggle('active', done);
+    });
+    const fill = document.getElementById('fd-progress-fill');
+    if (fill) {
+      const pct = ((nameDone ? 1 : 0) + 2 + (cityDone ? 1 : 0)) * 25;
+      fill.style.width = `${pct}%`;
+    }
   }
 
   function readFrontDoorIntoState() {
@@ -20637,8 +21524,8 @@ body[data-entry="frontdoor"] .front-door-wrap {
     }
     if (newMode === 'study' && state.activeTab === 'story') {
       setActiveTab('kundali');
-    } else if (newMode === 'simple' && ['lalkitab', 'milan', 'varga', 'yogas', 'encyclopedia', 'news'].includes(state.activeTab)) {
-      setActiveTab('story');
+    } else if (newMode === 'simple' && state.activeTab === 'kundali' && !state.activeSubFocus) {
+      setActiveTab(state.activeTab, state.activeSubFocus);
     }
     if (newMode === 'simple' && state.encyclopediaTab !== 'guides') {
       state.encyclopediaTab = 'guides';
@@ -20678,15 +21565,95 @@ body[data-entry="frontdoor"] .front-door-wrap {
     saveProfileToStorage();
   }
 
-  function setActiveTab(tabId) {
-    state.activeTab = tabId;
+  const NAV_GROUP_SUBPILLS = {
+    chart: [
+      { tab: 'kundali', focus: null, varga: 'D1', label: '☸ D1 Birth (Lagna)' },
+      { tab: 'kundali', focus: null, varga: 'Chandra', label: '🌙 Chandra (Moon)' },
+      { tab: 'kundali', focus: null, varga: 'D9', label: '💍 D9 Marriage' },
+      { tab: 'kundali', focus: null, varga: 'D10', label: '💼 D10 Career' },
+      { tab: 'kundali', focus: null, varga: 'D2', label: '💰 D2 Wealth' },
+      { tab: 'kundali', focus: null, varga: 'D4', label: '🏠 D4 Home' },
+      { tab: 'kundali', focus: null, varga: 'D7', label: '🌱 D7 Children' },
+      { tab: 'kundali', focus: null, varga: 'D12', label: '🌳 D12 Parents' },
+      { tab: 'varga', focus: null, label: '◈ Compare All 8 (Varga)' },
+      { tab: 'kundali', focus: 'positions', label: '🪐 Planetary Positions' }
+    ],
+    timing: [
+      { tab: 'daily', focus: null, label: '🌅 Outlook & Horoscope' },
+      { tab: 'dasha', focus: null, label: '⏳ Dashas (120 & 36 Yr)' },
+      { tab: 'varga', focus: 'gochar', label: '🛰️ Live Transits (Gochar)' }
+    ],
+    explore: [
+      { tab: 'dream', focus: null, label: '🌙 Dreams' },
+      { tab: 'encyclopedia', focus: null, label: '📚 Learn & Guides' },
+      { tab: 'lalkitab', focus: null, label: '📕 Lal Kitab' },
+      { tab: 'yogas', focus: null, label: '✦ Yogas & Strengths' },
+      { tab: 'milan', focus: null, label: '💞 Compatibility (Milan)' },
+      { tab: 'news', focus: null, label: '📡 Cosmic News' }
+    ]
+  };
+
+  function getNavGroupForTab(tabId, subFocus) {
+    if (tabId === 'story') return 'story';
+    if (tabId === 'numerology') return 'numerology';
+    if (subFocus === 'gochar' || tabId === 'daily' || tabId === 'dasha') return 'timing';
+    if (tabId === 'kundali' || tabId === 'varga') return 'chart';
+    return 'explore';
+  }
+
+  function renderWorkspaceSubnav(group, tabId, subFocus) {
+    const bar = document.getElementById('workspace-subnav');
+    if (!bar) return;
+    const pills = NAV_GROUP_SUBPILLS[group];
+    if (!pills) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML = `
+      <div class="workspace-subnav-inner swipe-pill-row">
+        ${pills.map((p) => {
+          const isAct = p.varga
+            ? (tabId === 'kundali' && !subFocus && (state.activeChartVarga || 'D1') === p.varga)
+            : (p.tab === tabId && (p.focus || null) === (subFocus || null));
+          const vargaAttr = p.varga ? ` data-subnav-varga="${p.varga}"` : '';
+          return `<button type="button" class="pill-btn ${isAct ? 'active' : ''}" data-subnav-tab="${p.tab}" data-subnav-focus="${p.focus || ''}"${vargaAttr}>${p.label}</button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function setActiveTab(tabId, subFocus) {
+    const resolvedTab = tabId || 'story';
+    const resolvedFocus = subFocus || null;
+    state.activeTab = resolvedTab;
+    state.activeSubFocus = resolvedFocus;
+    const group = getNavGroupForTab(resolvedTab, resolvedFocus);
+    state.groupLastSelection = state.groupLastSelection || {};
+    state.groupLastSelection[group] = { tab: resolvedTab, focus: resolvedFocus };
+
     document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+      btn.classList.toggle('active', btn.getAttribute('data-nav-group') === group);
     });
     document.querySelectorAll('.section-panel').forEach((sec) => {
-      sec.classList.toggle('active', sec.id === `panel-${tabId}`);
+      sec.classList.toggle('active', sec.id === `panel-${resolvedTab}`);
     });
+    renderWorkspaceSubnav(group, resolvedTab, resolvedFocus);
     syncLandingVsProfileVisibility();
+
+    if (resolvedFocus === 'positions') {
+      const anchorId = state.mode === 'study' ? 'kundali-study-positions-anchor' : 'kundali-positions-anchor';
+      requestAnimationFrame(() => setTimeout(() => {
+        const el = document.getElementById(anchorId);
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120));
+    } else if (resolvedFocus === 'gochar') {
+      requestAnimationFrame(() => setTimeout(() => {
+        const el = document.getElementById('varga-gochar-anchor');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120));
+    }
   }
 
   async function refreshCosmicNews() {
@@ -20783,9 +21750,18 @@ body[data-entry="frontdoor"] .front-door-wrap {
       setTheme(state.theme === 'night' ? 'parchment' : 'night');
     });
 
-    // Primary Nav Tabs
+    // Primary 5-Section Nav Tabs
     document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab')));
+      btn.addEventListener('click', () => {
+        const group = btn.getAttribute('data-nav-group');
+        const defaultTab = btn.getAttribute('data-tab');
+        const remembered = (state.groupLastSelection && state.groupLastSelection[group]) || null;
+        if (remembered && remembered.tab) {
+          setActiveTab(remembered.tab, remembered.focus);
+        } else {
+          setActiveTab(defaultTab, null);
+        }
+      });
     });
 
     // Birth Details Modal Toggle & Close Listeners
@@ -21028,6 +22004,46 @@ body[data-entry="frontdoor"] .front-door-wrap {
     if (btnSampleInline) btnSampleInline.addEventListener('click', loadSampleChartAndRender);
     const btnFdSample = document.getElementById('btn-fd-sample');
     if (btnFdSample) btnFdSample.addEventListener('click', loadSampleChartAndRender);
+    const btnFdSampleHero = document.getElementById('btn-fd-sample-hero');
+    if (btnFdSampleHero) btnFdSampleHero.addEventListener('click', loadSampleChartAndRender);
+    const btnFdSampleReading = document.getElementById('btn-fd-sample-reading');
+    if (btnFdSampleReading) btnFdSampleReading.addEventListener('click', loadSampleChartAndRender);
+
+    const btnFdHeroFocus = document.getElementById('btn-fd-hero-focus');
+    if (btnFdHeroFocus) {
+      btnFdHeroFocus.addEventListener('click', () => {
+        const inp = document.getElementById('fd-name');
+        if (inp) {
+          inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inp.focus();
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-fd-open-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-fd-open-tool') || 'story';
+        state.hasSubmittedChart = true;
+        setEntryMode('workspace');
+        saveProfileToStorage();
+        setActiveTab(t);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('[data-fd-jump-learn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const topic = btn.getAttribute('data-fd-jump-learn') || 'kundali';
+        state.hasSubmittedChart = true;
+        state.learnTopic = topic;
+        state.encyclopediaTab = 'guides';
+        setEntryMode('workspace');
+        saveProfileToStorage();
+        setActiveTab('encyclopedia');
+        UI.renderEncyclopediaPanel(state);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
 
     const btnFdSkip = document.getElementById('btn-fd-skip');
     if (btnFdSkip) {
@@ -21057,21 +22073,15 @@ body[data-entry="frontdoor"] .front-door-wrap {
           b.classList.toggle('active', b === btn);
         });
         const ctaLabels = {
-          story: 'Reveal My Reading →',
+          story: 'Discover My Birth Chart →',
+          personality: 'Discover My Personality →',
           career: 'Reveal My Career Reading →',
           love: 'Reveal My Love Reading →',
           numbers: 'Reveal My Numbers & Lo Shu →',
           dream: 'Open Dream Decoder →'
         };
         const subBtn = document.getElementById('btn-fd-submit');
-        if (subBtn) subBtn.textContent = ctaLabels[state.fdGoal] || 'Reveal My Reading →';
-        if (state.fdGoal === 'dream') {
-          state.fdShowcaseTab = 'dream';
-          UI.renderFrontDoorShowcase(state);
-        } else if (state.fdShowcaseTab === 'dream') {
-          state.fdShowcaseTab = 'chart';
-          UI.renderFrontDoorShowcase(state);
-        }
+        if (subBtn) subBtn.textContent = ctaLabels[state.fdGoal] || 'Discover My Birth Chart →';
       });
     });
 
@@ -21169,7 +22179,6 @@ body[data-entry="frontdoor"] .front-door-wrap {
         }
         setActiveTab(targetTab);
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        openIgStoryRecap(0);
 
         ApiNews.submitToGoogleWebhook({
           action: 'compute_kundali',
@@ -21577,6 +22586,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       if (vargaPick) {
         state.activeChartVarga = vargaPick.getAttribute('data-varga-pick');
         UI.renderKundaliPanel(state);
+        if (state.activeTab === 'kundali') renderWorkspaceSubnav('chart', state.activeTab, state.activeSubFocus);
         return;
       }
 
@@ -21872,14 +22882,26 @@ body[data-entry="frontdoor"] .front-door-wrap {
         }
         return;
       }
+      const subnavBtn = ev.target.closest('[data-subnav-tab]');
+      if (subnavBtn) {
+        const sTab = subnavBtn.getAttribute('data-subnav-tab');
+        const sFocus = subnavBtn.getAttribute('data-subnav-focus') || null;
+        const sVarga = subnavBtn.getAttribute('data-subnav-varga');
+        if (sVarga) {
+          state.activeChartVarga = sVarga;
+          setActiveTab('kundali', null);
+          UI.renderKundaliPanel(state);
+          return;
+        }
+        if (sTab) setActiveTab(sTab, sFocus);
+        return;
+      }
+
       const switchTabBtn = ev.target.closest('[data-switch-tab]');
       if (switchTabBtn) {
         const targetTab = switchTabBtn.getAttribute('data-switch-tab');
         if (targetTab) {
-          const studyOnlyTabs = ['lalkitab', 'milan', 'varga', 'yogas', 'encyclopedia', 'news'];
-          if (studyOnlyTabs.includes(targetTab) && state.mode !== 'study') {
-            setMode('study');
-          } else if (targetTab === 'story' && state.mode !== 'simple') {
+          if (targetTab === 'story' && state.mode !== 'simple') {
             setMode('simple');
           }
           setActiveTab(targetTab);

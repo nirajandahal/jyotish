@@ -1044,6 +1044,20 @@
     if (state.panchang) {
       UI.renderFrontDoorShowcase(state);
     }
+
+    const nameDone = Boolean(snap.rawName.length > 0);
+    const cityDone = Boolean(document.getElementById('fd-city-search') && document.getElementById('fd-city-search').value.trim().length > 0);
+    const progSteps = document.querySelectorAll('#fd-step-progress [data-prog]');
+    progSteps.forEach((el) => {
+      const idx = Number(el.getAttribute('data-prog'));
+      const done = idx === 1 ? nameDone : (idx === 4 ? cityDone : true);
+      el.classList.toggle('active', done);
+    });
+    const fill = document.getElementById('fd-progress-fill');
+    if (fill) {
+      const pct = ((nameDone ? 1 : 0) + 2 + (cityDone ? 1 : 0)) * 25;
+      fill.style.width = `${pct}%`;
+    }
   }
 
   function readFrontDoorIntoState() {
@@ -1064,8 +1078,8 @@
     }
     if (newMode === 'study' && state.activeTab === 'story') {
       setActiveTab('kundali');
-    } else if (newMode === 'simple' && ['lalkitab', 'milan', 'varga', 'yogas', 'encyclopedia', 'news'].includes(state.activeTab)) {
-      setActiveTab('story');
+    } else if (newMode === 'simple' && state.activeTab === 'kundali' && !state.activeSubFocus) {
+      setActiveTab(state.activeTab, state.activeSubFocus);
     }
     if (newMode === 'simple' && state.encyclopediaTab !== 'guides') {
       state.encyclopediaTab = 'guides';
@@ -1105,15 +1119,95 @@
     saveProfileToStorage();
   }
 
-  function setActiveTab(tabId) {
-    state.activeTab = tabId;
+  const NAV_GROUP_SUBPILLS = {
+    chart: [
+      { tab: 'kundali', focus: null, varga: 'D1', label: '☸ D1 Birth (Lagna)' },
+      { tab: 'kundali', focus: null, varga: 'Chandra', label: '🌙 Chandra (Moon)' },
+      { tab: 'kundali', focus: null, varga: 'D9', label: '💍 D9 Marriage' },
+      { tab: 'kundali', focus: null, varga: 'D10', label: '💼 D10 Career' },
+      { tab: 'kundali', focus: null, varga: 'D2', label: '💰 D2 Wealth' },
+      { tab: 'kundali', focus: null, varga: 'D4', label: '🏠 D4 Home' },
+      { tab: 'kundali', focus: null, varga: 'D7', label: '🌱 D7 Children' },
+      { tab: 'kundali', focus: null, varga: 'D12', label: '🌳 D12 Parents' },
+      { tab: 'varga', focus: null, label: '◈ Compare All 8 (Varga)' },
+      { tab: 'kundali', focus: 'positions', label: '🪐 Planetary Positions' }
+    ],
+    timing: [
+      { tab: 'daily', focus: null, label: '🌅 Outlook & Horoscope' },
+      { tab: 'dasha', focus: null, label: '⏳ Dashas (120 & 36 Yr)' },
+      { tab: 'varga', focus: 'gochar', label: '🛰️ Live Transits (Gochar)' }
+    ],
+    explore: [
+      { tab: 'dream', focus: null, label: '🌙 Dreams' },
+      { tab: 'encyclopedia', focus: null, label: '📚 Learn & Guides' },
+      { tab: 'lalkitab', focus: null, label: '📕 Lal Kitab' },
+      { tab: 'yogas', focus: null, label: '✦ Yogas & Strengths' },
+      { tab: 'milan', focus: null, label: '💞 Compatibility (Milan)' },
+      { tab: 'news', focus: null, label: '📡 Cosmic News' }
+    ]
+  };
+
+  function getNavGroupForTab(tabId, subFocus) {
+    if (tabId === 'story') return 'story';
+    if (tabId === 'numerology') return 'numerology';
+    if (subFocus === 'gochar' || tabId === 'daily' || tabId === 'dasha') return 'timing';
+    if (tabId === 'kundali' || tabId === 'varga') return 'chart';
+    return 'explore';
+  }
+
+  function renderWorkspaceSubnav(group, tabId, subFocus) {
+    const bar = document.getElementById('workspace-subnav');
+    if (!bar) return;
+    const pills = NAV_GROUP_SUBPILLS[group];
+    if (!pills) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML = `
+      <div class="workspace-subnav-inner swipe-pill-row">
+        ${pills.map((p) => {
+          const isAct = p.varga
+            ? (tabId === 'kundali' && !subFocus && (state.activeChartVarga || 'D1') === p.varga)
+            : (p.tab === tabId && (p.focus || null) === (subFocus || null));
+          const vargaAttr = p.varga ? ` data-subnav-varga="${p.varga}"` : '';
+          return `<button type="button" class="pill-btn ${isAct ? 'active' : ''}" data-subnav-tab="${p.tab}" data-subnav-focus="${p.focus || ''}"${vargaAttr}>${p.label}</button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function setActiveTab(tabId, subFocus) {
+    const resolvedTab = tabId || 'story';
+    const resolvedFocus = subFocus || null;
+    state.activeTab = resolvedTab;
+    state.activeSubFocus = resolvedFocus;
+    const group = getNavGroupForTab(resolvedTab, resolvedFocus);
+    state.groupLastSelection = state.groupLastSelection || {};
+    state.groupLastSelection[group] = { tab: resolvedTab, focus: resolvedFocus };
+
     document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+      btn.classList.toggle('active', btn.getAttribute('data-nav-group') === group);
     });
     document.querySelectorAll('.section-panel').forEach((sec) => {
-      sec.classList.toggle('active', sec.id === `panel-${tabId}`);
+      sec.classList.toggle('active', sec.id === `panel-${resolvedTab}`);
     });
+    renderWorkspaceSubnav(group, resolvedTab, resolvedFocus);
     syncLandingVsProfileVisibility();
+
+    if (resolvedFocus === 'positions') {
+      const anchorId = state.mode === 'study' ? 'kundali-study-positions-anchor' : 'kundali-positions-anchor';
+      requestAnimationFrame(() => setTimeout(() => {
+        const el = document.getElementById(anchorId);
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120));
+    } else if (resolvedFocus === 'gochar') {
+      requestAnimationFrame(() => setTimeout(() => {
+        const el = document.getElementById('varga-gochar-anchor');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120));
+    }
   }
 
   async function refreshCosmicNews() {
@@ -1210,9 +1304,18 @@
       setTheme(state.theme === 'night' ? 'parchment' : 'night');
     });
 
-    // Primary Nav Tabs
+    // Primary 5-Section Nav Tabs
     document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab')));
+      btn.addEventListener('click', () => {
+        const group = btn.getAttribute('data-nav-group');
+        const defaultTab = btn.getAttribute('data-tab');
+        const remembered = (state.groupLastSelection && state.groupLastSelection[group]) || null;
+        if (remembered && remembered.tab) {
+          setActiveTab(remembered.tab, remembered.focus);
+        } else {
+          setActiveTab(defaultTab, null);
+        }
+      });
     });
 
     // Birth Details Modal Toggle & Close Listeners
@@ -1455,6 +1558,46 @@
     if (btnSampleInline) btnSampleInline.addEventListener('click', loadSampleChartAndRender);
     const btnFdSample = document.getElementById('btn-fd-sample');
     if (btnFdSample) btnFdSample.addEventListener('click', loadSampleChartAndRender);
+    const btnFdSampleHero = document.getElementById('btn-fd-sample-hero');
+    if (btnFdSampleHero) btnFdSampleHero.addEventListener('click', loadSampleChartAndRender);
+    const btnFdSampleReading = document.getElementById('btn-fd-sample-reading');
+    if (btnFdSampleReading) btnFdSampleReading.addEventListener('click', loadSampleChartAndRender);
+
+    const btnFdHeroFocus = document.getElementById('btn-fd-hero-focus');
+    if (btnFdHeroFocus) {
+      btnFdHeroFocus.addEventListener('click', () => {
+        const inp = document.getElementById('fd-name');
+        if (inp) {
+          inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inp.focus();
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-fd-open-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-fd-open-tool') || 'story';
+        state.hasSubmittedChart = true;
+        setEntryMode('workspace');
+        saveProfileToStorage();
+        setActiveTab(t);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('[data-fd-jump-learn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const topic = btn.getAttribute('data-fd-jump-learn') || 'kundali';
+        state.hasSubmittedChart = true;
+        state.learnTopic = topic;
+        state.encyclopediaTab = 'guides';
+        setEntryMode('workspace');
+        saveProfileToStorage();
+        setActiveTab('encyclopedia');
+        UI.renderEncyclopediaPanel(state);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
 
     const btnFdSkip = document.getElementById('btn-fd-skip');
     if (btnFdSkip) {
@@ -1484,21 +1627,15 @@
           b.classList.toggle('active', b === btn);
         });
         const ctaLabels = {
-          story: 'Reveal My Reading →',
+          story: 'Discover My Birth Chart →',
+          personality: 'Discover My Personality →',
           career: 'Reveal My Career Reading →',
           love: 'Reveal My Love Reading →',
           numbers: 'Reveal My Numbers & Lo Shu →',
           dream: 'Open Dream Decoder →'
         };
         const subBtn = document.getElementById('btn-fd-submit');
-        if (subBtn) subBtn.textContent = ctaLabels[state.fdGoal] || 'Reveal My Reading →';
-        if (state.fdGoal === 'dream') {
-          state.fdShowcaseTab = 'dream';
-          UI.renderFrontDoorShowcase(state);
-        } else if (state.fdShowcaseTab === 'dream') {
-          state.fdShowcaseTab = 'chart';
-          UI.renderFrontDoorShowcase(state);
-        }
+        if (subBtn) subBtn.textContent = ctaLabels[state.fdGoal] || 'Discover My Birth Chart →';
       });
     });
 
@@ -1596,7 +1733,6 @@
         }
         setActiveTab(targetTab);
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        openIgStoryRecap(0);
 
         ApiNews.submitToGoogleWebhook({
           action: 'compute_kundali',
@@ -2004,6 +2140,7 @@
       if (vargaPick) {
         state.activeChartVarga = vargaPick.getAttribute('data-varga-pick');
         UI.renderKundaliPanel(state);
+        if (state.activeTab === 'kundali') renderWorkspaceSubnav('chart', state.activeTab, state.activeSubFocus);
         return;
       }
 
@@ -2299,14 +2436,26 @@
         }
         return;
       }
+      const subnavBtn = ev.target.closest('[data-subnav-tab]');
+      if (subnavBtn) {
+        const sTab = subnavBtn.getAttribute('data-subnav-tab');
+        const sFocus = subnavBtn.getAttribute('data-subnav-focus') || null;
+        const sVarga = subnavBtn.getAttribute('data-subnav-varga');
+        if (sVarga) {
+          state.activeChartVarga = sVarga;
+          setActiveTab('kundali', null);
+          UI.renderKundaliPanel(state);
+          return;
+        }
+        if (sTab) setActiveTab(sTab, sFocus);
+        return;
+      }
+
       const switchTabBtn = ev.target.closest('[data-switch-tab]');
       if (switchTabBtn) {
         const targetTab = switchTabBtn.getAttribute('data-switch-tab');
         if (targetTab) {
-          const studyOnlyTabs = ['lalkitab', 'milan', 'varga', 'yogas', 'encyclopedia', 'news'];
-          if (studyOnlyTabs.includes(targetTab) && state.mode !== 'study') {
-            setMode('study');
-          } else if (targetTab === 'story' && state.mode !== 'simple') {
+          if (targetTab === 'story' && state.mode !== 'simple') {
             setMode('simple');
           }
           setActiveTab(targetTab);

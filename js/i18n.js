@@ -15,35 +15,22 @@
       btnShare: '🔗 Share',
       btnEdit: '· Edit',
       tabStory: '✨ My Story',
-      tabChartSimple: '☸ Chart',
-      tabChartStudy: '☸ Kundali',
-      tabHoroscope: '🌅 Horoscope',
-      tabTimingSimple: '⏳ Timing',
-      tabTimingStudy: '⏳ Dasha',
-      tabNumbersSimple: '🔢 Numbers',
-      tabNumbersStudy: '🔢 Numerology',
-      tabLalKitab: '📕 Lal Kitab',
-      tabDreams: '🌙 Dreams',
-      tabMilan: '💞 Milan',
-      tabVarga: '◈ Varga',
-      tabYogas: '✦ Yogas',
-      tabLearn: '📚 Learn',
-      tabNews: '📡 News',
-      fdKicker: 'VEDIC ASTROLOGY & NUMEROLOGY IN PLAIN ENGLISH',
-      fdTitle: 'Who are you, really?',
-      fdSub: 'See your personality, active life chapter & lucky numbers in 15 seconds—no signup required.',
-      fdGoalLabel: 'What are you most curious about?',
-      fdLabelName: '1. What should we call you?',
-      fdLabelDob: '2. Birth Date',
-      fdLabelTime: '3. Birth Time',
-      fdLabelCity: '4. Birth City',
-      fdUnknownTime: "I don't know my exact birth time (use noon & Moon chart)",
-      fdAdvanced: 'Advanced coordinates & calculation settings',
-      fdCta: 'Reveal My Reading →',
-      fdSample: 'Try a sample chart',
-      fdSkip: 'Skip to full workspace',
-      fdPreviewKicker: 'WHAT THIS MAPS FOR YOUR LIFE',
-      fdPreviewHeading: 'Your predictions & life plan—in plain English',
+      tabChartNav: '☸ Birth Chart',
+      tabTimingNav: '⏳ Predictions & Timing',
+      tabNumbersNav: '🔢 Numerology',
+      tabExploreNav: '📚 Explore & Learn',
+      fdKicker: 'VEDIC ASTROLOGY & NUMEROLOGY · PLAIN ENGLISH',
+      fdTitle: 'Your birth chart has a story. Discover yours.',
+      fdSub: 'Explore your personality, career, relationships and life journey through Vedic astrology.',
+      fdGoalLabel: 'What would you like to explore first?',
+      fdLabelDob: '2. Birth date',
+      fdUnknownTime: "Don't know exact time (use Moon Chart)",
+      fdAdvanced: '⚙️ Advanced coordinates & calculation settings',
+      fdCta: 'Discover My Birth Chart →',
+      fdSample: 'Explore a Sample Reading',
+      fdSkip: 'Open Full Workspace',
+      fdPreviewKicker: 'INSTANT CHART SNAPSHOT',
+      fdPreviewHeading: 'Understand yourself. Navigate life with clarity.',
       welcomeLabel: 'Welcome',
       risingLabel: 'Rising',
       moonLabel: 'Moon',
@@ -67,35 +54,22 @@
       btnShare: '🔗 सेयर',
       btnEdit: '· सच्याउनुहोस्',
       tabStory: '✨ मेरो कथा',
-      tabChartSimple: '☸ चिना',
-      tabChartStudy: '☸ कुण्डली',
-      tabHoroscope: '🌅 राशिफल',
-      tabTimingSimple: '⏳ समय / दशा',
-      tabTimingStudy: '⏳ दशा',
-      tabNumbersSimple: '🔢 अंकशास्त्र',
-      tabNumbersStudy: '🔢 अंक र लो शु',
-      tabLalKitab: '📕 लाल किताब',
-      tabDreams: '🌙 सपना फल',
-      tabMilan: '💞 गुण मिलान',
-      tabVarga: '◈ वर्ग कुण्डली',
-      tabYogas: '✦ योग र बल',
-      tabLearn: '📚 सिक्नुहोस्',
-      tabNews: '📡 पञ्चाङ्ग समाचार',
+      tabChartNav: '☸ जन्म कुण्डली',
+      tabTimingNav: '⏳ फलादेश र दशा',
+      tabNumbersNav: '🔢 अंकशास्त्र',
+      tabExploreNav: '📚 सिक्नुहोस् र थप',
       fdKicker: 'सरल नेपाली र वैदिक ज्योतिष · जन्म कुण्डली र अंकशास्त्र',
-      fdTitle: 'तपाईं वास्तवमा को हुनुहुन्छ?',
-      fdSub: 'आफ्नो स्वभाव, चलिरहेको दशा र शुभ अंक १५ सेकेन्डमा हेर्नुहोस्—साइनअप बिना।',
-      fdGoalLabel: 'तपाईं के जान्न चाहनुहुन्छ?',
-      fdLabelName: '१. तपाईंको नाम के राख्ने?',
+      fdTitle: 'तपाईंको जन्म कुण्डलीको आफ्नै कथा छ। आफ्नो पहिचान खोज्नुहोस्।',
+      fdSub: 'वैदिक ज्योतिषमार्फत आफ्नो स्वभाव, करियर, सम्बन्ध र जीवनको समय सहज रूपमा बुझ्नुहोस्।',
+      fdGoalLabel: 'तपाईं पहिले के हेर्न चाहनुहुन्छ?',
       fdLabelDob: '२. जन्म मिति',
-      fdLabelTime: '३. जन्म समय',
-      fdLabelCity: '४. जन्म स्थान (शहर)',
-      fdUnknownTime: 'मलाई ठीक जन्म समय थाहा छैन (मध्याह्न र चन्द्र कुण्डली)',
-      fdAdvanced: 'उन्नत अक्षांश, देशान्तर र अयनांश सेटिङ',
-      fdCta: 'मेरो फलादेश हेर्नुहोस् →',
-      fdSample: 'नमूना चिना हेर्नुहोस्',
-      fdSkip: 'सिधै पूर्ण ड्यासबोर्डमा जानुहोस्',
-      fdPreviewKicker: 'यसले तपाईंको जीवनको के देखाउँछ',
-      fdPreviewHeading: 'तपाईंको फलादेश र जीवन योजना—सरल भाषामा',
+      fdUnknownTime: 'समय थाहा छैन (चन्द्र कुण्डली प्रयोग गर्नुहोस्)',
+      fdAdvanced: '⚙️ उन्नत अक्षांश, देशान्तर र अयनांश सेटिङ',
+      fdCta: 'मेरो जन्म कुण्डली हेर्नुहोस् →',
+      fdSample: 'नमूना फलादेश हेर्नुहोस्',
+      fdSkip: 'सीधै पूर्ण ड्यासबोर्डमा जानुहोस्',
+      fdPreviewKicker: 'तत्काल कुण्डली झलक',
+      fdPreviewHeading: 'आफूलाई बुझ्नुहोस्, स्पष्टताका साथ अगाडि बढ्नुहोस्।',
       welcomeLabel: 'स्वागत छ',
       risingLabel: 'लग्न',
       moonLabel: 'चन्द्र राशि',
@@ -194,33 +168,19 @@
     setText('#btn-fd-pandit', 'modeFdPandit');
     setText('#btn-header-share', 'btnShare');
     setText('#btn-header-edit-profile .pill-edit-tag', 'btnEdit');
-    setText('.nav-tab[data-tab="story"]', 'tabStory');
-    setText('.nav-tab[data-tab="kundali"] .simple-only', 'tabChartSimple');
-    setText('.nav-tab[data-tab="kundali"] .study-only', 'tabChartStudy');
-    setText('.nav-tab[data-tab="daily"]', 'tabHoroscope');
-    setText('.nav-tab[data-tab="dasha"] .simple-only', 'tabTimingSimple');
-    setText('.nav-tab[data-tab="dasha"] .study-only', 'tabTimingStudy');
-    setText('.nav-tab[data-tab="numerology"] .simple-only', 'tabNumbersSimple');
-    setText('.nav-tab[data-tab="numerology"] .study-only', 'tabNumbersStudy');
-    setText('.nav-tab[data-tab="lalkitab"]', 'tabLalKitab');
-    setText('.nav-tab[data-tab="dream"]', 'tabDreams');
-    setText('.nav-tab[data-tab="milan"]', 'tabMilan');
-    setText('.nav-tab[data-tab="varga"]', 'tabVarga');
-    setText('.nav-tab[data-tab="yogas"]', 'tabYogas');
-    setText('.nav-tab[data-tab="encyclopedia"]', 'tabLearn');
-    setText('.nav-tab[data-tab="news"]', 'tabNews');
+    setText('.nav-tab[data-nav-group="story"]', 'tabStory');
+    setText('.nav-tab[data-nav-group="chart"]', 'tabChartNav');
+    setText('.nav-tab[data-nav-group="timing"]', 'tabTimingNav');
+    setText('.nav-tab[data-nav-group="numerology"]', 'tabNumbersNav');
+    setText('.nav-tab[data-nav-group="explore"]', 'tabExploreNav');
     setText('.front-door-kicker', 'fdKicker');
     setText('.front-door-title', 'fdTitle');
     setText('.front-door-sub', 'fdSub');
     setText('.fd-goal-label', 'fdGoalLabel');
-    setText('label[for="fd-name"]', 'fdLabelName');
-    setText('label[for="fd-dob-year"]', 'fdLabelDob');
-    setText('label[for="fd-tob-hour"]', 'fdLabelTime');
-    setText('label[for="fd-city-search"]', 'fdLabelCity');
     setText('label[for="fd-unknown-time"] span', 'fdUnknownTime');
     setText('.fd-advanced-details > summary', 'fdAdvanced');
     setText('#btn-fd-submit', 'fdCta');
-    setText('#btn-fd-sample', 'fdSample');
+    setText('#btn-fd-sample-hero', 'fdSample');
     setText('#btn-fd-skip', 'fdSkip');
     setText('#fd-visual-showcase .story-kicker', 'fdPreviewKicker');
     setText('#fd-visual-showcase .fd-showcase-top strong', 'fdPreviewHeading');

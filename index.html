@@ -28,55 +28,36 @@
         <div class="brand" id="btn-brand-home" role="button" tabindex="0" title="Back to Welcome / Home Page" aria-label="Jyotish Home — Return to Start Page">
           <div class="brand-emblem font-devanagari" aria-hidden="true">ॐ</div>
           <div class="brand-text">
-            <h1 class="brand-title">Jyotish <span class="brand-full-suffix">Vidya Peeth</span> <span class="font-devanagari brand-sanskrit">ज्योतिष</span></h1>
-            <span class="font-mono study-only" id="header-ayanamsa-pill" style="font-size:0.68rem; color: var(--marigold-bright);"></span>
+            <h1 class="brand-title">Jyotish</h1>
+            <span class="sr-only" id="header-ayanamsa-pill"></span>
           </div>
         </div>
-        <button type="button" class="header-profile-pill workspace-only simple-only" id="btn-header-edit-profile" data-open-birth-modal="1" title="Edit birth details">
+        <button type="button" class="header-profile-pill workspace-only" id="btn-header-edit-profile" data-open-birth-modal="1" title="Edit birth details">
           <span id="header-profile-name">Sample Chart</span>
           <span class="pill-edit-tag">· Edit</span>
         </button>
       </div>
 
-      <!-- Center 5 Clean Simple Tabs / Full 11 Pandit Tabs -->
+      <!-- Center 5 Clean Primary Navigation Sections -->
       <nav class="nav-tabs-bar workspace-only" aria-label="Primary Sections">
-        <button type="button" class="nav-tab simple-only active" data-tab="story">✨ My Story</button>
-        <button type="button" class="nav-tab" data-tab="kundali">
-          <span class="simple-only">☸ Chart</span>
-          <span class="study-only">☸ Kundali</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="daily">
-          <span class="simple-only">🌅 Outlook</span>
-          <span class="study-only">🌅 Horoscope</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="dasha">
-          <span class="simple-only">⏳ Timing</span>
-          <span class="study-only">⏳ Dasha</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="numerology">
-          <span class="simple-only">🔢 Numbers</span>
-          <span class="study-only">🔢 Numerology</span>
-        </button>
-        <button type="button" class="nav-tab study-only" data-tab="lalkitab">📕 Lal Kitab</button>
-        <button type="button" class="nav-tab" data-tab="dream">🌙 Dreams</button>
-        <button type="button" class="nav-tab study-only" data-tab="milan">💞 Milan</button>
-        <button type="button" class="nav-tab study-only" data-tab="varga">◈ Varga</button>
-        <button type="button" class="nav-tab study-only" data-tab="yogas">✦ Yogas</button>
-        <button type="button" class="nav-tab study-only" data-tab="encyclopedia">📚 Learn</button>
-        <button type="button" class="nav-tab study-only" data-tab="news">📡 News</button>
+        <button type="button" class="nav-tab active" data-nav-group="story" data-tab="story">✨ My Story</button>
+        <button type="button" class="nav-tab" data-nav-group="chart" data-tab="kundali">☸ Birth Chart</button>
+        <button type="button" class="nav-tab" data-nav-group="timing" data-tab="daily">⏳ Predictions &amp; Timing</button>
+        <button type="button" class="nav-tab" data-nav-group="numerology" data-tab="numerology">🔢 Numerology</button>
+        <button type="button" class="nav-tab" data-nav-group="explore" data-tab="dream">📚 Explore &amp; Learn</button>
       </nav>
 
       <div class="header-controls">
+        <button type="button" class="theme-toggle-btn frontdoor-only" id="btn-fd-pandit" title="Open full Pandit workspace">📜 Pandit Mode</button>
+        <button type="button" class="theme-toggle-btn workspace-only simple-only" id="btn-header-share" data-action="share-url-trigger" title="Copy shareable link">🔗 Share</button>
+        <button type="button" class="theme-toggle-btn workspace-only study-only" id="btn-open-pinned" title="View Pinned Insights &amp; Notes">
+          <span>📌</span>
+          <span id="pinned-count-label">Pinned (0)</span>
+        </button>
         <div class="mode-switcher workspace-only" role="group" aria-label="Experience Mode">
           <button type="button" class="mode-btn active" id="btn-mode-simple" data-mode="simple">✨ Simple</button>
           <button type="button" class="mode-btn" id="btn-mode-study" data-mode="study">📜 Pandit View</button>
         </div>
-        <button type="button" class="theme-toggle-btn frontdoor-only" id="btn-fd-pandit" title="Open full Pandit workspace">📜 Pandit Mode</button>
-        <button type="button" class="theme-toggle-btn workspace-only simple-only" id="btn-header-share" data-action="share-url-trigger" title="Copy shareable link">🔗 Share</button>
-        <button type="button" class="theme-toggle-btn study-only" id="btn-open-pinned" title="View Pinned Insights &amp; Notes">
-          <span>📌</span>
-          <span id="pinned-count-label">Pinned (0)</span>
-        </button>
         <button type="button" class="theme-toggle-btn icon-only-btn" id="btn-theme-toggle" title="Toggle Sacred Parchment / Temple Night Dark Mode" aria-label="Toggle Light/Dark Theme">
           <span id="theme-toggle-icon">🌙</span>
           <span id="theme-toggle-label" class="sr-only">Dark Mode</span>
@@ -85,23 +66,25 @@
     </div>
   </header>
 
-  <!-- CALM STORY-FIRST ENTRY SCREEN ("FRONT DOOR" — INTERACTIVE VISUAL HERO) -->
-  <section id="front-door-screen" class="front-door-wrap" aria-label="Welcome — Enter Birth Details">
+  <!-- CALM STORY-FIRST LANDING PAGE ("FRONT DOOR" — 9 EDITORIAL SECTIONS) -->
+  <section id="front-door-screen" class="front-door-wrap" aria-label="Welcome — Jyotish Vidya Peeth">
     <div class="front-door-shell">
+      <!-- 1. HERO + COMPACT GUIDED ENTRY + BALANCED OPTION-A RIGHT COLUMN -->
       <div class="front-door-grid">
-        <!-- LEFT COLUMN: CONVERSATIONAL 2-STEP ENTRY CARD -->
         <div class="front-door-card">
           <div class="front-door-hero">
-            <div class="front-door-kicker">VEDIC ASTROLOGY &amp; NUMEROLOGY IN PLAIN ENGLISH</div>
-            <h2 class="front-door-title font-vedic">Who are you, really?</h2>
-            <p class="front-door-sub">See your personality, active life chapter &amp; lucky numbers in 15 seconds—no signup required.</p>
+            <div class="front-door-kicker">VEDIC ASTROLOGY &amp; NUMEROLOGY · PLAIN ENGLISH</div>
+            <h2 class="front-door-title font-vedic">Your birth chart has a story. Discover yours.</h2>
+            <p class="front-door-sub">Explore your personality, career, relationships and life journey through Vedic astrology.</p>
+            <div class="fd-trust-inline muted">No account required · Traditional Lahiri calculations · English &amp; नेपाली B.S.</div>
           </div>
 
-          <!-- 1-Tap Curiosity Goal Hook -->
+          <!-- 6 Curiosity Interest Selection Pills -->
           <div class="fd-goal-wrap">
-            <div class="fd-goal-label">What are you most curious about?</div>
-            <div class="fd-goal-pills" role="group" aria-label="Curiosity Focus">
-              <button type="button" class="pill-btn active" data-fd-goal="story">✨ Full Story</button>
+            <div class="fd-goal-label">What would you like to explore first?</div>
+            <div class="fd-goal-pills" role="group" aria-label="Interest Selection">
+              <button type="button" class="pill-btn active" data-fd-goal="story">✨ Full Chart</button>
+              <button type="button" class="pill-btn" data-fd-goal="personality">🧭 Personality</button>
               <button type="button" class="pill-btn" data-fd-goal="career">💼 Career</button>
               <button type="button" class="pill-btn" data-fd-goal="love">💛 Love</button>
               <button type="button" class="pill-btn" data-fd-goal="numbers">🔢 Numbers</button>
@@ -110,14 +93,32 @@
           </div>
 
           <form id="front-door-form" class="front-door-form">
-            <div class="fd-step-field">
-              <label for="fd-name">1. What should we call you?</label>
-              <input id="fd-name" type="text" placeholder="Your first name or nickname" autocomplete="name" />
+            <div id="fd-step-progress" class="fd-progress-strip" aria-live="polite">
+              <div class="fd-progress-labels">
+                <span class="fd-prog-step active" data-prog="1">1. Name</span>
+                <span class="fd-prog-step active" data-prog="2">2. Date</span>
+                <span class="fd-prog-step active" data-prog="3">3. Time</span>
+                <span class="fd-prog-step active" data-prog="4">4. City</span>
+              </div>
+              <div class="fd-progress-track"><div id="fd-progress-fill" class="fd-progress-fill" style="width:100%;"></div></div>
+            </div>
+
+            <div class="fd-time-city-row">
+              <div class="fd-step-field">
+                <label for="fd-name">1. Name <span class="muted fd-lbl-hint">(personalizes name numbers)</span></label>
+                <input id="fd-name" type="text" placeholder="First name or nickname" autocomplete="name" />
+              </div>
+              <div class="fd-step-field city-autocomplete-wrap">
+                <label for="fd-city-search">4. Birth city <span class="muted fd-lbl-hint">(sets timezone)</span></label>
+                <input id="fd-city-search" type="text" autocomplete="off" value="Kathmandu, Nepal (+05:45)" placeholder="Search city..." required />
+                <input id="fd-city" type="hidden" value="kathmandu" />
+                <div id="fd-city-suggestions" class="city-suggestions" role="listbox" aria-label="Birth city suggestions"></div>
+              </div>
             </div>
 
             <div class="fd-step-field fd-dob-compact">
               <div class="dob-cal-header">
-                <label for="fd-dob-year">2. Birth Date</label>
+                <label for="fd-dob-year">2. Birth date <span class="muted fd-lbl-hint">(sets stars &amp; Dashas)</span></label>
                 <div class="dob-cal-choose">
                   <span class="dob-cal-caption">Calendar:</span>
                   <div class="cal-toggle" role="group" aria-label="Choose Birth Calendar">
@@ -137,29 +138,21 @@
               </div>
             </div>
 
-            <!-- Visible Birth Time & Birth City (Required for accurate Rising Sign & Houses) -->
-            <div class="fd-time-city-row">
-              <div class="fd-step-field">
-                <label for="fd-tob-hour">3. Birth Time</label>
-                <div class="triple-select triple-select-compact" id="fd-tob-wrap">
-                  <select id="fd-tob-hour" aria-label="Birth Hour"></select>
-                  <select id="fd-tob-min" aria-label="Birth Minute"></select>
-                  <select id="fd-tob-ampm" aria-label="AM or PM">
-                    <option value="AM">AM</option>
-                    <option value="PM">PM</option>
-                  </select>
-                </div>
-                <label class="unknown-time-toggle" for="fd-unknown-time" style="margin-top:6px;">
+            <div class="fd-step-field">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <label for="fd-tob-hour">3. Birth time <span class="muted fd-lbl-hint">(for Rising Sign &amp; houses)</span></label>
+                <label class="unknown-time-toggle" for="fd-unknown-time" style="margin:0;">
                   <input type="checkbox" id="fd-unknown-time" />
-                  <span>I don't know my exact birth time (use noon &amp; Moon chart)</span>
+                  <span>Don't know exact time (use Moon Chart)</span>
                 </label>
               </div>
-
-              <div class="fd-step-field city-autocomplete-wrap">
-                <label for="fd-city-search">4. Birth City</label>
-                <input id="fd-city-search" type="text" autocomplete="off" value="Kathmandu, Nepal (+05:45)" placeholder="Search city (e.g. Kathmandu, Delhi, London)..." required />
-                <input id="fd-city" type="hidden" value="kathmandu" />
-                <div id="fd-city-suggestions" class="city-suggestions" role="listbox" aria-label="Birth city suggestions"></div>
+              <div class="triple-select triple-select-compact" id="fd-tob-wrap">
+                <select id="fd-tob-hour" aria-label="Birth Hour"></select>
+                <select id="fd-tob-min" aria-label="Birth Minute"></select>
+                <select id="fd-tob-ampm" aria-label="AM or PM">
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
               </div>
             </div>
 
@@ -189,32 +182,176 @@
               </div>
             </details>
 
-            <button type="submit" id="btn-fd-submit" class="btn-primary fd-cta-btn">Reveal My Reading →</button>
+            <div class="fd-submit-row">
+              <button type="submit" id="btn-fd-submit" class="btn-primary fd-cta-btn">Discover My Birth Chart →</button>
+              <button type="button" class="btn-secondary" id="btn-fd-sample-hero">Explore a Sample Reading</button>
+            </div>
           </form>
 
           <div class="front-door-quiet-links">
-            <button type="button" class="fd-link-btn" id="btn-fd-sample">Try a sample chart</button>
+            <button type="button" class="fd-link-btn" id="btn-fd-sample">Sample Chart</button>
             <span aria-hidden="true">·</span>
-            <button type="button" class="fd-link-btn" id="btn-fd-skip">Skip to full workspace</button>
+            <button type="button" class="fd-link-btn" id="btn-fd-skip">Open Full Workspace</button>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: COMPACT LIVE LIFE-PLAN PREVIEW -->
-        <aside id="fd-visual-showcase" class="fd-showcase-card" aria-label="What Your Reading Reveals">
-          <div class="fd-showcase-top">
-            <div>
-              <div class="story-kicker" style="margin-bottom:2px;">WHAT THIS MAPS FOR YOUR LIFE</div>
-              <strong style="font-size:1.05rem;">Your predictions &amp; life plan—in plain English</strong>
+        <!-- RIGHT COLUMN (OPTION A): COMPACT SNAPSHOT + TODAY'S SKY & BANNER SLOT -->
+        <div class="fd-right-col">
+          <aside id="fd-visual-showcase" class="fd-showcase-card" aria-label="Live Chart Preview">
+            <div class="fd-showcase-top">
+              <div>
+                <div class="story-kicker" style="margin-bottom:2px;">INSTANT CHART SNAPSHOT</div>
+                <strong style="font-size:1.02rem;">Understand yourself. Navigate life with clarity.</strong>
+              </div>
+              <span class="badge badge-saffron" id="fd-preview-status-badge">Sample Preview</span>
             </div>
-            <span class="badge badge-saffron" id="fd-preview-status-badge">Live Preview</span>
-          </div>
-          <div id="fd-showcase-body" class="fd-showcase-body"></div>
-        </aside>
+            <div id="fd-showcase-body" class="fd-showcase-body"></div>
+          </aside>
+
+          <aside id="fd-today-sky-card" class="fd-sky-companion-card" aria-label="Today's Vedic Sky and Partner Slot">
+            <div id="fd-today-sky-body"></div>
+            <div class="fd-hero-ad-slot" data-ad-slot="hero-right-bottom">
+              <span class="muted font-mono" style="font-size:0.7rem; letter-spacing:0.04em;">RESERVED NON-INTRUSIVE FEATURE / PARTNER BANNER</span>
+            </div>
+          </aside>
+        </div>
       </div>
+
+      <!-- 2. SAMPLE ASTROLOGY READING & WHAT YOU DISCOVER -->
+      <section class="landing-section" id="fd-sample-section" aria-labelledby="fd-sample-title">
+        <div class="landing-section-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div class="story-kicker">SAMPLE ASTROLOGY READING &amp; DISCOVERY</div>
+            <h3 id="fd-sample-title" class="font-vedic landing-h2">See what a real reading looks like</h3>
+            <p class="landing-lead muted" style="margin-bottom:0;">Personality, career timing, love patterns &amp; lucky numbers computed from an actual chart (12 Nov 1990 · New Delhi).</p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-fd-sample-reading">Open Full Sample Reading →</button>
+        </div>
+        <div class="fd-discover-strip" aria-label="Key Insights Covered">
+          <span>🧭 Personality &amp; Rising Vibe</span>
+          <span>⏳ Career &amp; Active Dasha</span>
+          <span>💛 Love &amp; Compatibility</span>
+          <span>🔢 Numbers, Lo Shu &amp; Dreams</span>
+        </div>
+        <div id="fd-sample-reading-grid" class="landing-sample-wrap"></div>
+      </section>
+
+      <!-- 3. EXPLORE TOOLS & PLAIN-ENGLISH GUIDES -->
+      <section class="landing-section" id="fd-tools" aria-labelledby="fd-tools-title">
+        <div class="landing-section-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div class="story-kicker">TOOLS &amp; PLAIN-ENGLISH GUIDES</div>
+            <h3 id="fd-tools-title" class="font-vedic landing-h2">Everything organized clearly in one place</h3>
+          </div>
+          <button type="button" class="btn-secondary btn-compact" data-fd-jump-learn="kundali">📚 Browse All 15 Beginner Guides →</button>
+        </div>
+        <div class="landing-grid-4">
+          <button type="button" class="landing-tool-card" data-fd-open-tool="kundali">
+            <strong>☸ Birth Chart &amp; Vargas</strong>
+            <span class="muted">North &amp; South charts, tap-to-inspect houses, 4-color aspect arrows, and D9/D10 divisional lenses.</span>
+            <span class="landing-tool-cta">Open Birth Chart →</span>
+          </button>
+          <button type="button" class="landing-tool-card" data-fd-open-tool="daily">
+            <strong>⏳ Predictions &amp; Dashas</strong>
+            <span class="muted">Today, This Week, This Month, Varshaphal year forecast, plus Vimshottari (120y) &amp; Yogini (36y) Dashas.</span>
+            <span class="landing-tool-cta">Explore Timing →</span>
+          </button>
+          <button type="button" class="landing-tool-card" data-fd-open-tool="numerology">
+            <strong>🔢 Numerology &amp; Lo Shu</strong>
+            <span class="muted">Mulank, Bhagyank, Personal Year, 3×3 Lo Shu Grid &amp; name spelling balance in A.D. and B.S.</span>
+            <span class="landing-tool-cta">Check Numbers →</span>
+          </button>
+          <button type="button" class="landing-tool-card" data-fd-open-tool="dream">
+            <strong>🌙 Dreams, Lal Kitab &amp; Learn</strong>
+            <span class="muted">Swapna Shastra dream decoding, gentle Lal Kitab Upay, Yogas, Milan match &amp; 15 plain-English guides.</span>
+            <span class="landing-tool-cta">Explore &amp; Learn →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. HOW IT WORKS & WHY TRUST OUR CALCULATIONS -->
+      <section class="landing-section landing-trust-box" id="fd-trust" aria-labelledby="fd-trust-title">
+        <div class="landing-trust-inner">
+          <div>
+            <div class="story-kicker">HOW IT WORKS &amp; CALCULATION TRANSPARENCY</div>
+            <h3 id="fd-trust-title" class="font-vedic landing-h2">Honest astronomy separated from calm guidance</h3>
+            <p class="muted" style="max-width:66ch; margin:6px 0 14px; line-height:1.62;">
+              Enter your birth details → our browser ephemeris computes exact <strong>Chitrapaksha (Lahiri)</strong> longitudes (plus KP/Raman options in Pandit View) → explore plain-English stories first, or switch into Pandit View anytime for full Graha Sphuta &amp; classical proofs.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" data-open-detail="methodology">🔍 Methodology &amp; Transparency</button>
+              <button type="button" class="btn-secondary" data-open-detail="privacy">🔒 Privacy Policy</button>
+            </div>
+          </div>
+          <div class="landing-trust-metrics">
+            <div class="step-box"><strong>1. Enter Details (AD or BS)</strong><span class="muted">Unknown-time Moon Chart fallback built in</span></div>
+            <div class="step-box"><strong>2. Sidereal Lahiri Engine</strong><span class="muted">Calculated facts separated from interpretations</span></div>
+            <div class="step-box"><strong>3. Simple or Pandit View</strong><span class="muted">100% browser-private; zero signup required</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FAQ (68% LEFT) + CALM ASIDE / RESERVED AD SLOT (32% RIGHT) -->
+      <section class="landing-section" id="fd-faq" aria-labelledby="fd-faq-title">
+        <div class="landing-faq-split">
+          <div class="landing-faq-col">
+            <div class="landing-section-head">
+              <div class="story-kicker">FREQUENTLY ASKED QUESTIONS</div>
+              <h3 id="fd-faq-title" class="font-vedic landing-h2">Quick answers before you begin</h3>
+            </div>
+            <div class="landing-faq-list">
+              <details class="landing-faq-item">
+                <summary>What if I don’t know my exact birth time?</summary>
+                <p>Check <strong>“I don’t know my exact birth time”</strong> in the form above. We use 12:00 PM noon as a neutral reference and center your reading on your <strong>Chandra (Moon) Kundali</strong>—keeping your Moon sign, Nakshatra personality, planetary Dashas, Numerology, and Lo Shu Grid completely accurate while flagging time-dependent Lagna details transparently.</p>
+              </details>
+              <details class="landing-faq-item">
+                <summary>What is the difference between Simple Mode and Pandit View?</summary>
+                <p><strong>Simple Mode</strong> focuses on plain-English insights without intimidating terminology. <strong>Pandit View</strong> reveals exact astronomical longitudes (Graha Sphuta), 4-step Parashari deduction traces, 5-fold Panchadha Maitri tables, Ayanamsa/Node selectors, and full divisional chart tables—using the exact same underlying calculations.</p>
+              </details>
+              <details class="landing-faq-item">
+                <summary>Does Jyotish Vidya Peeth support Nepali (B.S.) dates?</summary>
+                <p>Yes. Both the birth form and Numerology / Lo Shu explorer support instant <strong>A.D. ↔ B.S. (Bikram Sambat)</strong> conversion using astronomical solar Sankranti calculations.</p>
+              </details>
+              <details class="landing-faq-item">
+                <summary>Do I need to create an account or pay to view my chart?</summary>
+                <p>No account, login, or payment is required. Saved charts and your personal study notes stay privately in your browser’s local storage.</p>
+              </details>
+            </div>
+          </div>
+
+          <aside class="landing-faq-aside" aria-label="Highlights and Future Partner Slot">
+            <div class="landing-card landing-aside-card" data-ad-slot="faq-right">
+              <span class="badge badge-gold" style="align-self:flex-start;">FREE &amp; PRIVATE BETA</span>
+              <h4 style="margin-top:4px;">Explore at your own pace</h4>
+              <p class="muted">Save up to 5 birth charts locally in your browser, download printable A4 Kundali summaries, and keep personal study notes with zero signup.</p>
+              <button type="button" class="btn-secondary btn-compact" data-fd-jump-learn="kundali" style="align-self:flex-start; margin-top:4px;">📖 Start Kundali 101 Guide →</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 9. LANDING FOOTER -->
+      <footer class="landing-footer" aria-label="Site Footer">
+        <div class="landing-footer-top">
+          <div>
+            <strong class="font-vedic">Jyotish Vidya Peeth</strong>
+            <span class="muted" style="font-size:0.8rem; margin-left:8px;">Understand yourself. Understand your timing. Navigate life with clarity.</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary btn-compact" data-open-detail="privacy">🔒 Privacy Policy</button>
+            <button type="button" class="btn-secondary btn-compact" data-open-detail="methodology">🔍 Methodology &amp; Transparency</button>
+          </div>
+        </div>
+        <p class="muted" style="font-size:0.78rem; margin:8px 0 0; line-height:1.55;">
+          Educational &amp; Reflective Disclaimer: Jyotish Vidya Peeth presents astronomical calculations alongside traditional Vedic interpretive frameworks for personal reflection and learning. It does not replace medical, psychological, financial, or legal advice.
+        </p>
+      </footer>
     </div>
   </section>
 
   <main class="app-container workspace-only">
+    <!-- Contextual Secondary Sub-Navigation for Multi-Tool Primary Pillars -->
+    <div id="workspace-subnav" class="workspace-subnav" aria-label="Section Tools" hidden></div>
     <!-- Compact Birth Profile Summary Strip (Visible in Pandit View; Modal opens on Edit Details) -->
     <section id="janma-profile-bar" class="birth-bar birth-bar-compact study-only" aria-label="Birth Chart Details">
       <div class="birth-summary-row">
@@ -396,14 +533,14 @@
         <!-- Left Column: Sticky Interactive SVG Chart & Legends -->
         <div class="chart-sticky-col">
           <div class="chart-wrapper">
-            <div class="card-title" style="margin-bottom:10px;">
+            <div class="card-title" style="margin-bottom:8px;">
               <span id="chart-heading">D1 Lagna Kundali (North Indian)</span>
               <span class="badge badge-gold font-mono" id="chart-lagna-badge"></span>
             </div>
 
-            <div class="pill-row swipe-pill-row study-only" id="chart-varga-quickbar" style="margin-bottom: 8px;"></div>
+            <div id="chart-varga-note" class="muted" style="font-size:0.78rem; line-height:1.42; margin-bottom:8px;"></div>
 
-            <div class="chart-top-controls" style="display:flex; flex-wrap:nowrap; overflow-x:auto; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <div class="chart-top-controls" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
               <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
                 <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Overlay Live Gochar (Transits)</button>
                 <button type="button" class="pill-btn" id="btn-clear-lock">Clear House Lock</button>
@@ -488,6 +625,7 @@
       <div class="trust-footer-top">
         <span class="badge badge-gold badge-wrap font-mono">Chitrapaksha (Lahiri) Ayanamsa · Sidereal Nirayana Ephemeris</span>
         <button type="button" class="btn-secondary btn-compact" id="btn-open-methodology" data-open-detail="methodology">🔍 Methodology &amp; Transparency</button>
+        <button type="button" class="btn-secondary btn-compact" id="btn-open-privacy" data-open-detail="privacy">🔒 Privacy Policy</button>
         <span class="muted" style="font-size:0.72rem;">Beta transparency: Chart &amp; feedback interactions send anonymous usage metrics to improve accuracy and clarity.</span>
       </div>
       <div class="prose-block" style="font-size:0.78rem; max-width:none;">
