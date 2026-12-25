@@ -1,87 +1,91 @@
 /* ==========================================================================
-   Jyotish Vidya Peeth — Sacred Parchment (Light Default) + Temple Night
-   Editorial-Tech Saffron Design System
+   Jyotish Vidya Peeth — Modern Indic Minimalism Design System
+   Editorial Parchment (#F8F6F0 Light Default) + Midnight Charcoal (Dark)
    ========================================================================== */
 
 :root,
 [data-theme="parchment"] {
-  --bg-canvas: #FAF8F5;
+  --bg-canvas: #F8F6F0;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #FFF7ED;
-  --bg-surface-inset: #F6F3EE;
-  --border-subtle: rgba(28, 25, 23, 0.08);
-  --border-strong: rgba(234, 88, 12, 0.34);
-  --card-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --bg-surface-elevated: #EAE6DC;
+  --bg-surface-inset: #F1EFE8;
+  --border-subtle: rgba(36, 37, 34, 0.09);
+  --border-strong: rgba(197, 139, 54, 0.36);
+  --card-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 
-  --text-primary: #1C1917;
-  --text-secondary: #57534E;
-  --text-muted: #78716C;
+  --text-primary: #242522;
+  --text-secondary: #575852;
+  --text-muted: #767770;
 
-  --saffron: #EA580C;
-  --saffron-hover: #FF6B00;
-  --saffron-soft: #FFF7ED;
-  --kumkum: #C2410C;
-  --marigold: #D97706;
-  --marigold-bright: #B45309;
+  --saffron: #C58B36;
+  --saffron-hover: #AF7929;
+  --saffron-soft: rgba(197, 139, 54, 0.12);
+  --terracotta: #A85F49;
+  --kumkum: #A85F49;
+  --olive: #777D68;
+  --marigold: #C58B36;
+  --marigold-bright: #9E6B20;
 
-  --benefic: #047857;
-  --benefic-bg: rgba(4, 120, 87, 0.10);
-  --malefic: #BE123C;
-  --malefic-bg: rgba(190, 18, 60, 0.09);
-  --caution: #B45309;
-  --caution-bg: rgba(217, 119, 6, 0.11);
-  --sensitive: #C2410C;
-  --sensitive-bg: rgba(234, 88, 12, 0.10);
+  --benefic: #5D6E4E;
+  --benefic-bg: rgba(119, 125, 104, 0.13);
+  --malefic: #A85F49;
+  --malefic-bg: rgba(168, 95, 73, 0.12);
+  --caution: #B37B2B;
+  --caution-bg: rgba(197, 139, 54, 0.13);
+  --sensitive: #A85F49;
+  --sensitive-bg: rgba(168, 95, 73, 0.10);
 
-  --chart-stroke: #D97706;
-  --chart-stroke-soft: rgba(217, 119, 6, 0.28);
-  --chart-fill: #FFFDF9;
-  --chart-house-hover: rgba(234, 88, 12, 0.08);
-  --chart-house-locked: rgba(217, 119, 6, 0.14);
+  --chart-stroke: #C58B36;
+  --chart-stroke-soft: rgba(197, 139, 54, 0.28);
+  --chart-fill: #FCFBF7;
+  --chart-house-hover: rgba(197, 139, 54, 0.09);
+  --chart-house-locked: rgba(197, 139, 54, 0.16);
 
-  --shadow-card: 0 2px 14px rgba(28, 25, 23, 0.035);
-  --shadow-glow: 0 0 10px rgba(217, 119, 6, 0.07);
-  --header-bg: rgba(250, 248, 245, 0.92);
+  --shadow-card: 0 1px 2px rgba(36, 37, 34, 0.04), 0 6px 20px rgba(36, 37, 34, 0.025);
+  --shadow-glow: 0 2px 10px rgba(197, 139, 54, 0.10);
+  --header-bg: rgba(248, 246, 240, 0.92);
 }
 
 [data-theme="night"] {
-  --bg-canvas: #0B0B0F;
-  --bg-surface: #13141B;
-  --bg-surface-elevated: #1A1C25;
-  --bg-surface-inset: #0E0F15;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 107, 0, 0.38);
-  --card-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --bg-canvas: #121311;
+  --bg-surface: #1A1C19;
+  --bg-surface-elevated: #232521;
+  --bg-surface-inset: #151714;
+  --border-subtle: rgba(242, 240, 234, 0.09);
+  --border-strong: rgba(212, 155, 69, 0.36);
+  --card-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
-  --text-primary: #F4F4F6;
-  --text-secondary: #9CA3AF;
-  --text-muted: #6B7280;
+  --text-primary: #F2F0EA;
+  --text-secondary: #A5A89E;
+  --text-muted: #7C7F76;
 
-  --saffron: #FF6B00;
-  --saffron-hover: #E85D04;
-  --saffron-soft: rgba(255, 107, 0, 0.10);
-  --kumkum: #E85D04;
-  --marigold: #F59E0B;
-  --marigold-bright: #FBBF24;
+  --saffron: #D49B45;
+  --saffron-hover: #E2AC59;
+  --saffron-soft: rgba(212, 155, 69, 0.14);
+  --terracotta: #C87C64;
+  --kumkum: #C87C64;
+  --olive: #8F967F;
+  --marigold: #D49B45;
+  --marigold-bright: #E2AC59;
 
-  --benefic: #10B981;
-  --benefic-bg: rgba(16, 185, 129, 0.12);
-  --malefic: #FB7185;
-  --malefic-bg: rgba(251, 113, 133, 0.12);
-  --caution: #F59E0B;
-  --caution-bg: rgba(245, 158, 11, 0.12);
-  --sensitive: #F97316;
-  --sensitive-bg: rgba(249, 115, 22, 0.12);
+  --benefic: #8F967F;
+  --benefic-bg: rgba(143, 150, 127, 0.16);
+  --malefic: #D4816A;
+  --malefic-bg: rgba(200, 124, 100, 0.15);
+  --caution: #D49B45;
+  --caution-bg: rgba(212, 155, 69, 0.15);
+  --sensitive: #C87C64;
+  --sensitive-bg: rgba(200, 124, 100, 0.13);
 
-  --chart-stroke: #F59E0B;
-  --chart-stroke-soft: rgba(245, 158, 11, 0.30);
-  --chart-fill: #111218;
-  --chart-house-hover: rgba(255, 107, 0, 0.12);
-  --chart-house-locked: rgba(245, 158, 11, 0.16);
+  --chart-stroke: #D49B45;
+  --chart-stroke-soft: rgba(212, 155, 69, 0.30);
+  --chart-fill: #171916;
+  --chart-house-hover: rgba(212, 155, 69, 0.12);
+  --chart-house-locked: rgba(212, 155, 69, 0.18);
 
-  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.28);
-  --shadow-glow: 0 0 18px rgba(255, 107, 0, 0.14);
-  --header-bg: rgba(11, 11, 15, 0.86);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-glow: 0 2px 12px rgba(212, 155, 69, 0.12);
+  --header-bg: rgba(18, 19, 17, 0.90);
 }
 
 *, *::before, *::after {
@@ -96,10 +100,8 @@ html {
 body {
   margin: 0;
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(ellipse 75% 40% at 50% -10%, rgba(234, 88, 12, 0.06), transparent);
   color: var(--text-primary);
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 15px;
   line-height: 1.62;
   min-height: 100vh;
@@ -108,15 +110,16 @@ body {
 }
 
 .font-vedic {
-  font-family: 'Cinzel', Georgia, serif;
-  letter-spacing: 0.02em;
+  font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+  letter-spacing: 0.01em;
 }
 
 .font-devanagari {
-  font-family: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', Georgia, serif;
+  font-family: 'Noto Sans Devanagari', sans-serif;
 }
 
-.font-mono {
+.font-mono,
+.tabular {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-variant-numeric: tabular-nums;
 }

@@ -7,7 +7,7 @@
 
   const RASHIS = [
     {
-      index: 0, id: 'Mesha', english: 'Aries', devanagari: 'मेष', symbol: '♈',
+      index: 0, id: 'Mesha', english: 'Aries', devanagari: 'मेष', symbol: 'मेष',
       ruler: 'Mars', element: 'Agni (Fire)', modality: 'Chara (Movable)', gender: 'Male / Odd',
       direction: 'East', bodyParts: 'Head, Brain, Forehead, Eyes',
       nakshatras: ['Ashwini (4 Padas)', 'Bharani (4 Padas)', 'Krittika (Pada 1)'],
@@ -16,7 +16,7 @@
       sutra: 'Charah Agni-tatwah Pitthaprakritih Mesho — Movable fiery sign ruled by Mangala, initiating action.'
     },
     {
-      index: 1, id: 'Vrishabha', english: 'Taurus', devanagari: 'वृषभ', symbol: '♉',
+      index: 1, id: 'Vrishabha', english: 'Taurus', devanagari: 'वृषभ', symbol: 'वृष',
       ruler: 'Venus', element: 'Prithvi (Earth)', modality: 'Sthira (Fixed)', gender: 'Female / Even',
       direction: 'South', bodyParts: 'Face, Throat, Neck, Vocal Cords, Lower Jaw',
       nakshatras: ['Krittika (Padas 2-4)', 'Rohini (4 Padas)', 'Mrigashira (Padas 1-2)'],
@@ -25,7 +25,7 @@
       sutra: 'Sthirah Prithvi-tatwah Bhargava-adhipatyah — Fixed earthy sign of abundance, arts, and sustenance.'
     },
     {
-      index: 2, id: 'Mithuna', english: 'Gemini', devanagari: 'मिथुन', symbol: '♊',
+      index: 2, id: 'Mithuna', english: 'Gemini', devanagari: 'मिथुन', symbol: 'मिथुन',
       ruler: 'Mercury', element: 'Vayu (Air)', modality: 'Dwiswabhava (Dual)', gender: 'Male / Odd',
       direction: 'West', bodyParts: 'Shoulders, Arms, Hands, Lungs, Nervous System',
       nakshatras: ['Mrigashira (Padas 3-4)', 'Ardra (4 Padas)', 'Punarvasu (Padas 1-3)'],
@@ -34,7 +34,7 @@
       sutra: 'Dwiswabhavo Vayu-tatwah Budha-swami — Dual airy sign of intellect, commerce, and dialogue.'
     },
     {
-      index: 3, id: 'Karka', english: 'Cancer', devanagari: 'कर्क', symbol: '♋',
+      index: 3, id: 'Karka', english: 'Cancer', devanagari: 'कर्क', symbol: 'कर्क',
       ruler: 'Moon', element: 'Jala (Water)', modality: 'Chara (Movable)', gender: 'Female / Even',
       direction: 'North', bodyParts: 'Chest, Heart, Breasts, Stomach, Lungs',
       nakshatras: ['Punarvasu (Pada 4)', 'Pushya (4 Padas)', 'Ashlesha (4 Padas)'],
@@ -43,7 +43,7 @@
       sutra: 'Charah Jala-tatwah Chandra-kshetram — Movable watery sign of Matru-bhava, mind, and nourishment.'
     },
     {
-      index: 4, id: 'Simha', english: 'Leo', devanagari: 'सिंह', symbol: '♌',
+      index: 4, id: 'Simha', english: 'Leo', devanagari: 'सिंह', symbol: 'सिंह',
       ruler: 'Sun', element: 'Agni (Fire)', modality: 'Sthira (Fixed)', gender: 'Male / Odd',
       direction: 'East', bodyParts: 'Upper Abdomen, Spine, Heart, Solar Plexus',
       nakshatras: ['Magha (4 Padas)', 'Purva Phalguni (4 Padas)', 'Uttara Phalguni (Pada 1)'],
@@ -52,7 +52,7 @@
       sutra: 'Sthirah Agni-tatwah Suryasya Moolatrikonam — Fixed royal fire of Dharma, Atma, and leadership.'
     },
     {
-      index: 5, id: 'Kanya', english: 'Virgo', devanagari: 'कन्या', symbol: '♍',
+      index: 5, id: 'Kanya', english: 'Virgo', devanagari: 'कन्या', symbol: 'कन्या',
       ruler: 'Mercury', element: 'Prithvi (Earth)', modality: 'Dwiswabhava (Dual)', gender: 'Female / Even',
       direction: 'South', bodyParts: 'Intestines, Digestive Tract, Waist, Nervous Detail',
       nakshatras: ['Uttara Phalguni (Padas 2-4)', 'Hasta (4 Padas)', 'Chitra (Padas 1-2)'],
@@ -61,7 +61,7 @@
       sutra: 'Dwiswabhava Prithvi Budha-uchcha-kshetram — Dual earth where Budha attains Exaltation and analytical mastery.'
     },
     {
-      index: 6, id: 'Tula', english: 'Libra', devanagari: 'तुला', symbol: '♎',
+      index: 6, id: 'Tula', english: 'Libra', devanagari: 'तुला', symbol: 'तुला',
       ruler: 'Venus', element: 'Vayu (Air)', modality: 'Chara (Movable)', gender: 'Male / Odd',
       direction: 'West', bodyParts: 'Kidneys, Lower Back, Pelvis, Venous System',
       nakshatras: ['Chitra (Padas 3-4)', 'Swati (4 Padas)', 'Vishakha (Padas 1-3)'],
@@ -70,7 +70,7 @@
       sutra: 'Charah Vayu-tatwah Shani-uchcha-kshetram — Movable air of trade, justice, and partnership harmony.'
     },
     {
-      index: 7, id: 'Vrishchika', english: 'Scorpio', devanagari: 'वृश्चिक', symbol: '♏',
+      index: 7, id: 'Vrishchika', english: 'Scorpio', devanagari: 'वृश्चिक', symbol: 'वृश्चिक',
       ruler: 'Mars', element: 'Jala (Water)', modality: 'Sthira (Fixed)', gender: 'Female / Even',
       direction: 'North', bodyParts: 'Reproductive Organs, Excretory Tract, Pelvis',
       nakshatras: ['Vishakha (Pada 4)', 'Anuradha (4 Padas)', 'Jyeshtha (4 Padas)'],
@@ -79,7 +79,7 @@
       sutra: 'Sthirah Jala-tatwah Rahasya-Bhoomih — Fixed deep water of transformation, research, and Kundalini.'
     },
     {
-      index: 8, id: 'Dhanu', english: 'Sagittarius', devanagari: 'धनु', symbol: '♐',
+      index: 8, id: 'Dhanu', english: 'Sagittarius', devanagari: 'धनु', symbol: 'धनु',
       ruler: 'Jupiter', element: 'Agni (Fire)', modality: 'Dwiswabhava (Dual)', gender: 'Male / Odd',
       direction: 'East', bodyParts: 'Thighs, Hips, Liver, Sciatic Nerve',
       nakshatras: ['Mula (4 Padas)', 'Purva Ashadha (4 Padas)', 'Uttara Ashadha (Pada 1)'],
@@ -88,7 +88,7 @@
       sutra: 'Dwiswabhava Agni-tatwah Guru-kshetram — Dual fire of higher wisdom, Dharma, and sacred teaching.'
     },
     {
-      index: 9, id: 'Makara', english: 'Capricorn', devanagari: 'मकर', symbol: '♑',
+      index: 9, id: 'Makara', english: 'Capricorn', devanagari: 'मकर', symbol: 'मकर',
       ruler: 'Saturn', element: 'Prithvi (Earth)', modality: 'Chara (Movable)', gender: 'Female / Even',
       direction: 'South', bodyParts: 'Knees, Joints, Bones, Teeth, Skin',
       nakshatras: ['Uttara Ashadha (Padas 2-4)', 'Shravana (4 Padas)', 'Dhanishta (Padas 1-2)'],
@@ -97,7 +97,7 @@
       sutra: 'Charah Prithvi-tatwah Karma-kshetram — Movable earth of Karma, institutional endurance, and Mangala exaltation.'
     },
     {
-      index: 10, id: 'Kumbha', english: 'Aquarius', devanagari: 'कुम्भ', symbol: '♒',
+      index: 10, id: 'Kumbha', english: 'Aquarius', devanagari: 'कुम्भ', symbol: 'कुम्भ',
       ruler: 'Saturn', element: 'Vayu (Air)', modality: 'Sthira (Fixed)', gender: 'Male / Odd',
       direction: 'West', bodyParts: 'Calves, Ankles, Circulatory System',
       nakshatras: ['Dhanishta (Padas 3-4)', 'Shatabhisha (4 Padas)', 'Purva Bhadrapada (Padas 1-3)'],
@@ -106,7 +106,7 @@
       sutra: 'Sthirah Vayu-tatwah Shani-Moolatrikonam — Fixed air of collective networks, innovation, and philosophical detachment.'
     },
     {
-      index: 11, id: 'Meena', english: 'Pisces', devanagari: 'मीन', symbol: '♓',
+      index: 11, id: 'Meena', english: 'Pisces', devanagari: 'मीन', symbol: 'मीन',
       ruler: 'Jupiter', element: 'Jala (Water)', modality: 'Dwiswabhava (Dual)', gender: 'Female / Even',
       direction: 'North', bodyParts: 'Feet, Toes, Lymphatic System, Left Eye',
       nakshatras: ['Purva Bhadrapada (Pada 4)', 'Uttara Bhadrapada (4 Padas)', 'Revati (4 Padas)'],

@@ -18,7 +18,7 @@
   }
 
   const GUIDE_TOPICS = [
-    { id: 'kundali', label: '☸ Kundali 101', shortDesc: 'Learn how the 12 fixed diamond houses (North) vs. 12 fixed signs (South), Ascendant, Moon Sign, and Birth Star work together in your chart.' },
+    { id: 'kundali', label: '☸ Kundali 101', shortDesc: 'Learn how the 12 fixed diamond houses (North) vs. 12 fixed signs (South), Ascendant, Moon Sign, and Janma Nakshatra work together in your chart.' },
     { id: 'yuti-drishti', label: '🔗 Yuti & Drishti', shortDesc: 'Understand why planets sharing a house blend agendas (Yuti), how the 4 arrow colors map planetary gazes (Drishti), and how degree orbs decide intensity.' },
     { id: 'dasha', label: '⏳ Vimshottari Dasha', shortDesc: 'Explore the gold-standard 120-year 9-planet life clock (Mahadasha → Prana) showing which houses and promises switch on right now.' },
     { id: 'yogini', label: '🪷 Yogini Dasha', shortDesc: 'Master the fast 36-year 8-Yogini cycle widely trusted in Nepal & North India—how Mangala through Sankata map sharp real-life chapters.' },
@@ -118,7 +118,7 @@
                 <ul class="guide-list">
                   <li><strong>Lagna (Ascendant / House 1):</strong> Your physical energy, instincts, personality lens, and overall life theme. Changes roughly every 2 hours—this is why birth time matters!</li>
                   <li><strong>Chandra Rashi (Moon Sign):</strong> Your emotional nature, inner thoughts, relationship needs, and daily horoscope reference.</li>
-                  <li><strong>Janma Nakshatra (Birth Star) &amp; Pada:</strong> The sky has 27 Nakshatras (13°20' each), divided into 4 quarters (Padas). Your Moon's Nakshatra sets your Dasha life clock and traditional <em>Namakshar</em> (starting name sound).</li>
+                  <li><strong>Janma Nakshatra (Birth Lunar Mansion) &amp; Pada:</strong> The sky has 27 Nakshatras (13°20' each), divided into 4 quarters (Padas). Your Moon's Nakshatra sets your Dasha life clock and traditional <em>Namakshar</em> (starting name sound).</li>
                 </ul>
               </div>
               <div class="step-box">
@@ -392,7 +392,7 @@
                 <ul class="guide-list">
                   <li><strong>Vara (Weekday):</strong> Ruled by the planet of the day (e.g., Sunday = Sun, Thursday = Jupiter)—sets the day's overall vibe.</li>
                   <li><strong>Tithi (Lunar Day 1–30):</strong> Angular distance between Sun &amp; Moon (12° each). <em>Shukla Paksha</em> (waxing) supports building &amp; growth; <em>Krishna Paksha</em> (waning) supports finishing, editing, and inner clarity.</li>
-                  <li><strong>Nakshatra (Star):</strong> Which of the 27 lunar stars the Moon moves through today (changes roughly every 24 hours).</li>
+                  <li><strong>Janma Nakshatra (Lunar Mansion):</strong> Which of the 27 Nakshatras the Moon moves through today (changes roughly every 24 hours).</li>
                   <li><strong>Yoga (27 Sun–Moon Combinations):</strong> Measures background harmony vs friction of combined Sun+Moon longitudes.</li>
                   <li><strong>Karana (Half-Tithi):</strong> Fine-grained action energy (7 movable + 4 fixed Karanas) favoring launch vs routine tasks.</li>
                 </ul>
@@ -797,7 +797,7 @@
         const dk = jaimini.karakas[jaimini.karakas.length - 1];
         return {
           kicker: 'Chart Powerhouses & Scorecards · Yogas, Ashtakavarga & Jaimini',
-          title: 'What Are Yogas, Doshas, SAV Bindus & Jaimini Karakas?',
+          title: 'What Are Yogas, Doshas &amp; House Strength (Sarvashtakavarga)?',
           inYourChart: `In your chart, our scanner found <strong>${yogas.length} active or cancelled planetary patterns (Yogas/Doshas)</strong>. Your strongest natural battery reservoirs (Sarvashtakavarga) are Houses <strong>${topHouses}</strong> (out of ${sav.totalBindus} total points). In Jaimini astrology, <strong>${esc(ak.planetId)}</strong> is your <strong>Soul Compass (Atmakaraka)</strong> and <strong>${esc(dk.planetId)}</strong> shows your <strong>Partner Archetype (Darakaraka)</strong>.`,
           html: `
             <div class="step-box guide-section-block" style="border-left:3.5px solid var(--saffron);">
