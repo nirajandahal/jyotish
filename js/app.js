@@ -216,6 +216,22 @@
     inspectedDashaKey: null,
     encyclopediaTab: 'guides',
     learnTopic: 'kundali',
+    learnSandbox: {
+      lagnaSign: 0,
+      chartStyle: 'north',
+      lockedHouse: 10,
+      placements: {
+        Sun: { house: 1, retro: false, combust: false },
+        Moon: { house: 10, retro: false, combust: false },
+        Mars: { house: 4, retro: false, combust: false },
+        Mercury: { house: 1, retro: false, combust: false },
+        Jupiter: { house: 10, retro: false, combust: false },
+        Venus: { house: 2, retro: false, combust: false },
+        Saturn: { house: 10, retro: false, combust: false },
+        Rahu: { house: 10, retro: false, combust: false },
+        Ketu: { house: 4, retro: false, combust: false }
+      }
+    },
     calendarMode: 'ad',
     milanCal: { p1: 'ad', p2: 'ad' },
     birthInput: { ...DEFAULT_BIRTH_INPUT },
@@ -1317,6 +1333,7 @@
     ],
     learn: [
       { tab: 'encyclopedia', focus: 'guides', label: 'Fundamentals' },
+      { tab: 'encyclopedia', focus: 'sandbox', label: '🧪 Kundali Lab (Tester)' },
       { tab: 'encyclopedia', focus: 'planets', label: 'Planets' },
       { tab: 'encyclopedia', focus: 'bhavas', label: 'Houses' },
       { tab: 'encyclopedia', focus: 'nakshatras', label: 'Rashis & Nakshatras' },
@@ -1375,7 +1392,7 @@
         state.storyQuestion = state.storyFocus;
       }
       if (state.kundali) UI.renderStoryPanel(state);
-    } else if (resolvedTab === 'encyclopedia' && (resolvedFocus === 'guides' || resolvedFocus === 'planets' || resolvedFocus === 'bhavas' || resolvedFocus === 'nakshatras')) {
+    } else if (resolvedTab === 'encyclopedia' && (resolvedFocus === 'guides' || resolvedFocus === 'sandbox' || resolvedFocus === 'planets' || resolvedFocus === 'bhavas' || resolvedFocus === 'nakshatras')) {
       state.encyclopediaTab = resolvedFocus;
       if (state.kundali) UI.renderEncyclopediaPanel(state);
     } else if (resolvedTab === 'kundali' && resolvedFocus === 'advanced') {
@@ -1800,9 +1817,25 @@
     const btnFdSample = document.getElementById('btn-fd-sample');
     if (btnFdSample) btnFdSample.addEventListener('click', loadSampleChartAndRender);
     const btnFdSampleHero = document.getElementById('btn-fd-sample-hero');
-    if (btnFdSampleHero) btnFdSampleHero.addEventListener('click', loadSampleChartAndRender);
+    if (btnFdSampleHero) {
+      btnFdSampleHero.addEventListener('click', () => {
+        loadSampleChartAndRender();
+        window.setTimeout(() => {
+          const lsEl = document.getElementById('your-life-story-article');
+          if (lsEl && lsEl.scrollIntoView) lsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      });
+    }
     const btnFdSampleReading = document.getElementById('btn-fd-sample-reading');
-    if (btnFdSampleReading) btnFdSampleReading.addEventListener('click', loadSampleChartAndRender);
+    if (btnFdSampleReading) {
+      btnFdSampleReading.addEventListener('click', () => {
+        loadSampleChartAndRender();
+        window.setTimeout(() => {
+          const lsEl = document.getElementById('your-life-story-article');
+          if (lsEl && lsEl.scrollIntoView) lsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      });
+    }
 
     const btnFdHeroFocus = document.getElementById('btn-fd-hero-focus');
     if (btnFdHeroFocus) {
@@ -2621,11 +2654,98 @@
         return;
       }
 
-      // 9. Encyclopedia Sub-Tabs & Side-by-Side Lookup Item Picker
+      // 9. Encyclopedia Sub-Tabs & Side-by-Side Lookup Item Picker + Kundali Lab Tester
       const encBtn = ev.target.closest('[data-enc-tab]');
       if (encBtn) {
+        const yPos = window.scrollY;
         state.encyclopediaTab = encBtn.getAttribute('data-enc-tab');
         UI.renderEncyclopediaPanel(state);
+        renderWorkspaceSubnav(getNavGroupForTab(state.activeTab, state.activeSubFocus), state.activeTab, state.encyclopediaTab);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+
+      const labChartBtn = ev.target.closest('[data-lab-chartstyle]');
+      if (labChartBtn) {
+        const yPos = window.scrollY;
+        state.learnSandbox.chartStyle = labChartBtn.getAttribute('data-lab-chartstyle') === 'south' ? 'south' : 'north';
+        UI.renderEncyclopediaPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+
+      const labPresetBtn = ev.target.closest('[data-lab-preset]');
+      if (labPresetBtn) {
+        const yPos = window.scrollY;
+        const pKey = labPresetBtn.getAttribute('data-lab-preset');
+        const emptySlots = () => Lore.PLANET_ORDER.reduce((acc, pid) => ({ ...acc, [pid]: { house: 0, retro: false, combust: false } }), {});
+        const nextP = emptySlots();
+        if (pKey === 'gajakesari') {
+          state.learnSandbox.lagnaSign = 0; // Aries
+          nextP.Moon = { house: 10, retro: false, combust: false };
+          nextP.Jupiter = { house: 10, retro: false, combust: false };
+          state.learnSandbox.lockedHouse = 10;
+        } else if (pKey === 'shani_rahu_10') {
+          state.learnSandbox.lagnaSign = 0;
+          nextP.Saturn = { house: 10, retro: false, combust: false };
+          nextP.Rahu = { house: 10, retro: false, combust: false };
+          state.learnSandbox.lockedHouse = 10;
+        } else if (pKey === 'budhaditya') {
+          state.learnSandbox.lagnaSign = 4; // Leo
+          nextP.Sun = { house: 1, retro: false, combust: false };
+          nextP.Mercury = { house: 1, retro: false, combust: false };
+          state.learnSandbox.lockedHouse = 1;
+        } else if (pKey === 'mahapurusha') {
+          state.learnSandbox.lagnaSign = 6; // Libra
+          nextP.Venus = { house: 1, retro: false, combust: false };
+          nextP.Saturn = { house: 1, retro: false, combust: false };
+          nextP.Mars = { house: 4, retro: false, combust: false };
+          state.learnSandbox.lockedHouse = 1;
+        }
+        state.learnSandbox.placements = nextP;
+        UI.renderEncyclopediaPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+
+      if (ev.target.closest('[data-lab-copy-chart]') && state.kundali) {
+        const yPos = window.scrollY;
+        state.learnSandbox.lagnaSign = state.kundali.lagna.signIdx;
+        const copied = {};
+        Lore.PLANET_ORDER.forEach((pid) => {
+          const ep = state.kundali.planets[pid];
+          copied[pid] = { house: ep.d1House, retro: Boolean(ep.retrograde), combust: Boolean(ep.combust) };
+        });
+        state.learnSandbox.placements = copied;
+        state.learnSandbox.lockedHouse = 1;
+        UI.renderEncyclopediaPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+
+      if (ev.target.closest('[data-lab-clear]')) {
+        const yPos = window.scrollY;
+        const cleared = {};
+        Lore.PLANET_ORDER.forEach((pid) => {
+          cleared[pid] = { house: 0, retro: false, combust: false };
+        });
+        state.learnSandbox.placements = cleared;
+        UI.renderEncyclopediaPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+
+      const labCopyPostBtn = ev.target.closest('[data-lab-copy-post]');
+      if (labCopyPostBtn) {
+        const txt = state._lastLabCaption || '';
+        try {
+          if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt);
+          }
+        } catch (_) { /* ignore */ }
+        const orig = labCopyPostBtn.textContent;
+        labCopyPostBtn.textContent = '✓ Copied Post Text!';
+        setTimeout(() => { labCopyPostBtn.textContent = orig; }, 1800);
         return;
       }
 
@@ -2771,8 +2891,10 @@
           state.lockedHouse = targetH;
           setActiveTab('kundali');
           UI.renderKundaliPanel(state);
-          const lockEl = document.getElementById('house-lock-inspector');
-          if (lockEl) lockEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (window.innerWidth < 1025) {
+            const lockEl = document.getElementById('house-lock-inspector');
+            if (lockEl) lockEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
         }
         return;
       }
@@ -2848,36 +2970,44 @@
       // Personalised Life Story Interactions (Why toggle, Timeline, Q&A, Local Reflections, Print, Privacy-Safe Share)
       const lsWhyBtn = ev.target.closest('[data-ls-why-toggle]');
       if (lsWhyBtn) {
+        const yPos = window.scrollY;
         const key = lsWhyBtn.getAttribute('data-ls-why-toggle');
         state.storyExplainOpen = state.storyExplainOpen || {};
         state.storyExplainOpen[key] = !state.storyExplainOpen[key];
         UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
         return;
       }
 
       const lsTlBtn = ev.target.closest('[data-ls-tl-key]');
       if (lsTlBtn) {
+        const yPos = window.scrollY;
         state.storyTimelineKey = lsTlBtn.getAttribute('data-ls-tl-key');
         UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
         return;
       }
 
       const lsQaBtn = ev.target.closest('[data-ls-qa-id]');
       if (lsQaBtn) {
+        const yPos = window.scrollY;
         const qId = lsQaBtn.getAttribute('data-ls-qa-id');
         state.storyFaqId = state.storyFaqId === qId ? '' : qId;
         UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
         return;
       }
 
       const lsRefBtn = ev.target.closest('[data-ls-reflect-status]');
       if (lsRefBtn && global.JyotishLifeStory) {
+        const yPos = window.scrollY;
         const rKey = lsRefBtn.getAttribute('data-ls-reflect-key');
         const rStatus = lsRefBtn.getAttribute('data-ls-reflect-status');
         const noteInput = document.querySelector(`[data-ls-reflect-note="${rKey}"]`);
         const noteVal = noteInput ? noteInput.value : '';
         global.JyotishLifeStory.saveReflection(rKey, rStatus, noteVal);
         UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
         return;
       }
 
@@ -2917,8 +3047,10 @@
 
       const storyQBtn = ev.target.closest('[data-story-q]');
       if (storyQBtn) {
+        const yPos = window.scrollY;
         state.storyQuestion = storyQBtn.getAttribute('data-story-q');
         UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
         return;
       }
       const storyQJump = ev.target.closest('[data-story-q-jump]');
@@ -3313,6 +3445,42 @@
     });
 
     document.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.hasAttribute('data-lab-lagna')) {
+        const yPos = window.scrollY;
+        state.learnSandbox.lagnaSign = Number(ev.target.value) || 0;
+        UI.renderEncyclopediaPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      if (ev.target && ev.target.hasAttribute('data-lab-planet-house')) {
+        const yPos = window.scrollY;
+        const pid = ev.target.getAttribute('data-lab-planet-house');
+        const hVal = Number(ev.target.value) || 0;
+        state.learnSandbox.placements[pid] = state.learnSandbox.placements[pid] || { house: 0, retro: false, combust: false };
+        state.learnSandbox.placements[pid].house = hVal;
+        if (hVal >= 1 && hVal <= 12) state.learnSandbox.lockedHouse = hVal;
+        UI.renderEncyclopediaPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      if (ev.target && ev.target.hasAttribute('data-lab-planet-retro')) {
+        const yPos = window.scrollY;
+        const pid = ev.target.getAttribute('data-lab-planet-retro');
+        state.learnSandbox.placements[pid] = state.learnSandbox.placements[pid] || { house: 0, retro: false, combust: false };
+        state.learnSandbox.placements[pid].retro = Boolean(ev.target.checked);
+        UI.renderEncyclopediaPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      if (ev.target && ev.target.hasAttribute('data-lab-planet-combust')) {
+        const yPos = window.scrollY;
+        const pid = ev.target.getAttribute('data-lab-planet-combust');
+        state.learnSandbox.placements[pid] = state.learnSandbox.placements[pid] || { house: 0, retro: false, combust: false };
+        state.learnSandbox.placements[pid].combust = Boolean(ev.target.checked);
+        UI.renderEncyclopediaPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
       if (ev.target && ev.target.id === 'profile-ayanamsa') {
         state.birthInput.ayanamsaMode = ev.target.value || 'lahiri';
         const inpAya = document.getElementById('inp-ayanamsa');

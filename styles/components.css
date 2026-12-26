@@ -2190,8 +2190,13 @@ body.drawer-open {
 @media (min-width: 1025px) {
   .chart-sticky-col {
     position: sticky;
-    top: 86px;
+    top: 64px;
     align-self: start;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-bottom: 6px;
   }
 
   .chart-sticky-col .chart-wrapper {
@@ -2206,7 +2211,7 @@ body.drawer-open {
 
   .chart-sticky-col .kundali-svg {
     width: 100%;
-    max-height: clamp(320px, calc(100vh - 308px), 495px);
+    max-height: clamp(290px, calc(100vh - 300px), 445px);
     margin: 0 auto;
   }
 
@@ -6430,6 +6435,165 @@ body[data-entry="frontdoor"] .front-door-wrap {
   border-radius: 12px;
   border: 1px dashed var(--border-strong);
   background: var(--bg-surface);
+}
+
+#your-life-story-article,
+.ls-chapter,
+#story-snapshot,
+#story-chart-dasha-section,
+#story-questions-section,
+#house-lock-inspector {
+  scroll-margin-top: 72px;
+}
+
+.story-jump-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.story-jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.story-jump-link:hover {
+  border-color: var(--saffron);
+  color: var(--saffron);
+  text-decoration: none;
+}
+
+/* Learn -> Kundali Lab (Compact Builder Left + Chart & Deep Reading Right) */
+.lab-split {
+  display: grid;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1020px) {
+  .lab-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab-builder-card {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 1021px) {
+  .lab-builder-card {
+    position: sticky;
+    top: 64px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+
+.lab-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+@media (max-width: 600px) {
+  .lab-compact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lab-graha-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.lab-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+}
+
+.lab-graha-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.lab-graha-tile select {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 5px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+}
+
+.lab-retro-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lab-post-hook {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--saffron-soft) 100%);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 12px;
+}
+
+.lab-planet-essay {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lab-essay-p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--text-primary);
 }
 
 .patrika-story-extension {

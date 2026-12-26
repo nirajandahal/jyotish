@@ -2231,11 +2231,194 @@
     };
   }
 
+  /**
+   * Non-destructive Practice Kundali Sandbox Analyzer (for Learn -> Kundali Lab)
+   * Evaluates custom house/sign placements & Yoga rules without mutating birth data.
+   */
+  function analyzeSandboxChart(sandboxCfg) {
+    const cfg = sandboxCfg || {};
+    const lagnaSign = ((Number(cfg.lagnaSign) || 0) % 12 + 12) % 12;
+    const placements = cfg.placements || {};
+    const lagnaRashi = Lore.RASHIS[lagnaSign];
+    const houseResidents = {};
+    const houseAspects = {};
+    const houseOutgoing = {};
+    for (let h = 1; h <= 12; h++) {
+      houseResidents[h] = [];
+      houseAspects[h] = [];
+      houseOutgoing[h] = [];
+    }
+
+    const planets = {};
+    const activeIds = [];
+    const degBySign = {};
+
+    Lore.PLANET_ORDER.forEach((pid, idx) => {
+      const slot = placements[pid];
+      if (!slot || !slot.house || slot.house < 1 || slot.house > 12) return;
+      const hNum = Number(slot.house);
+      const rIdx = signOfHouse(hNum, lagnaSign);
+      const info = Lore.PLANETS[pid];
+      const rashi = Lore.RASHIS[rIdx];
+      const signKey = `${rIdx}`;
+      degBySign[signKey] = (degBySign[signKey] || 0);
+      const degInSign = Math.min(27, 8 + degBySign[signKey] * 4);
+      degBySign[signKey] += 1;
+
+      const isEx = info.exaltation && info.exaltation.sign === rIdx;
+      const isDeb = info.debilitation && info.debilitation.sign === rIdx;
+      const isOwn = info.ownSigns.includes(rIdx);
+      let dignity = 'Neutral (Sama)';
+      let dignityScore = 0;
+      if (isEx) { dignity = 'Exalted (Uchcha)'; dignityScore = 3; }
+      else if (isOwn) { dignity = 'Own Sign (Swakshetra)'; dignityScore = 2; }
+      else if (isDeb) { dignity = 'Debilitated (Neecha)'; dignityScore = -2; }
+      else if (info.friends && info.friends.includes(rashi.ruler)) { dignity = 'Friendly (Mitra)'; dignityScore = 1; }
+      else if (info.enemies && info.enemies.includes(rashi.ruler)) { dignity = 'Unfriendly (Shatru)'; dignityScore = -1; }
+
+      const isNode = pid === 'Rahu' || pid === 'Ketu';
+      const retro = Boolean(slot.retro) && !isNode;
+      const funcNature = getFunctionalNature(pid, lagnaSign);
+      const aspectedHouses = getAspectedHouses(pid, hNum);
+      const aspectCat = getAspectCategory(pid, true, false);
+      const siderealLon = rIdx * 30 + degInSign;
+
+      const ep = {
+        id: pid,
+        info,
+        rashiIndex: rIdx,
+        rashi,
+        signRuler: rashi.ruler,
+        degInSign,
+        dms: `${Math.floor(degInSign)}° 00'`,
+        siderealLon,
+        d1House: hNum,
+        retrograde: retro,
+        combust: Boolean(slot.combust) && pid !== 'Sun' && !isNode,
+        dignity,
+        dignityScore,
+        funcNature,
+        aspectedHouses,
+        aspectCategory: aspectCat.category,
+        aspectColor: aspectCat.color,
+        nakshatraIndex: Math.floor(siderealLon / (360 / 27)) % 27,
+        nakshatra: Lore.NAKSHATRAS[Math.floor(siderealLon / (360 / 27)) % 27],
+        pada: (Math.floor((siderealLon % (360 / 27)) / (360 / 108)) % 4) + 1,
+        isVargottama: false,
+        isDigbala: (pid === 'Sun' || pid === 'Mars') ? hNum === 10 : ((pid === 'Jupiter' || pid === 'Mercury') ? hNum === 1 : ((pid === 'Moon' || pid === 'Venus') ? hNum === 4 : hNum === 7)),
+        neechaBhanga: false,
+        neechaBhangaReasons: []
+      };
+      planets[pid] = ep;
+      activeIds.push(pid);
+      houseResidents[hNum].push(ep);
+    });
+
+    // Outgoing & incoming Drishti for placed planets
+    activeIds.forEach((pid) => {
+      const ep = planets[pid];
+      ep.aspectedHouses.forEach((targetH) => {
+        const offset = ((targetH - ep.d1House + 12) % 12) + 1;
+        const aspObj = {
+          fromPlanet: pid,
+          fromHouse: ep.d1House,
+          toHouse: targetH,
+          offset,
+          offsetLabel: getDrishtiOffsetLabel(pid, offset),
+          offsetShort: getDrishtiOffsetShort(offset),
+          category: ep.aspectCategory,
+          aspectCategory: ep.aspectCategory,
+          color: ep.aspectColor,
+          aspectColor: ep.aspectColor,
+          meaning: buildDrishtiReading(ep, targetH, houseResidents[targetH])
+        };
+        houseAspects[targetH].push(aspObj);
+        houseOutgoing[ep.d1House].push(aspObj);
+      });
+    });
+
+    const houses = [];
+    for (let h = 1; h <= 12; h++) {
+      const sIdx = signOfHouse(h, lagnaSign);
+      const rashi = Lore.RASHIS[sIdx];
+      const lordId = rashi.ruler;
+      const lordEp = planets[lordId] || null;
+      houses.push({
+        house: h,
+        bhava: Lore.BHAVAS[h - 1],
+        plainDomain: HOUSE_PLAIN_DOMAINS[h],
+        rashi,
+        lordId,
+        lordPlanet: lordEp,
+        lordPlacedHouse: lordEp ? lordEp.d1House : null,
+        residents: houseResidents[h],
+        incomingAspects: houseAspects[h],
+        outgoingAspects: houseOutgoing[h]
+      });
+    }
+
+    // Lab Yoga Scanner (handles partial/selective planet placements safely)
+    const yogas = [];
+    if (planets.Moon && planets.Jupiter) {
+      const jFromM = houseOf(planets.Jupiter.rashiIndex, planets.Moon.rashiIndex);
+      if ([1, 4, 7, 10].includes(jFromM)) {
+        yogas.push({
+          name: 'Gajakesari Yoga',
+          tone: planets.Jupiter.dignityScore < -1 ? 'neutral' : 'benefic',
+          rule: `Jupiter in H${planets.Jupiter.d1House} (${planets.Jupiter.dignity}) is in House ${jFromM} from Moon in H${planets.Moon.d1House}.`
+        });
+      }
+    }
+    if (planets.Sun && planets.Mercury && planets.Sun.d1House === planets.Mercury.d1House) {
+      yogas.push({
+        name: 'Budhaditya Yoga',
+        tone: planets.Mercury.combust ? 'neutral' : 'benefic',
+        rule: `Sun and Mercury share House ${planets.Sun.d1House} (${planets.Sun.rashi.id})${planets.Mercury.combust ? ' — Mercury marked Combust' : ''}.`
+      });
+    }
+    ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].forEach((pid) => {
+      const p = planets[pid];
+      if (!p) return;
+      const names = { Mars: 'Ruchaka', Mercury: 'Bhadra', Jupiter: 'Hamsa', Venus: 'Malavya', Saturn: 'Shasha' };
+      if ([1, 4, 7, 10].includes(p.d1House) && p.dignityScore >= 2) {
+        yogas.push({
+          name: `${names[pid]} Mahapurusha Yoga`,
+          tone: 'benefic',
+          rule: `${pid} occupies Kendra House ${p.d1House} in ${p.dignity} (${p.rashi.id}).`
+        });
+      }
+    });
+    const marsP = planets.Mars;
+    if (marsP && [1, 4, 7, 8, 12].includes(marsP.d1House)) {
+      const mit = marsP.dignityScore >= 2 || (planets.Jupiter && (planets.Jupiter.d1House === marsP.d1House || houseAspects[marsP.d1House].some((a) => a.fromPlanet === 'Jupiter')));
+      yogas.push({
+        name: 'Kuja (Mangal) Dosha Check',
+        tone: mit ? 'cancelled' : 'caution',
+        rule: mit ? `Mars in H${marsP.d1House} mitigated by strong dignity or Jupiter support.` : `Mars in House ${marsP.d1House} activates high drive in relationship/energy axis.`
+      });
+    }
+
+    const vPlanets = {};
+    activeIds.forEach((pid) => {
+      vPlanets[pid] = { signIdx: planets[pid].rashiIndex, house: planets[pid].d1House };
+    });
+
+    return {
+      isSandbox: true,
+      lagna: { signIdx: lagnaSign, rashi: lagnaRashi, lordId: lagnaRashi.ruler, dms: '15° 00\'' },
+      planets,
+      houses,
+      yogas,
+      vargas: { D1: { ascSign: lagnaSign, planets: vPlanets } }
+    };
+  }
+
   global.JyotishEngine = {
     houseOf,
     signOfHouse,
     getVargaSign,
     analyzeKundali,
+    analyzeSandboxChart,
     generateSubDashas,
     findActiveDashaChain,
     buildYoginiDashaRoot,

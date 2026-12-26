@@ -54,7 +54,9 @@
     for (let h = 1; h <= 12; h++) housePlanets[h] = [];
     Lore.PLANET_ORDER.forEach((pid) => {
       const vp = varga.planets[pid];
-      housePlanets[vp.house].push(kundali.planets[pid]);
+      if (vp && kundali.planets[pid]) {
+        housePlanets[vp.house].push(kundali.planets[pid]);
+      }
     });
 
     // Owned houses highlight & 4-Color Aspect Vectors
@@ -84,9 +86,11 @@
         const lockedSign = (ascSign + lockedHouse - 1) % 12;
         const lockedLord = Lore.RASHIS[lockedSign].ruler;
         housePlanets[lockedHouse].forEach((p) => {
-          p.funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+          if (p.funcNature && p.funcNature.ruledHouses) p.funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
         });
-        kundali.planets[lockedLord].funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+        if (kundali.planets[lockedLord] && kundali.planets[lockedLord].funcNature) {
+          kundali.planets[lockedLord].funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+        }
 
         kundali.houses[lockedHouse - 1].outgoingAspects.forEach((out) => {
           if (aspectFilters[out.aspectCategory] !== false) {
@@ -121,8 +125,12 @@
     } else if (lockedHouse && vargaKey === 'Chandra') {
       const lockedSign = (ascSign + lockedHouse - 1) % 12;
       const lockedLord = Lore.RASHIS[lockedSign].ruler;
-      housePlanets[lockedHouse].forEach((p) => p.funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh)));
-      kundali.planets[lockedLord].funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+      housePlanets[lockedHouse].forEach((p) => {
+        if (p.funcNature && p.funcNature.ruledHouses) p.funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+      });
+      if (kundali.planets[lockedLord] && kundali.planets[lockedLord].funcNature) {
+        kundali.planets[lockedLord].funcNature.ruledHouses.forEach((rh) => ownedHighlights.add(rh));
+      }
     }
 
     // Group Gochar transits by natal house
