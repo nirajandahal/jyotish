@@ -2562,6 +2562,10 @@
       }
       const vargaPick = ev.target.closest('[data-varga-pick]');
       if (vargaPick) {
+        if (vargaPick.closest('#ref-drawer')) {
+          UI.closeReferenceDrawer();
+          if (state.activeTab !== 'kundali') setActiveTab('kundali');
+        }
         state.activeChartVarga = vargaPick.getAttribute('data-varga-pick');
         UI.renderKundaliPanel(state);
         if (state.activeTab === 'kundali') renderWorkspaceSubnav('chart', state.activeTab, state.activeSubFocus);
@@ -2877,6 +2881,7 @@
 
       const switchTabBtn = ev.target.closest('[data-switch-tab]');
       if (switchTabBtn) {
+        if (switchTabBtn.closest('#ref-drawer')) UI.closeReferenceDrawer();
         const targetTab = switchTabBtn.getAttribute('data-switch-tab');
         const targetFocus = switchTabBtn.getAttribute('data-switch-focus') || null;
         if (targetTab) {

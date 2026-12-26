@@ -119,26 +119,26 @@
     let explanation = `Rules house(s) ${ruledHouses.join(' & ')} for ${Lore.RASHIS[lagnaSignIdx].id} Lagna.`;
 
     if (hasTrikona && hasKendra && !hasLagna && ruledHouses.length === 2) {
-      label = 'Yogakaraka (Supreme Benefic)';
+      label = 'Yogakaraka (Kendra + Trikona Lord)';
       tag = 'yogakaraka';
-      explanation = `Rules both a Kendra and a Trikona (Houses ${ruledHouses.join(' & ')}), making ${planetId} the chart's premier power-planet.`;
+      explanation = `Rules both a Kendra and a Trikona (Houses ${ruledHouses.join(' & ')}) for ${Lore.RASHIS[lagnaSignIdx].id} Lagna, traditionally associating ${planetId} with constructive chart potential when supported by dignity and aspects.`;
     } else if (hasLagna || (hasTrikona && !hasDusthana)) {
-      label = 'Functional Benefic';
+      label = 'Functional Benefic (Trikona/Lagna Lord)';
       tag = 'benefic';
-      explanation = `Rules auspicious Trikona/Lagna house(s) (${ruledHouses.join(' & ')}), aligning with core Dharma and vitality.`;
+      explanation = `Rules Trikona/Lagna house(s) (${ruledHouses.join(' & ')}); traditionally considered supportive for Dharma and vitality, though actual expression depends on sign dignity, house placement, aspects, and Dasha timing.`;
     } else if (hasDusthana && !hasTrikona) {
-      label = isMaraka ? 'Functional Malefic / Maraka' : 'Functional Malefic (Dusthana Lord)';
+      label = isMaraka ? 'Dusthana Lord · Maraka Nuance' : 'Dusthana Lord (6/8/12)';
       tag = 'malefic';
-      explanation = `Governs challenging house(s) ${ruledHouses.join(' & ')}; performs best when disciplined or placed in Upachaya/Vipareeta positions.`;
+      explanation = `Governs demanding house(s) ${ruledHouses.join(' & ')} (service, resilience, or loss); traditionally tested and can yield growth when well-dignified or disciplined.`;
     } else if (hasTrishadaya && !hasTrikona && !hasLagna) {
-      label = isMaraka ? 'Functional Malefic / Maraka' : 'Functional Malefic (Trishadaya)';
+      label = isMaraka ? 'Trishadaya Lord · Maraka Nuance' : 'Trishadaya Lord (3/6/11)';
       tag = 'malefic';
-      explanation = `Rules effort/desire house(s) ${ruledHouses.join(' & ')}; intensifies ambition with competitive tests.`;
+      explanation = `Rules effort/desire house(s) ${ruledHouses.join(' & ')}; traditionally associated with competitive drive whose results depend on placement and planetary condition.`;
     } else if (hasKendra) {
       const natBenefic = ['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(planetId);
-      label = natBenefic ? 'Kendra Lord (Kendradhipati Nuance)' : 'Kendra Lord (Active Strength)';
+      label = natBenefic ? 'Kendra Lord (Kendradhipati Nuance)' : 'Kendra Lord (Action Pillar)';
       tag = isMaraka ? 'mixed' : 'benefic';
-      explanation = `Rules Kendra house(s) ${ruledHouses.join(' & ')}${isMaraka ? ' (with Maraka 7th/2nd nuance)' : ''}.`;
+      explanation = `Rules Kendra house(s) ${ruledHouses.join(' & ')}${isMaraka ? ' (with 2nd/7th Maraka nuance)' : ''}; outcome depends on dignity and house association.`;
     }
 
     if (isMaraka && !label.includes('Maraka')) {
@@ -238,10 +238,11 @@
 
   function getDrishtiOffsetLabel(planetId, offset) {
     if (offset === 7) return '7th Full Drishti (Direct Gaze)';
-    if (planetId === 'Jupiter') return `${offset}th Special Drishti (Trinal Grace)`;
-    if (planetId === 'Saturn') return `${offset}th Special Drishti (Karmic Focus)`;
-    if (planetId === 'Mars') return `${offset}th Special Drishti (Martial Drive)`;
-    return `${offset}th Special Drishti (Nodal Influence)`;
+    const ord = getDrishtiOffsetShort(offset);
+    if (planetId === 'Jupiter') return `${ord} Special Drishti (Trinal Grace)`;
+    if (planetId === 'Saturn') return `${ord} Special Drishti (Karmic Focus)`;
+    if (planetId === 'Mars') return `${ord} Special Drishti (Martial Drive)`;
+    return `${ord} Special Drishti (Nodal Influence)`;
   }
 
   function getDrishtiOffsetShort(offset) {
@@ -361,21 +362,29 @@
       const funcNature = getFunctionalNature(pid, lagnaSign);
       const compoundFriend = getPanchadhaFriendship(pid, signRuler, pos.planets);
 
-      // Dignity Tier
-      let dignity = compoundFriend;
+      // Dignity Tier + Transparent Methodology Attribution
+      const isNode = pid === 'Rahu' || pid === 'Ketu';
+      let dignity = isNode ? `${compoundFriend} (Node Dispositor Scheme)` : compoundFriend;
+      let dignitySystem = isNode
+        ? 'Parashari 5-fold Panchadha Maitri applied to the sign ruler (traditions vary on Rahu/Ketu own & exaltation signs)'
+        : 'Parashari 5-fold Panchadha Maitri (natural + temporal sign-distance friendship)';
       let dignityScore = 0;
       if (info.exaltation && info.exaltation.sign === p.rashiIndex) {
-        dignity = 'Exalted (Uchcha)';
+        dignity = isNode ? 'Exalted (Uchcha — Traditional Node Scheme)' : 'Exalted (Uchcha)';
+        dignitySystem = isNode ? 'Traditional Parashari node exaltation scheme (varies across lineages)' : 'Classical Parashari Exaltation sign';
         dignityScore = 3;
       } else if (info.debilitation && info.debilitation.sign === p.rashiIndex) {
-        dignity = 'Debilitated (Neecha)';
+        dignity = isNode ? 'Debilitated (Neecha — Traditional Node Scheme)' : 'Debilitated (Neecha)';
+        dignitySystem = isNode ? 'Traditional Parashari node debilitation scheme (varies across lineages)' : 'Classical Parashari Debilitation sign';
         dignityScore = -3;
       } else if (info.moolatrikona && info.moolatrikona.sign === p.rashiIndex &&
                  p.degInSign >= info.moolatrikona.start && p.degInSign <= info.moolatrikona.end) {
-        dignity = 'Moolatrikona';
+        dignity = isNode ? 'Moolatrikona (Traditional Node Scheme)' : 'Moolatrikona';
+        dignitySystem = isNode ? 'Traditional Parashari node Moolatrikona assignment (tradition-dependent)' : 'Classical Moolatrikona degree arc';
         dignityScore = 2.5;
       } else if (info.ownSigns.includes(p.rashiIndex)) {
-        dignity = 'Own Sign (Swakshetra)';
+        dignity = isNode ? 'Own Sign (Traditional Node Co-Rulership)' : 'Own Sign (Swakshetra)';
+        dignitySystem = isNode ? 'Classical co-rulership (Kumbha for Rahu / Vrishchika for Ketu; varies by school)' : 'Own Sign (Swakshetra)';
         dignityScore = 2;
       } else if (compoundFriend.startsWith('Adhi Mitra')) {
         dignityScore = 1.5;
@@ -405,6 +414,7 @@
         d1House,
         signRuler,
         dignity,
+        dignitySystem,
         dignityScore,
         compoundFriend,
         funcNature,
@@ -653,7 +663,7 @@
       modifierReasons.push(`Combust (Asta) at ${ep.sunOrb.toFixed(1)}° from Sun—internalizes outward expression and requires conscious clarity.`);
     }
     if (ep.retrograde && ep.id !== 'Rahu' && ep.id !== 'Ketu') {
-      modifierReasons.push(`Retrograde (Vakri) motion increases Chesta Bala (motional intensity), making results deeply internalized and persistent.`);
+      modifierReasons.push(`Retrograde (Vakri) motion indicates high Chesta Bala (motional strength); Vedic traditions interpret retrogression variously—often as internalized, intensified, or revisited results rather than one uniform rule.`);
     }
 
     const step1 = `House ${h} (${houseObj.bhava.name}) governs ${houseObj.bhava.significations}. ${ep.id} (${ep.info.sanskrit}) brings natural Karakatvas: ${ep.info.karakatvas}.`;
@@ -661,7 +671,7 @@
     const ruledText = ep.funcNature.ruledHouses.length
       ? `Rules House(s) ${ep.funcNature.ruledHouses.join(' & ')} (${ep.funcNature.label}) and sits ${houseObj.bhavatBhavamDist} houses from its own house ${ep.funcNature.ruledHouses[0]}.`
       : `Shadow node (${ep.funcNature.label}) acting as agent of sign lord ${ep.signRuler} (placed in House ${allPlanets[ep.signRuler].d1House}).`;
-    const step2 = `${ruledText} House ${h}'s own lord ${houseObj.lordId} sits in House ${houseObj.lordPlacedHouse} (${houseObj.bhavatBhavamDist}th from House ${h} by Bhavat Bhavam).`;
+    const step2 = `${ruledText} House ${h}'s own lord ${houseObj.lordId} sits in House ${houseObj.lordPlacedHouse} (${getDrishtiOffsetShort(houseObj.bhavatBhavamDist)} from House ${h} by Bhavat Bhavam).`;
 
     const step3 = `${ep.dms} in ${ep.rashi.id} (${ep.nakshatra.id} Pada ${ep.pada}, ruled by ${ep.nakshatra.dashaLord}). Dignity: ${ep.dignity}. ${ep.isDigbala ? 'Attains Digbala (Directional Strength)! ' : ''}${ep.id === 'Moon' ? `Paksha: ${pos.paksha} (${pos.pakshaStrengthPct}%). ` : ''}${ep.retrograde && ep.id !== 'Rahu' && ep.id !== 'Ketu' ? 'Retrograde (R). ' : ''}${ep.combust ? 'Combust (C). ' : ''}Navamsa (D9): ${ep.d9Rashi.id}${ep.isVargottama ? ' — VARGOTTAMA!' : ''}.`;
 
