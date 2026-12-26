@@ -176,7 +176,7 @@
     inspectedYoginiKey: null,
     horoscopeTimeframe: 'today',
     timeframeOutlook: null,
-    hasSubmittedChart: true,
+    hasSubmittedChart: false,
     milanSubmitted: false,
     selectedLifeQuestion: 'career',
     selectedLookup: { nakshatras: 0, planets: 'Sun', rashis: 0, bhavas: 1 },
@@ -733,6 +733,27 @@
     if (typeof UI.renderExploreHubPanel === 'function') UI.renderExploreHubPanel(state);
     if (typeof UI.renderProfilePanel === 'function') UI.renderProfilePanel(state);
     UI.renderBirthEditorPreview(state);
+    syncLandingChartBanner();
+  }
+
+  function syncLandingChartBanner() {
+    const banner = document.getElementById('fd-active-chart-banner');
+    const contLbl = document.getElementById('btn-fd-continue-label');
+    if (contLbl) contLbl.textContent = state.hasSubmittedChart ? 'Open Selected Reading' : 'Continue';
+    if (!banner) return;
+    if (!state.hasSubmittedChart) {
+      banner.hidden = true;
+      banner.innerHTML = '';
+      return;
+    }
+    const b = state.birthInput || DEFAULT_BIRTH_INPUT;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const timeDisp = b.unknownTime || b.hour == null ? 'Time unknown' : `${String(b.hour).padStart(2, '0')}:${String(b.minute).padStart(2, '0')}`;
+    banner.hidden = false;
+    banner.innerHTML = `
+      <span>Using saved chart for <strong>${b.name}</strong> (${b.day} ${months[b.month - 1]} ${b.year} · ${timeDisp})</span>
+      <button type="button" class="fd-link-btn" id="btn-fd-edit-existing">Change / edit birth details</button>
+    `;
   }
 
   function buildKundaliSummaryPayload() {
@@ -858,6 +879,8 @@
       const isNum = subMode === 'numerology';
       if (birthWrap) birthWrap.hidden = isNum;
       if (numWrap) numWrap.hidden = !isNum;
+    } else {
+      syncLandingChartBanner();
     }
   }
 
@@ -1846,17 +1869,41 @@
       });
     });
 
+    function routeToSelectedGoal(goal) {
+      const g = goal || 'personality';
+      setEntryMode('workspace');
+      if (g === 'learn') {
+        state.encyclopediaTab = 'guides';
+        setActiveTab('encyclopedia', 'guides');
+      } else if (g === 'numerology') {
+        setActiveTab('numerology');
+      } else if (state.mode === 'study') {
+        setActiveTab('kundali');
+      } else if (g === 'personality') {
+        setActiveTab('story', 'personality');
+      } else if (g === 'career') {
+        setActiveTab('story', 'career');
+      } else if (g === 'love') {
+        setActiveTab('story', 'love');
+      } else if (g === 'timing') {
+        setActiveTab('dasha', 'current');
+      } else {
+        setActiveTab('story', null);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     const btnFdContinue = document.getElementById('btn-fd-continue');
     if (btnFdContinue) {
       btnFdContinue.addEventListener('click', () => {
         const g = state.fdGoal || 'personality';
         if (g === 'learn') {
-          state.hasSubmittedChart = true;
-          state.encyclopediaTab = 'guides';
-          setEntryMode('workspace');
-          saveProfileToStorage();
-          setActiveTab('encyclopedia', 'guides');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          routeToSelectedGoal('learn');
+          return;
+        }
+        // If user already entered birth details (or loaded saved/sample chart), switch seamlessly without re-entering!
+        if (state.hasSubmittedChart) {
+          routeToSelectedGoal(g);
           return;
         }
         if (g === 'numerology') {
@@ -1875,9 +1922,7 @@
     const btnFdJustExploring = document.getElementById('btn-fd-just-exploring');
     if (btnFdJustExploring) {
       btnFdJustExploring.addEventListener('click', () => {
-        state.hasSubmittedChart = true;
         setEntryMode('workspace');
-        saveProfileToStorage();
         setActiveTab('explore');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -2094,7 +2139,8 @@
       UI.renderDailyPanel(state);
     });
 
-    document.getElementById('btn-open-news-tab').addEventListener('click', () => setActiveTab('news'));
+    const btnOpenNewsTab = document.getElementById('btn-open-news-tab');
+    if (btnOpenNewsTab) btnOpenNewsTab.addEventListener('click', () => setActiveTab('news'));
 
     // Toggle Gochar & Clear Lock in Kundali panel
     document.getElementById('btn-toggle-gochar').addEventListener('click', () => {
@@ -2209,6 +2255,28 @@
       // Instagram-Style Story Recap Overlay Controls & Deep-Link Exploration
       if (ev.target.id === 'btn-replay-ig-story') {
         openIgStoryRecap(0);
+        return;
+      }
+      if (ev.target.closest('#btn-fd-edit-existing')) {
+        const g = state.fdGoal || 'personality';
+        if (g === 'numerology') {
+          populateFdNumPickers(state.birthInput);
+          setFdStage('onboard', 'numerology');
+        } else {
+          populateFrontDoorPickers(state.birthInput);
+          setFdStage('onboard', 'birth');
+          setOnboardStep(1);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const openDailyTools = ev.target.closest('[data-open-daily-tools]');
+      if (openDailyTools) {
+        const det = document.getElementById('daily-extra-tools');
+        if (det) {
+          det.open = true;
+          if (det.scrollIntoView) det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         return;
       }
       const igOpenSlide = ev.target.closest('[data-ig-open-slide]');

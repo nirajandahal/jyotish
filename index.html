@@ -128,8 +128,9 @@
       </div>
 
       <div class="intent-cta-bar">
+        <div id="fd-active-chart-banner" class="fd-active-chart-banner" hidden></div>
         <button type="button" id="btn-fd-continue" class="btn-primary intent-continue-btn">
-          <span>Continue</span>
+          <span id="btn-fd-continue-label">Continue</span>
           <span data-lucide-icon="chevronRight" data-icon-size="17"></span>
         </button>
         <button type="button" id="btn-fd-just-exploring" class="intent-just-explore">
@@ -511,35 +512,29 @@
       <div id="story-container" class="story-feed"></div>
     </section>
 
-    <!-- TAB 1: DAILY HOROSCOPE & TODAY'S PANCHANG -->
+    <!-- TAB 1: CLEAN PERSONAL PREDICTIONS & OPTIONAL RASHI / PANCHANG BROWSER -->
     <section id="panel-daily" class="section-panel">
-      <div id="daily-panchang-banner" class="card-elevated" style="margin-bottom: 14px;"></div>
+      <!-- Primary Forecast First (Focused on User's Moon Sign + Timeframe Tabs) -->
+      <div id="daily-reading-container"></div>
 
-      <!-- 45% / 55% Split: 4x3 Rashi Selector Left -> Live Horoscope Right -->
-      <div class="split-layout">
-        <div class="card split-left">
-          <div class="card-title">
-            <span>Select Your Sign (Rashi)</span>
-            <button type="button" class="btn-secondary" id="btn-sync-natal-moon" style="padding:5px 10px; font-size:0.76rem;">Sync to My Moon</button>
-          </div>
-          <div id="daily-rashi-selector" class="rashi-grid"></div>
-          <div id="daily-rashi-helper" style="margin-top:12px;"></div>
-        </div>
-
-        <div id="daily-reading-container" class="split-right"></div>
-      </div>
-
-      <!-- Embedded Live Cosmic Feed Preview -->
-      <div class="card" style="margin-top: 14px;">
-        <div class="card-title">
-          <span>📡 Live Cosmic &amp; Panchang Wire</span>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="font-mono muted" id="news-countdown-inline" style="font-size:0.78rem;">Auto-refresh: 60s</span>
-            <button type="button" class="btn-secondary" id="btn-open-news-tab">View Full Feed →</button>
+      <!-- Secondary Rashi Browser & Panchang Details (Collapsed cleanly so top stays clutter-free) -->
+      <details id="daily-extra-tools" class="card" style="margin-top: 16px;">
+        <summary style="cursor:pointer; font-weight:600; font-size:0.94rem; list-style:none; display:flex; justify-content:space-between; align-items:center;">
+          <span>Check Another Zodiac Sign (Rashi) or Today’s Panchang Details</span>
+          <span class="muted" style="font-size:0.8rem;">Expand ▾</span>
+        </summary>
+        <div style="margin-top:14px;">
+          <div id="daily-panchang-banner" class="card-elevated" style="margin-bottom: 14px;"></div>
+          <div class="card">
+            <div class="card-title">
+              <span>Select Any Sign (Rashi)</span>
+              <button type="button" class="btn-secondary btn-compact" id="btn-sync-natal-moon">Sync to My Moon</button>
+            </div>
+            <div id="daily-rashi-selector" class="rashi-grid"></div>
+            <div id="daily-rashi-helper" style="margin-top:12px;"></div>
           </div>
         </div>
-        <div id="daily-news-preview" class="grid-3"></div>
-      </div>
+      </details>
     </section>
 
     <!-- TAB 2: JANMA KUNDALI & INTERACTIVE NORTH INDIAN DIAMOND CHART -->

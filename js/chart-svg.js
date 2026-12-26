@@ -14,21 +14,27 @@
 
   const Lore = global.JyotishLore;
 
+  const HOUSE_SHORT_LABELS = {
+    1: 'Self', 2: 'Wealth', 3: 'Effort', 4: 'Home',
+    5: 'Mind', 6: 'Health', 7: 'Partner', 8: 'Change',
+    9: 'Luck', 10: 'Career', 11: 'Gains', 12: 'Rest'
+  };
+
   // Exact North Indian Diamond House Geometry inside 440x440 inner chart square (40..400, center 220,220)
   // ViewBox -32 -12 504 464 gives generous room for outer Gochar (Transit) chips without edge clipping
   const HOUSES_GEOM = {
-    1:  { pts: '220,40 310,130 220,220 130,130', cx: 220, cy: 130, rashiPos: [220, 62], housePos: [220, 200], gocharPos: [220, 18], gocharAnchor: 'middle' },
-    2:  { pts: '40,40 220,40 130,130',          cx: 130, cy: 78,  rashiPos: [130, 52], housePos: [130, 116], gocharPos: [130, 18], gocharAnchor: 'middle' },
-    3:  { pts: '40,40 130,130 40,220',          cx: 78,  cy: 130, rashiPos: [52, 130], housePos: [112, 130], gocharPos: [30, 130], gocharAnchor: 'end' },
-    4:  { pts: '40,220 130,130 220,220 130,310',cx: 130, cy: 220, rashiPos: [62, 220], housePos: [200, 220], gocharPos: [30, 220], gocharAnchor: 'end' },
-    5:  { pts: '40,220 130,310 40,400',         cx: 78,  cy: 310, rashiPos: [52, 310], housePos: [112, 310], gocharPos: [30, 310], gocharAnchor: 'end' },
-    6:  { pts: '40,400 130,310 220,400',        cx: 130, cy: 362, rashiPos: [130, 388],housePos: [130, 328], gocharPos: [130, 424], gocharAnchor: 'middle' },
-    7:  { pts: '130,310 220,220 310,310 220,400',cx: 220,cy: 310, rashiPos: [220, 388],housePos: [220, 242], gocharPos: [220, 424], gocharAnchor: 'middle' },
-    8:  { pts: '220,400 310,310 400,400',       cx: 310, cy: 362, rashiPos: [310, 388],housePos: [310, 328], gocharPos: [310, 424], gocharAnchor: 'middle' },
-    9:  { pts: '400,400 310,310 400,220',       cx: 362, cy: 310, rashiPos: [388, 310],housePos: [328, 310], gocharPos: [410, 310], gocharAnchor: 'start' },
-    10: { pts: '220,220 310,130 400,220 310,310',cx: 310,cy: 220, rashiPos: [378, 220],housePos: [242, 220], gocharPos: [410, 220], gocharAnchor: 'start' },
-    11: { pts: '400,220 310,130 400,40',        cx: 362, cy: 130, rashiPos: [388, 130],housePos: [328, 130], gocharPos: [410, 130], gocharAnchor: 'start' },
-    12: { pts: '400,40 310,130 220,40',         cx: 310, cy: 78,  rashiPos: [310, 52], housePos: [310, 116], gocharPos: [310, 18], gocharAnchor: 'middle' }
+    1:  { pts: '220,40 310,130 220,220 130,130', cx: 220, cy: 126, rashiPos: [220, 58], housePos: [220, 194], gocharPos: [220, 18], gocharAnchor: 'middle' },
+    2:  { pts: '40,40 220,40 130,130',          cx: 130, cy: 76,  rashiPos: [130, 50], housePos: [130, 104], gocharPos: [130, 18], gocharAnchor: 'middle', stackedLabel: true },
+    3:  { pts: '40,40 130,130 40,220',          cx: 74,  cy: 130, rashiPos: [50, 130], housePos: [104, 130], gocharPos: [30, 130], gocharAnchor: 'end', stackedLabel: true },
+    4:  { pts: '40,220 130,130 220,220 130,310',cx: 124, cy: 220, rashiPos: [58, 220], housePos: [184, 220], gocharPos: [30, 220], gocharAnchor: 'end' },
+    5:  { pts: '40,220 130,310 40,400',         cx: 74,  cy: 310, rashiPos: [50, 310], housePos: [104, 310], gocharPos: [30, 310], gocharAnchor: 'end', stackedLabel: true },
+    6:  { pts: '40,400 130,310 220,400',        cx: 130, cy: 364, rashiPos: [130, 390],housePos: [130, 336], gocharPos: [130, 424], gocharAnchor: 'middle', stackedLabel: true },
+    7:  { pts: '130,310 220,220 310,310 220,400',cx: 220,cy: 314, rashiPos: [220, 384],housePos: [220, 246], gocharPos: [220, 424], gocharAnchor: 'middle' },
+    8:  { pts: '220,400 310,310 400,400',       cx: 310, cy: 364, rashiPos: [310, 390],housePos: [310, 336], gocharPos: [310, 424], gocharAnchor: 'middle', stackedLabel: true },
+    9:  { pts: '400,400 310,310 400,220',       cx: 366, cy: 310, rashiPos: [390, 310],housePos: [336, 310], gocharPos: [410, 310], gocharAnchor: 'start', stackedLabel: true },
+    10: { pts: '220,220 310,130 400,220 310,310',cx: 316,cy: 220, rashiPos: [382, 220],housePos: [256, 220], gocharPos: [410, 220], gocharAnchor: 'start' },
+    11: { pts: '400,220 310,130 400,40',        cx: 366, cy: 130, rashiPos: [390, 130],housePos: [336, 130], gocharPos: [410, 130], gocharAnchor: 'start', stackedLabel: true },
+    12: { pts: '400,40 310,130 220,40',         cx: 310, cy: 76,  rashiPos: [310, 50], housePos: [310, 104], gocharPos: [310, 18], gocharAnchor: 'middle', stackedLabel: true }
   };
 
   function renderNorthIndianChart(container, kundali, options) {
@@ -173,8 +179,14 @@
       svg += `<polygon class="${cls}" points="${g.pts}" data-house="${h}"${inlineStroke} />`;
       // Rashi number (1..12)
       svg += `<text class="chart-rashi-num" x="${g.rashiPos[0]}" y="${g.rashiPos[1]}" text-anchor="middle" dominant-baseline="middle">${signIdx + 1}</text>`;
-      // Subtle Bhava number
-      svg += `<text class="chart-house-num" x="${g.housePos[0]}" y="${g.housePos[1]}" text-anchor="middle" dominant-baseline="middle">H${h}</text>`;
+      // House number + plain-English life meaning label
+      const hShort = HOUSE_SHORT_LABELS[h] || '';
+      if (g.stackedLabel) {
+        svg += `<text class="chart-house-num" x="${g.housePos[0]}" y="${g.housePos[1] - 3.5}" text-anchor="middle" dominant-baseline="middle">H${h}</text>`;
+        svg += `<text class="chart-house-label" x="${g.housePos[0]}" y="${g.housePos[1] + 5}" text-anchor="middle" dominant-baseline="middle">${hShort}</text>`;
+      } else {
+        svg += `<text class="chart-house-num" x="${g.housePos[0]}" y="${g.housePos[1]}" text-anchor="middle" dominant-baseline="middle">H${h} · ${hShort}</text>`;
+      }
 
       if (res.length) {
         const isKendra = (h === 1 || h === 4 || h === 7 || h === 10);
@@ -243,6 +255,7 @@
         corridorGroups[pairKey].push(vec);
       });
 
+      const placedPills = [];
       Object.keys(corridorGroups).forEach((pairKey) => {
         const group = corridorGroups[pairKey];
         group.forEach((vec, idx) => {
@@ -291,12 +304,25 @@
           // Origin anchor dot inside FROM house so user immediately sees where the arrow starts
           svg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.1" fill="${vec.color}" stroke="#FFFFFF" stroke-width="1.3" />`;
 
-          // Planet + Aspect badge on curve arc (always clear in selected mode, and clean when uncrowded in all mode)
+          // Planet + Aspect badge on curve arc (choose clear t along arc that avoids house centers & other pills)
           if (aspectDisplayMode !== 'all' || group.length <= 2) {
-            const t = vec.incoming ? 0.44 : 0.56;
-            const bx = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * mx + t * t * ex;
-            const by = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * my + t * t * ey;
-            const pillLabel = aspectDisplayMode === 'all' ? `${pAbbr} ${vec.offsetShort}` : `${pAbbr} ${vec.offsetShort}`;
+            const tCandidates = vec.incoming ? [0.46, 0.34, 0.62, 0.25, 0.72] : [0.54, 0.36, 0.66, 0.25, 0.74];
+            let bx = 0, by = 0;
+            for (let ci = 0; ci < tCandidates.length; ci++) {
+              const t = tCandidates[ci];
+              const cx = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * mx + t * t * ex;
+              const cy = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * my + t * t * ey;
+              const hitsHouse = Object.keys(HOUSES_GEOM).some((hk) => {
+                const hg = HOUSES_GEOM[hk];
+                return Math.abs(cx - hg.cx) < 34 && Math.abs(cy - hg.cy) < 22;
+              });
+              const hitsPill = placedPills.some((p) => Math.abs(cx - p.x) < 38 && Math.abs(cy - p.y) < 17);
+              bx = cx;
+              by = cy;
+              if (!hitsHouse && !hitsPill) break;
+            }
+            placedPills.push({ x: bx, y: by });
+            const pillLabel = `${pAbbr} ${vec.offsetShort}`;
             svg += `<rect x="${(bx - 18).toFixed(1)}" y="${(by - 7.5).toFixed(1)}" width="36" height="15" rx="7.5" fill="${vec.color}" stroke="#FFFFFF" stroke-width="0.9" fill-opacity="0.96" />`;
             svg += `<text x="${bx.toFixed(1)}" y="${(by + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="700" fill="#FFFFFF">${pillLabel}</text>`;
           }
@@ -496,9 +522,9 @@
         svg += `<text x="${cell.x + 7}" y="${cell.y + 9}" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="800" fill="var(--saffron)" pointer-events="none">As</text>`;
       }
 
-      // Sign abbr top-right + House number bottom-right
+      // Sign abbr top-right + House number & plain meaning along bottom
       svg += `<text class="chart-rashi-num" x="${cell.x + 83}" y="${cell.y + 12}" text-anchor="end" dominant-baseline="middle">${rashi.id.slice(0, 3)}</text>`;
-      svg += `<text class="chart-house-num" x="${cell.x + 83}" y="${cell.y + 80}" text-anchor="end" dominant-baseline="middle">H${hNum}</text>`;
+      svg += `<text class="chart-house-num" x="${cell.x + 45}" y="${cell.y + 80}" text-anchor="middle" dominant-baseline="middle">H${hNum} · ${HOUSE_SHORT_LABELS[hNum] || ''}</text>`;
 
       if (res.length) {
         const perRow = 2;

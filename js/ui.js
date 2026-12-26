@@ -408,31 +408,15 @@
     const moonRashi = Lore.RASHIS[panchang.positions.planets.Moon.rashiIndex];
     const sunRashi = Lore.RASHIS[panchang.positions.planets.Sun.rashiIndex];
 
-    // Panchang Banner (Plain-English Alignment in Simple Mode; Full Technical in Study Mode)
+    // Panchang Banner (inside collapsed extra tools below Predictions)
     const tf = state.horoscopeTimeframe || 'today';
     const banner = document.getElementById('daily-panchang-banner');
     banner.innerHTML = `
-      ${renderAboutSectionStrip('daily')}
       <div class="card-title">
-        <span>
-          <span class="simple-only">🌅 Your Outlook &amp; Personal Alignment — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
-          <span class="study-only">🌅 Today's Panchang &amp; Timeframe Outlook — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
-        </span>
+        <span>🌅 Today's Cosmic Panchang — <span class="font-mono">${esc(panchang.dateStr)}</span></span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <span class="badge badge-saffron">${esc(panchang.vara.name)}</span>
-          ${readDetailBtn('panchang', '📖 Read in Detail →')}
-        </div>
-      </div>
-      <p class="muted" style="margin:2px 0 10px; font-size:0.83rem; line-height:1.5;">
-        <strong>Why this page is here:</strong> Check today’s auspicious hours (<em>Muhurat</em>), switch between <strong>Today</strong>, <strong>This Week</strong>, <strong>This Month</strong>, and <strong>This Year (Varshaphal)</strong> to plan career moves, relationships, money, and rest around your Moon rhythm.
-      </p>
-      <div class="outlook-banner-switcher" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding:8px 10px; border-radius:10px; background:rgba(217,119,6,0.06); border:1px solid var(--border-subtle);">
-        <span class="muted" style="font-size:0.78rem; font-weight:600;">Choose Outlook:</span>
-        <div class="timeframe-tabs-bar swipe-pill-row" role="tablist" aria-label="Horoscope Timeframes" style="margin:0;">
-          <button type="button" class="pill-btn ${tf === 'today' ? 'active' : ''}" data-horoscope-tf="today">Today</button>
-          <button type="button" class="pill-btn ${tf === 'week' ? 'active' : ''}" data-horoscope-tf="week">This Week</button>
-          <button type="button" class="pill-btn ${tf === 'month' ? 'active' : ''}" data-horoscope-tf="month">This Month</button>
-          <button type="button" class="pill-btn ${tf === 'year' ? 'active' : ''}" data-horoscope-tf="year">This Year (Varshaphal)</button>
+          ${readDetailBtn('panchang', '📖 Panchang Guide →')}
         </div>
       </div>
       <div class="grid-4" style="margin-top:10px;">
@@ -510,7 +494,7 @@
       helperEl.innerHTML = `
         <div class="step-box" style="border-left:3px solid ${isNatalMatch ? 'var(--benefic)' : 'var(--marigold)'};">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
-            <strong style="font-size:0.82rem;">${isNatalMatch ? '🪷 Matched to Your Birth Moon Sign' : `🪷 Your Birth Moon: ${esc(natalMoonR.id)} (${esc(natalMoonR.english)})`}</strong>
+            <strong style="font-size:0.82rem;">${isNatalMatch ? '✨ Matched to Your Birth Moon Sign' : `✨ Your Birth Moon: ${esc(natalMoonR.id)} (${esc(natalMoonR.english)})`}</strong>
             <span class="badge ${h.chandraFavorable ? 'badge-benefic' : 'badge-caution'}" style="font-size:0.68rem;">${esc(h.energyScore)}% Flow</span>
           </div>
           <div class="muted" style="font-size:0.78rem; line-height:1.48;">
@@ -526,6 +510,16 @@
     const chartStyle = state.chartStyle || 'north';
 
     const tfTabsHtml = `
+      <div class="predictions-top-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 class="font-vedic" style="margin:0; font-size:1.25rem;">Your Personal Predictions · <span class="font-devanagari" style="color:var(--saffron);">${esc(h.rashi.symbol)}</span> ${esc(h.rashi.id)} (${esc(h.rashi.english)})</h2>
+          <p class="muted" style="margin:2px 0 0; font-size:0.83rem;">Based on your birth Moon &amp; current sky transits for ${esc(panchang.dateStr)}</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-secondary" data-open-daily-tools="1" style="padding:6px 11px; font-size:0.78rem;">Check another sign ▾</button>
+          <button type="button" class="btn-read-detail" data-switch-tab="dasha">Life Chapters (Dashas) →</button>
+        </div>
+      </div>
       <div class="timeframe-tabs-bar swipe-pill-row" role="tablist" aria-label="Horoscope Timeframes" style="margin-bottom:12px;">
         <button type="button" class="pill-btn ${tf === 'today' ? 'active' : ''}" data-horoscope-tf="today">Today</button>
         <button type="button" class="pill-btn ${tf === 'week' ? 'active' : ''}" data-horoscope-tf="week">This Week</button>
@@ -560,7 +554,7 @@
           <div class="grid-2" style="margin-top:12px;">
             <div class="step-box"><div class="step-box-label">💼 Career &amp; Purpose</div><div>${esc(h.careerText)}</div></div>
             <div class="step-box"><div class="step-box-label">💛 Love &amp; Relationships</div><div>${esc(h.loveText)}</div></div>
-            <div class="step-box"><div class="step-box-label">🪙 Finances &amp; Decisions</div><div>${esc(h.financeText)}</div></div>
+            <div class="step-box"><div class="step-box-label">💰 Finances &amp; Decisions</div><div>${esc(h.financeText)}</div></div>
             <div class="step-box"><div class="step-box-label">🌿 Health &amp; Balance</div><div>${esc(h.healthText)}</div></div>
           </div>
 
@@ -613,7 +607,7 @@
           <div class="grid-2" style="margin-top:12px;">
             <div class="step-box"><div class="step-box-label">💼 Career &amp; Purpose This Week</div><div>${esc(wk.careerText)}</div></div>
             <div class="step-box"><div class="step-box-label">💛 Love &amp; Relationships This Week</div><div>${esc(wk.loveText)}</div></div>
-            <div class="step-box"><div class="step-box-label">🪙 Finances &amp; Decisions This Week</div><div>${esc(wk.financeText)}</div></div>
+            <div class="step-box"><div class="step-box-label">💰 Finances &amp; Decisions This Week</div><div>${esc(wk.financeText)}</div></div>
             <div class="step-box"><div class="step-box-label">🌿 Health &amp; Balance This Week</div><div>${esc(wk.healthText)}</div></div>
           </div>
 
@@ -646,7 +640,7 @@
       tfBodyHtml = `
         <div class="card">
           <div class="card-title">
-            <span>🗓️ Next 30 Days Summary — ${esc(mo.headline)}</span>
+            <span>📅 Next 30 Days Summary — ${esc(mo.headline)}</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <span class="badge badge-saffron">${esc(mo.activeDashaLabel)} · ${mo.energyScore}%</span>
               ${detailSidebarBtn('horoscope:month', '📖 Read Month Breakdown →')}
@@ -666,7 +660,7 @@
           <div class="grid-2" style="margin-top:12px;">
             <div class="step-box"><div class="step-box-label">💼 Career &amp; Purpose This Month</div><div>${esc(mo.careerText)}</div></div>
             <div class="step-box"><div class="step-box-label">💛 Love &amp; Relationships This Month</div><div>${esc(mo.loveText)}</div></div>
-            <div class="step-box"><div class="step-box-label">🪙 Finances &amp; Decisions This Month</div><div>${esc(mo.financeText)}</div></div>
+            <div class="step-box"><div class="step-box-label">💰 Finances &amp; Decisions This Month</div><div>${esc(mo.financeText)}</div></div>
             <div class="step-box"><div class="step-box-label">🌿 Health &amp; Balance This Month</div><div>${esc(mo.healthText)}</div></div>
           </div>
 
@@ -739,7 +733,7 @@
           <div class="grid-2" style="margin-bottom:12px;">
             <div class="step-box"><div class="step-box-label">💼 Career &amp; Standing This Year</div><div>With <strong>${esc(yr.varshesh)}</strong> ruling the year and Annual Rising in <strong>${esc(yr.varshaLagna.english)}</strong>, professional traction builds steadily around ${esc(mDomain.split(',')[0])}.</div></div>
             <div class="step-box"><div class="step-box-label">💛 Love &amp; Bonds This Year</div><div>Annual Venus in <strong>${esc(yr.varshaPlanets.Venus.rashi.english)}</strong> (H${yr.varshaPlanets.Venus.d1House}) sets a tone of ${esc(yr.varshaPlanets.Venus.rashi.traits.split(',').slice(0, 2).join(' and ').toLowerCase())} connection.</div></div>
-            <div class="step-box"><div class="step-box-label">🪙 Money &amp; Growth This Year</div><div>Muntha lord <strong>${esc(yr.munthaLord)}</strong> sits in House ${yr.varshaPlanets[yr.munthaLord].d1House} of your annual chart—rewarding steady follow-through and smart long-term decisions.</div></div>
+            <div class="step-box"><div class="step-box-label">💰 Money &amp; Growth This Year</div><div>Muntha lord <strong>${esc(yr.munthaLord)}</strong> sits in House ${yr.varshaPlanets[yr.munthaLord].d1House} of your annual chart—rewarding steady follow-through and smart long-term decisions.</div></div>
             <div class="step-box"><div class="step-box-label">🌿 Health &amp; Rhythm This Year</div><div>Annual Moon in <strong>${esc(yr.varshaPlanets.Moon.rashi.english)}</strong> (H${yr.varshaPlanets.Moon.d1House}) encourages steady sleep, hydration, and pacing energy around busy months.</div></div>
           </div>
 
@@ -1258,7 +1252,7 @@
       `;
     } else {
       topicBodyHtml = `
-        <div class="step-box-label">🪷 Upaya (Practical Daily Alignment)</div>
+        <div class="step-box-label">✨ Upaya (Practical Daily Alignment)</div>
         <div class="drishti-item" style="border-left-color:var(--saffron);">
           <strong>For Your Current ${esc(md.planet)} Chapter:</strong> ${esc(kundali.planets[md.planet].info.upaya)}
         </div>
@@ -1290,7 +1284,7 @@
         ${unknownTimeBannerHtml}
         <div class="card kundali-about-top-card" style="margin-bottom:18px;">
           <div class="card-title">
-            <span>🪶 About You — Everyday Chart Summary</span>
+            <span>✨ About You — Everyday Chart Summary</span>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <span class="badge badge-gold">${esc(kundali.bsDate.formatted)}</span>
               <span class="badge badge-saffron">${isUnk ? `${sunP.rashi.symbol} ${esc(sunP.rashi.english)} Core` : `${kundali.lagna.rashi.symbol} ${esc(kundali.lagna.rashi.english)} Rising`} · ${moonP.rashi.symbol} ${esc(moonP.rashi.english)} Moon</span>
@@ -1308,7 +1302,46 @@
       `;
     }
 
+  function renderHouseMap12Html(kundali, lockedHouse) {
+    const shortLabels = (ChartSVG && ChartSVG.HOUSE_SHORT_LABELS) || {
+      1: 'Self', 2: 'Wealth', 3: 'Effort', 4: 'Home', 5: 'Mind', 6: 'Health',
+      7: 'Partner', 8: 'Change', 9: 'Luck', 10: 'Career', 11: 'Gains', 12: 'Rest'
+    };
+    const tiles = kundali.houses.map((h) => {
+      const bh = Lore.BHAVAS[h.house - 1] || {};
+      const shortLbl = shortLabels[h.house] || '';
+      const isSelected = lockedHouse === h.house;
+      const residents = h.residents || [];
+      const planetsLabel = residents.length
+        ? residents.map((r) => (r.info && r.info.abbr) || (r.id || '').slice(0, 2)).join(', ')
+        : `Empty · ${h.lordId}`;
+      return `
+        <button type="button" class="house-map-tile ${isSelected ? 'is-active' : ''}" data-jump-house="${h.house}" title="Inspect House ${h.house}: ${esc(bh.significations || shortLbl)}">
+          <div class="hmt-top">
+            <span class="hmt-num">H${h.house} · ${esc(shortLbl)}</span>
+            <span class="hmt-sign">${esc(h.rashi.english)}</span>
+          </div>
+          <div class="hmt-planets">${esc(planetsLabel)}</div>
+        </button>
+      `;
+    }).join('');
+    return `
+      <div class="card house-map-card" style="margin-bottom:16px;">
+        <div class="card-title">
+          <span>🏛 What Every House Represents in Your Chart (1–12)</span>
+          <span class="badge badge-gold">Tap any house to inspect</span>
+        </div>
+        <p class="muted" style="margin:2px 0 10px; font-size:0.82rem;">Every chart has 12 fixed houses (life areas). Tap any box below—or any diamond in the chart—to highlight its arrows and full meaning.</p>
+        <div class="house-map-grid-12">${tiles}</div>
+      </div>
+    `;
+  }
+
+    const houseMapHtml = renderHouseMap12Html(kundali, state.lockedHouse);
+
     document.getElementById('kundali-simple-view').innerHTML = `
+      ${houseMapHtml}
+
       <!-- Interactive Topic Tabs (Right beside the chart!) -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
@@ -1320,7 +1353,7 @@
           <button type="button" class="pill-btn ${topicTab === 'career' ? 'active' : ''}" data-topic-tab="career">💼 Career &amp; Money</button>
           <button type="button" class="pill-btn ${topicTab === 'love' ? 'active' : ''}" data-topic-tab="love">💛 Love &amp; Relationships</button>
           <button type="button" class="pill-btn ${topicTab === 'health' ? 'active' : ''}" data-topic-tab="health">🌿 Mind &amp; Health</button>
-          <button type="button" class="pill-btn ${topicTab === 'upaya' ? 'active' : ''}" data-topic-tab="upaya">🪷 Practical Tips</button>
+          <button type="button" class="pill-btn ${topicTab === 'upaya' ? 'active' : ''}" data-topic-tab="upaya">✨ Practical Tips</button>
         </div>
         <div>${topicBodyHtml}</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px;">
@@ -1533,6 +1566,8 @@
         </div>
       </div>
 
+      ${houseMapHtml}
+
       <div id="kundali-study-positions-anchor" class="card" style="margin-bottom:18px;">
         <div class="card-title">
           <span>🔭 Graha Sphuta (Nirayana Planetary Longitudes) &amp; Telemetry</span>
@@ -1593,34 +1628,16 @@
       new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
     );
     const systemToggleHtml = `
-      ${renderAboutSectionStrip('dasha')}
-      <div class="card" style="margin-bottom:14px; border-left:4px solid var(--saffron);">
-        <div class="card-title">
-          <span>⏳ What Is Dasha? (Why This Life Timing Page Is Here)</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            ${readDetailBtn('dasha', '📖 Vimshottari Guide →')}
-            ${readDetailBtn('yogini', '🪷 Yogini Guide →')}
-          </div>
-        </div>
-        <p style="margin:4px 0 8px; font-size:0.88rem; line-height:1.58;">
-          Your birth chart shows <em>what</em> gifts and lessons you carry—<strong>Dashas show <em>when</em> each one switches on</strong>. Use this page to understand your current season and explore past or upcoming chapters:
-        </p>
-        <div class="grid-2" style="margin-bottom:12px;">
-          <div class="step-box" style="padding:10px 12px;">
-            <div class="step-box-label">☸ Vimshottari Dasha (120-Year Standard)</div>
-            <div class="muted" style="font-size:0.81rem; line-height:1.48;">The gold-standard 9-planet Parashari life clock. Maps big multi-year chapters (6–20 years) plus monthly and weekly sub-periods.</div>
-          </div>
-          <div class="step-box" style="padding:10px 12px;">
-            <div class="step-box-label">🪷 Yogini Dasha (36-Year Fast Cycle)</div>
-            <div class="muted" style="font-size:0.81rem; line-height:1.48;">A crisp 8-phase cycle trusted widely in Nepal &amp; Northern India—repeating every 36 years to pinpoint shorter 1–8 year turns.</div>
-          </div>
-        </div>
-        <div class="dasha-system-switch" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div class="card dasha-compact-bar" style="margin-bottom:14px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-left:4px solid var(--saffron);">
+        <div class="dasha-system-switch" style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
           <div class="cal-toggle" role="tablist" aria-label="Dasha Timing System">
             <button type="button" class="cal-btn ${dashaSystem === 'vimshottari' ? 'active' : ''}" data-dasha-system="vimshottari">Vimshottari (120 Yr)</button>
             <button type="button" class="cal-btn ${dashaSystem === 'yogini' ? 'active' : ''}" data-dasha-system="yogini">Yogini (36 Yr)</button>
           </div>
-          <span class="muted" style="font-size:0.78rem;">${dashaSystem === 'yogini' ? 'Showing: Fast 36-year Nepali & classical cycle across 8 Yoginis' : 'Showing: Standard 120-year 9-planet Parashari cycle'}</span>
+          <span class="muted" style="font-size:0.8rem;">${dashaSystem === 'yogini' ? 'Fast 36-year Nepali &amp; classical cycle across 8 Yoginis' : 'Standard 120-year 9-planet life clock'}</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          ${readDetailBtn(dashaSystem === 'yogini' ? 'yogini' : 'dasha', 'How Dashas Work →')}
         </div>
       </div>
     `;
@@ -1648,7 +1665,7 @@
         ${systemToggleHtml}
         <div class="card" style="margin-bottom:16px;">
           <div class="card-title">
-            <span>🪷 36-Year Yogini Dasha Cycle</span>
+            <span>✨ 36-Year Yogini Dasha Cycle</span>
             <span class="badge badge-saffron font-mono">Active: ${esc(yChain.map((c) => `${c.yogini} (${c.planet})`).join(' → '))}</span>
           </div>
           <p class="muted" style="margin:4px 0 10px;">Widely trusted across Nepal &amp; Northern India for crisp medium-term shifts across 8 energetic Yoginis (Mangala through Sankata, cycling every 36 years).</p>
@@ -2350,7 +2367,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>🪷 Jaimini Chara Karakas (Your Core Planetary Life Roles)</span>
+          <span>✨ Jaimini Chara Karakas (Your Core Planetary Life Roles)</span>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span class="badge badge-saffron">Karakamsa (Soul Sign in D9): ${entityLink('rashi', jaimini.karakamsa.signIdx, jaimini.karakamsa.rashi.id)}</span>
             ${detailSidebarBtn('jaimini', '📖 Read Jaimini Roles in Detail →')}
@@ -3182,7 +3199,7 @@
             <div class="grid-2" style="margin-bottom:12px;">
               <div class="step-box"><div class="step-box-label">💼 Career</div><div>${esc(wk.careerText)}</div></div>
               <div class="step-box"><div class="step-box-label">💛 Love</div><div>${esc(wk.loveText)}</div></div>
-              <div class="step-box"><div class="step-box-label">🪙 Money</div><div>${esc(wk.financeText)}</div></div>
+              <div class="step-box"><div class="step-box-label">💰 Money</div><div>${esc(wk.financeText)}</div></div>
               <div class="step-box"><div class="step-box-label">🌿 Health</div><div>${esc(wk.healthText)}</div></div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -3205,7 +3222,7 @@
             <div class="grid-2" style="margin-bottom:12px;">
               <div class="step-box"><div class="step-box-label">💼 Career</div><div>${esc(mo.careerText)}</div></div>
               <div class="step-box"><div class="step-box-label">💛 Love</div><div>${esc(mo.loveText)}</div></div>
-              <div class="step-box"><div class="step-box-label">🪙 Money</div><div>${esc(mo.financeText)}</div></div>
+              <div class="step-box"><div class="step-box-label">💰 Money</div><div>${esc(mo.financeText)}</div></div>
               <div class="step-box"><div class="step-box-label">🌿 Health</div><div>${esc(mo.healthText)}</div></div>
             </div>
             <div class="step-box" style="margin-bottom:12px;">
@@ -4571,33 +4588,22 @@
     ];
 
     container.innerHTML = `
-      ${renderAboutSectionStrip('numerology')}
-      <div class="card" style="margin-bottom:14px; border-left:4px solid var(--saffron);">
-        <div class="card-title">
-          <span>🔢 Numbers &amp; Lo Shu Grid (Why This Page Is Here)</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            ${readDetailBtn('birth-numerology', '📖 Birth Guide →')}
-            ${readDetailBtn('loshu', '⊞ Lo Shu Guide →')}
-          </div>
-        </div>
-        <p class="muted" style="margin:4px 0 0; font-size:0.85rem; line-height:1.54;">
-          Numbers decode your natural personality &amp; yearly timing alongside your chart: <strong>Birth Numerology</strong> finds your Driver (Mulank) &amp; Life Path (Bhagyank), the <strong>Lo Shu 3×3 Grid</strong> spots repeating strengths vs. habits to build, and <strong>Name Numerology</strong> tests how your name spelling supports career &amp; clarity. Switch between <strong>A.D.</strong> and <strong>B.S.</strong> anytime below.
-        </p>
-      </div>
-
-      <!-- SINGLE UNIFIED DATE, CALENDAR & COMBINATION BAR -->
-      ${renderNumerologyBrowserBarHtml(state)}
-
-      <!-- NUMEROLOGY SUB-TABS -->
+      <!-- NUMEROLOGY SUB-TABS FIRST -->
       <div class="num-subtabs-bar" role="tablist" aria-label="Numerology Sections">
         ${subTabs.map((t) => `
           <button type="button" class="num-subtab-btn ${subTab === t.id ? 'active' : ''}" data-num-subtab="${t.id}" role="tab" aria-selected="${subTab === t.id ? 'true' : 'false'}">${t.label}</button>
         `).join('')}
       </div>
 
+      <!-- COMPACT COLLAPSIBLE DATE & CALENDAR BAR -->
+      ${renderNumerologyBrowserBarHtml(state)}
+
+      <!-- IMMEDIATE NUMEROLOGY RESULTS -->
       <div id="numerology-dynamic-views">
         ${renderNumerologyDynamicViewsHtml(state)}
       </div>
+
+      ${renderAboutSectionStrip('numerology')}
     `;
   }
 
@@ -4694,7 +4700,7 @@
               <div style="display:grid; gap:6px; font-size:0.83rem; line-height:1.55;">
                 <div><strong style="color:var(--benefic);">✓ Positive Expression:</strong> ${esc(pl.beneficExpression)}</div>
                 <div><strong style="color:var(--caution);">⚠ Watchout / Caution:</strong> ${esc(pl.shadowCaution)}</div>
-                <div><strong style="color:var(--saffron);">🪷 Practical Upay:</strong> ${esc(pl.specificUpay)}</div>
+                <div><strong style="color:var(--saffron);">✨ Practical Upay:</strong> ${esc(pl.specificUpay)}</div>
                 <div class="muted" style="font-size:0.79rem;"><strong>Awakening Note:</strong> ${esc(pl.awakeningNote)}</div>
               </div>
             </div>
@@ -4705,7 +4711,7 @@
       <!-- Quick Summary Table + Practical Everyday Remedies -->
       <div class="card">
         <div class="card-title">
-          <span>🪷 Summary Table &amp; Consolidated Upay Plan</span>
+          <span>✨ Summary Table &amp; Consolidated Upay Plan</span>
           <span class="badge badge-benefic">Non-Alarmist &amp; Grounded</span>
         </div>
         <div class="data-table-wrap" style="margin-top:10px; margin-bottom:14px;">
@@ -4911,7 +4917,7 @@
           `).join('')}
 
           <div class="step-box" style="margin-top:14px;">
-            <div class="step-box-label">🪷 Swapna Shanti Upay (Calming Traditional Actions)</div>
+            <div class="step-box-label">✨ Swapna Shanti Upay (Calming Traditional Actions)</div>
             <ul style="margin:4px 0 0; padding-left:18px;">
               ${res.remedies.map((rem) => `<li style="margin-bottom:4px;">${esc(rem)}</li>`).join('')}
             </ul>

@@ -757,8 +757,17 @@ body.drawer-open {
 }
 
 .chart-house-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 7.4px;
+  font-weight: 600;
+  fill: var(--text-muted);
+  pointer-events: none;
+}
+
+.chart-house-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 6.7px;
+  font-weight: 500;
   fill: var(--text-muted);
   pointer-events: none;
 }
@@ -2166,9 +2175,6 @@ body.drawer-open {
     position: sticky;
     top: 108px;
     align-self: start;
-    max-height: calc(100vh - 118px);
-    overflow-y: auto;
-    scrollbar-width: thin;
   }
 
   .chart-sticky-varga-bar {
@@ -5531,9 +5537,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .onboard-step-bar {
-  height: 4px;
+  height: 5px;
   border-radius: 999px;
-  background: var(--bg-surface-elevated);
+  background: var(--border-strong);
   transition: background-color 0.2s ease;
 }
 
@@ -5748,3 +5754,70 @@ body[data-entry="frontdoor"] .front-door-wrap {
   line-height: 1.38;
   color: #A5A89E;
 }
+
+.fd-active-chart-banner[hidden] {
+  display: none !important;
+}
+
+.fd-active-chart-banner {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.house-map-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .house-map-grid-12 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .house-map-grid-12 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.house-map-tile {
+  text-align: left;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 9px 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.house-map-tile:hover,
+.house-map-tile.active,
+.house-map-tile.is-active {
+  border-color: var(--saffron);
+  background: var(--saffron-soft);
+}
+
+@media (max-width: 640px) {
+  .badge,
+  .active-pulse {
+    white-space: normal;
+    max-width: 100%;
+    text-align: left;
+    line-height: 1.35;
+  }
+}
+
