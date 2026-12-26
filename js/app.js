@@ -185,6 +185,9 @@
     houseNavHistory: [],
     activeTab: 'story',
     storyFocus: null,
+    storyTimelineKey: null,
+    storyExplainOpen: {},
+    storyFaqId: 'current-dasha',
     entryMode: 'workspace',
     fdStage: 'landing',
     fdOnboardStep: 1,
@@ -739,7 +742,7 @@
   function syncLandingChartBanner() {
     const banner = document.getElementById('fd-active-chart-banner');
     const contLbl = document.getElementById('btn-fd-continue-label');
-    if (contLbl) contLbl.textContent = state.hasSubmittedChart ? 'Open Selected Reading' : 'Continue';
+    if (contLbl) contLbl.textContent = state.hasSubmittedChart ? 'Open My Life Story' : 'Discover My Life Journey';
     if (!banner) return;
     if (!state.hasSubmittedChart) {
       banner.hidden = true;
@@ -1253,13 +1256,12 @@
     if (advDetails && newMode === 'study') {
       advDetails.open = true;
     }
-    if (newMode === 'study' && state.activeTab === 'story') {
-      setActiveTab('kundali');
-    } else if (newMode === 'simple' && state.activeTab === 'kundali' && state.activeSubFocus === 'advanced') {
+    if (newMode === 'simple' && state.activeTab === 'kundali' && state.activeSubFocus === 'advanced') {
       setActiveTab('kundali', null);
     }
     syncLandingVsProfileVisibility();
     if (state.kundali) {
+      UI.renderStoryPanel(state);
       UI.renderDreamPanel(state);
       if (typeof UI.renderProfilePanel === 'function') UI.renderProfilePanel(state);
     }
@@ -1712,15 +1714,14 @@
       state.inspectedDashaKey = null;
       state.lockedHouse = null;
       state.storyLockedHouse = null;
+      state.storyTimelineKey = null;
+      state.storyExplainOpen = {};
       setEntryMode('workspace');
       recomputeAll(true);
       renderSavedProfilesUI();
       refreshCosmicNews();
       setBirthEditorOpen(false);
-      setActiveTab(state.mode === 'study' ? 'kundali' : (state.activeTab || 'story'));
-      if (state.mode !== 'study') {
-        openIgStoryRecap(0);
-      }
+      setActiveTab(state.activeTab || 'story');
 
       ApiNews.submitToGoogleWebhook({
         action: 'compute_kundali',
@@ -1785,9 +1786,12 @@
       state.inspectedDashaKey = null;
       state.lockedHouse = null;
       state.storyLockedHouse = null;
+      state.storyTimelineKey = null;
+      state.storyExplainOpen = {};
       recomputeAll(true);
       setBirthEditorOpen(false);
-      setActiveTab(state.mode === 'study' ? 'kundali' : 'story');
+      setActiveTab('story');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     document.getElementById('btn-sample-chart').addEventListener('click', loadSampleChartAndRender);
@@ -2841,6 +2845,76 @@
       }
 
       // My Story One-Tap Questions, Pulse Jump & Tab Switching
+      // Personalised Life Story Interactions (Why toggle, Timeline, Q&A, Local Reflections, Print, Privacy-Safe Share)
+      const lsWhyBtn = ev.target.closest('[data-ls-why-toggle]');
+      if (lsWhyBtn) {
+        const key = lsWhyBtn.getAttribute('data-ls-why-toggle');
+        state.storyExplainOpen = state.storyExplainOpen || {};
+        state.storyExplainOpen[key] = !state.storyExplainOpen[key];
+        UI.renderStoryPanel(state);
+        return;
+      }
+
+      const lsTlBtn = ev.target.closest('[data-ls-tl-key]');
+      if (lsTlBtn) {
+        state.storyTimelineKey = lsTlBtn.getAttribute('data-ls-tl-key');
+        UI.renderStoryPanel(state);
+        return;
+      }
+
+      const lsQaBtn = ev.target.closest('[data-ls-qa-id]');
+      if (lsQaBtn) {
+        const qId = lsQaBtn.getAttribute('data-ls-qa-id');
+        state.storyFaqId = state.storyFaqId === qId ? '' : qId;
+        UI.renderStoryPanel(state);
+        return;
+      }
+
+      const lsRefBtn = ev.target.closest('[data-ls-reflect-status]');
+      if (lsRefBtn && global.JyotishLifeStory) {
+        const rKey = lsRefBtn.getAttribute('data-ls-reflect-key');
+        const rStatus = lsRefBtn.getAttribute('data-ls-reflect-status');
+        const noteInput = document.querySelector(`[data-ls-reflect-note="${rKey}"]`);
+        const noteVal = noteInput ? noteInput.value : '';
+        global.JyotishLifeStory.saveReflection(rKey, rStatus, noteVal);
+        UI.renderStoryPanel(state);
+        return;
+      }
+
+      const lsSaveNoteBtn = ev.target.closest('[data-ls-reflect-save]');
+      if (lsSaveNoteBtn && global.JyotishLifeStory) {
+        const rKey = lsSaveNoteBtn.getAttribute('data-ls-reflect-save');
+        const box = lsSaveNoteBtn.closest('[data-ls-reflect-box]');
+        const activePill = box ? box.querySelector('[data-ls-reflect-status].active') : null;
+        const curStatus = activePill ? activePill.getAttribute('data-ls-reflect-status') : 'unsure';
+        const noteInput = box ? box.querySelector(`[data-ls-reflect-note="${rKey}"]`) : null;
+        global.JyotishLifeStory.saveReflection(rKey, curStatus, noteInput ? noteInput.value : '');
+        const orig = lsSaveNoteBtn.textContent;
+        lsSaveNoteBtn.textContent = '✓ Saved';
+        setTimeout(() => { lsSaveNoteBtn.textContent = orig; }, 1600);
+        return;
+      }
+
+      const lsActionBtn = ev.target.closest('[data-ls-action]');
+      if (lsActionBtn) {
+        const act = lsActionBtn.getAttribute('data-ls-action');
+        if (act === 'print-story') {
+          UI.renderPrintPatrika(state);
+          window.print();
+        } else if (act === 'share-safe' && global.JyotishLifeStory) {
+          const safeText = global.JyotishLifeStory.buildPrivacySafeShareSummary(state);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(safeText);
+            }
+          } catch (_) { /* ignore */ }
+          const orig = lsActionBtn.textContent;
+          lsActionBtn.textContent = '✓ Privacy-Safe Summary Copied';
+          setTimeout(() => { lsActionBtn.textContent = orig; }, 2200);
+        }
+        return;
+      }
+
       const storyQBtn = ev.target.closest('[data-story-q]');
       if (storyQBtn) {
         state.storyQuestion = storyQBtn.getAttribute('data-story-q');
@@ -3438,9 +3512,7 @@
     bindEvents();
     recomputeAll(true);
     if (!isFirstTimeVisitor) {
-      const initialTab = state.mode === 'study'
-        ? (state.activeTab === 'story' ? 'kundali' : state.activeTab)
-        : (state.activeTab || 'story');
+      const initialTab = state.activeTab || 'story';
       setActiveTab(initialTab);
     }
     refreshCosmicNews();

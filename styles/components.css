@@ -6027,3 +6027,444 @@ body[data-entry="frontdoor"] .front-door-wrap {
   border-bottom-style: solid;
 }
 
+/* Personalised Vedic Life Story Continuous Narrative Document */
+.ls-document {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 28px 32px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.ls-doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ls-doc-title {
+  margin: 4px 0 8px;
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  line-height: 1.22;
+  color: var(--text-primary);
+}
+
+.ls-doc-lead {
+  margin: 0;
+  max-width: 66ch;
+  font-size: 0.98rem;
+  line-height: 1.66;
+  color: var(--text-secondary);
+}
+
+.ls-doc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ls-chapter {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ls-chapter:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ls-chapter-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--saffron);
+}
+
+.ls-chapter-title {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.ls-chapter-intro {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.93rem;
+  line-height: 1.64;
+  color: var(--text-secondary);
+}
+
+.ls-prose-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.ls-prose-block {
+  max-width: 72ch;
+}
+
+.ls-sub-heading {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ls-narrative-p {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: var(--text-primary);
+}
+
+.ls-past-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-left: 14px;
+  border-left: 2px solid var(--border-strong);
+}
+
+.ls-past-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ls-past-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ls-chapter-current {
+  background: linear-gradient(160deg, var(--bg-surface) 0%, var(--saffron-soft) 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 22px 24px;
+}
+
+.ls-current-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ls-current-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 7px 11px;
+  border-radius: 10px;
+}
+
+.ls-current-lead {
+  margin: 2px 0 4px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.62;
+  color: var(--text-primary);
+  max-width: 68ch;
+}
+
+.ls-dimensions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ls-dim-card {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ls-dim-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--saffron);
+}
+
+.ls-year-circle-box {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--saffron);
+  border-radius: 14px;
+  padding: 20px 22px;
+}
+
+.ls-why-wrap {
+  margin-top: 8px;
+}
+
+.ls-why-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--saffron);
+  cursor: pointer;
+}
+
+.ls-why-btn:hover {
+  background: var(--saffron-soft);
+}
+
+.ls-why-drawer {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.ls-timeline-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 8px;
+}
+
+.ls-tl-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.ls-tl-node:hover {
+  border-color: var(--saffron);
+  transform: translateY(-1px);
+}
+
+.ls-tl-node.current {
+  border-color: var(--saffron);
+  background: var(--saffron-soft);
+}
+
+.ls-tl-node.selected {
+  outline: 2px solid var(--saffron);
+  background: var(--bg-surface);
+}
+
+.ls-tl-badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.ls-tl-node.current .ls-tl-badge {
+  color: var(--saffron);
+}
+
+.ls-tl-planet {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.ls-tl-dates {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.ls-tl-detail-panel {
+  margin-top: 6px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.ls-res-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ls-resonance-box {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.ls-res-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ls-res-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ls-res-note-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ls-res-note-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.ls-qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ls-qa-item {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface-inset);
+  overflow: hidden;
+}
+
+.ls-qa-item.open {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.ls-qa-trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.ls-qa-body {
+  padding: 0 16px 14px;
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 10px;
+}
+
+.ls-doc-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ls-truth-box {
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 0.84rem;
+}
+
+.ls-truth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.ls-coming-soon-strip {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.patrika-story-extension {
+  page-break-before: always;
+  margin-top: 14px;
+}
+
+.patrika-story-sec {
+  margin-bottom: 10px;
+  font-size: 8.6pt;
+  line-height: 1.48;
+}
+
+@media (max-width: 760px) {
+  .ls-document {
+    padding: 18px 16px;
+    gap: 20px;
+  }
+  .ls-dimensions-grid,
+  .ls-res-grid,
+  .ls-truth-grid {
+    grid-template-columns: 1fr;
+  }
+  .ls-timeline-track {
+    grid-template-columns: 1fr;
+    padding-left: 12px;
+    border-left: 2px solid var(--border-strong);
+  }
+  .ls-tl-node {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ls-res-note-row {
+    flex-direction: column;
+  }
+}
+

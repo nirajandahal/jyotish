@@ -871,32 +871,61 @@
   function scanYogasAndDoshas(planets, houses, pos, lagnaSign, moonSign) {
     const items = [];
     const moonH = planets.Moon.d1House;
-    const jupFromMoon = houseOf(planets.Jupiter.rashiIndex, moonSign);
+    const jupP = planets.Jupiter;
+    const sunP = planets.Sun;
+    const mercP = planets.Mercury;
+    const jupFromMoon = houseOf(jupP.rashiIndex, moonSign);
 
-    // 1. Gajakesari Yoga
+    // 1. Gajakesari Yoga (Jupiter in 1, 4, 7, 10 from Moon — requires condition qualifiers)
     if ([1, 4, 7, 10].includes(jupFromMoon)) {
-      const jupStrong = planets.Jupiter.dignityScore >= 0;
+      const jupDebilNoCancel = jupP.dignityScore <= -2 && !jupP.neechaBhanga;
+      const jupCombust = Boolean(jupP.combust);
+      const isConjunct = jupFromMoon === 1;
+      const inDusthanaFromLagna = [6, 8, 12].includes(jupP.d1House);
+      let status = 'Active & Strong';
+      let condNote = '';
+      if (jupDebilNoCancel || jupCombust) {
+        status = 'Conditional (Strength Tempered)';
+        condNote = jupCombust
+          ? ' Because Jupiter is combust close to the Sun, expression matures more quietly over time.'
+          : ' Because Jupiter sits in debilitation without cancellation, results depend on supportive Dasha and Jupiter remedies.';
+      } else if (isConjunct || inDusthanaFromLagna || jupP.dignityScore < 0) {
+        status = isConjunct ? 'Active (Guru-Chandra Conjunction)' : 'Active (Moderate Strength)';
+        condNote = isConjunct
+          ? ' Jupiter and Moon share the same sign (conjunction rather than 4th/7th/10th angle), blending intuition and counsel closely.'
+          : (inDusthanaFromLagna ? ` Note that House ${jupP.d1House} from Lagna channels wisdom through work challenges or inner reflection.` : '');
+      }
       items.push({
         name: 'Gajakesari Yoga',
-        category: 'Auspicious Raja / Wealth Yoga',
-        status: jupStrong ? 'Active & Strong' : 'Active (Mild)',
-        tone: 'benefic',
-        rule: `Jupiter sits in House ${jupFromMoon} (a Kendra) from Natal Moon.`,
-        meaning: 'Grants enduring intelligence, persuasive public goodwill, ethical wisdom, and protection during life transitions.'
+        category: 'Auspicious Raja / Wisdom Yoga',
+        status,
+        tone: (jupDebilNoCancel || jupCombust) ? 'neutral' : 'benefic',
+        rule: `Jupiter (${jupP.rashi.id}, ${jupP.dignity}) is in House ${jupFromMoon} from Natal Moon (${planets.Moon.rashi.id}) and House ${jupP.d1House} from Lagna.${jupCombust ? ' [Combust]' : ''}`,
+        meaning: `Classical texts associate well-placed Jupiter angular to Moon with persuasive goodwill, ethical judgment, and resilience.${condNote}`
       });
     }
 
-    // 2. Budhaditya Yoga
-    if (planets.Sun.d1House === planets.Mercury.d1House) {
-      const orb = Eph.angDiff(planets.Sun.siderealLon, planets.Mercury.siderealLon);
-      const combustNote = planets.Mercury.combust ? `Mercury is ${orb.toFixed(1)}° from Sun (Combust—internalized brilliance).` : `Clean ${orb.toFixed(1)}° separation—luminous outward intellect.`;
+    // 2. Budhaditya Yoga (Sun + Mercury conjunction with degree & combustion qualification)
+    if (sunP.d1House === mercP.d1House) {
+      const orb = Eph.angDiff(sunP.siderealLon, mercP.siderealLon);
+      const deepCombust = orb < 4;
+      const combust = Boolean(mercP.combust);
+      const inGoodHouse = [1, 2, 4, 5, 7, 9, 10, 11].includes(sunP.d1House);
+      const budhaStatus = deepCombust
+        ? 'Present (Close Combustion — Internalized)'
+        : (combust ? 'Active (Combust Separation)' : (inGoodHouse ? 'Active & Clear' : 'Active (Dusthana Context)'));
+      const orbDesc = deepCombust
+        ? `Mercury sits tightly within ${orb.toFixed(1)}° of Sun (deeply combust), turning analytical sharpness inward or toward specialist mastery.`
+        : (combust
+          ? `Mercury is ${orb.toFixed(1)}° from Sun (combust orb), favoring thoughtful preparation before speaking.`
+          : `Healthy ${orb.toFixed(1)}° separation allows articulate expression and clear mental command.`);
       items.push({
         name: 'Budhaditya Yoga',
         category: 'Intellect & Leadership Yoga',
-        status: 'Active',
-        tone: 'benefic',
-        rule: `Sun and Mercury conjoin in House ${planets.Sun.d1House} (${planets.Sun.rashi.id}).`,
-        meaning: `Sharp analytical eloquence, administrative intelligence, and communicative authority. ${combustNote}`
+        status: budhaStatus,
+        tone: deepCombust ? 'neutral' : 'benefic',
+        rule: `Sun and Mercury share House ${sunP.d1House} (${sunP.rashi.id}) at ${orb.toFixed(1)}° separation.`,
+        meaning: `Combines solar focus with mercurial analysis for communication, commerce, or administration. ${orbDesc}`
       });
     }
 

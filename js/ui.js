@@ -4582,6 +4582,7 @@
           <tbody>${dashaRows}</tbody>
         </table>
       </div>
+      ${global.JyotishLifeStory ? global.JyotishLifeStory.buildExtendedPrintStoryHtml(state) : ''}
     `;
 
     ChartSVG.renderNorthIndianChart(document.getElementById('patrika-d1-svg'), kundali, { vargaKey: 'D1' });
@@ -6050,13 +6051,17 @@
           </div>
         </div>
         <div class="story-share-actions">
-          <button type="button" class="btn-primary btn-compact" id="btn-replay-ig-story">▶ Play Story Reels</button>
+          <a href="#your-life-story-article" class="btn-primary btn-compact" style="text-decoration:none;">Read Full Life Story ↓</a>
+          <button type="button" class="btn-secondary btn-compact" id="btn-replay-ig-story">▶ Visual Recap</button>
           <button type="button" class="btn-secondary btn-compact" data-open-birth-modal="1">Edit Details</button>
-          <button type="button" class="btn-secondary btn-compact" data-action="share-url-trigger">Share</button>
+          <button type="button" class="btn-secondary btn-compact" data-ls-action="share-safe">Share Summary</button>
         </div>
       </section>
 
       ${spotlightHtml ? '' : unknownNoticeHtml}
+
+      <!-- CONTINUOUS PERSONALISED VEDIC LIFE STORY EXPERIENCE -->
+      ${global.JyotishLifeStory ? global.JyotishLifeStory.renderLifeStorySection(state) : ''}
 
       <!-- MY STORY REELS HOOK: 6-CHAPTER PERSONAL STORY (HARMONIZED WITH PARCHMENT & GOLD) -->
       <section class="story-reels-band" aria-label="My Story Interactive Reels">
