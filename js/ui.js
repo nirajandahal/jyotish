@@ -1433,13 +1433,16 @@
             })()
           : `Tap any occupied house (e.g., H${kundali.planets.Moon.d1House} Moon) or "Show All Arrows" to trace who influences whom`);
 
-    // Interactive House Color, Arrow & 4-Color Aspect Legend Bar (compact 1-row + collapsible details)
+    // Interactive House Color, Arrow & 4-Color Aspect Legend Bar (single-row compact chrome so chart SVG stays large)
     const legendBar = document.getElementById('aspect-legend-bar');
     if (legendBar) {
+      const shortArrowSummary = aspectDisplayMode === 'all'
+        ? 'All arrows'
+        : (lockedHouse ? `House ${lockedHouse}` : 'Filters & Key');
       legendBar.innerHTML = `
         <div class="legend-compact-row">
           <div class="pill-row">
-            <button type="button" class="pill-btn ${aspectDisplayMode === 'selected' ? 'active' : ''}" data-aspect-mode="selected">Selected House</button>
+            <button type="button" class="pill-btn ${aspectDisplayMode === 'selected' ? 'active' : ''}" data-aspect-mode="selected">Selected</button>
             <button type="button" class="pill-btn ${aspectDisplayMode === 'all' ? 'active' : ''}" data-aspect-mode="all">All Arrows</button>
           </div>
           <div class="legend-mini-dots" aria-label="Arrow color key">
@@ -1450,8 +1453,9 @@
           </div>
         </div>
         <details class="legend-details-toggle">
-          <summary>${esc(arrowFocusLabel)} · Filters &amp; House Key ▾</summary>
+          <summary>${esc(shortArrowSummary)} ▾</summary>
           <div class="legend-details-body">
+            <div class="muted" style="font-size:0.75rem; margin-bottom:6px;">${esc(arrowFocusLabel)}</div>
             <div class="aspect-legend-pills">
               <button type="button" class="aspect-filter-pill ${aspectFilters.supportive !== false ? 'active' : ''}" data-aspect-filter="supportive" title="Helpful & supportive flow">
                 <span class="aspect-swatch" style="background:#10B981;"></span> Good / Supportive (Ju/Ve/Me/Mo+)
@@ -2635,29 +2639,24 @@
               ${detailSidebarBtn(`varga:${vm.key}`, `📖 Read ${vm.key} in Detail →`)}
             </div>
           </div>
-          <p class="muted" style="margin:4px 0 8px; font-size:0.84rem; line-height:1.5;">${esc(vm.desc)}</p>
-          <div class="step-box" style="margin:0 0 10px; padding:10px 12px; font-size:0.82rem; line-height:1.52; border-left:3px solid var(--saffron);">
-            <div style="margin-bottom:4px;"><strong>In Your Chart:</strong> ${esc(vm.plainTakeaway(v, ascR))}</div>
-            <div class="muted" style="font-size:0.79rem;"><strong>Actionable Takeaway:</strong> ${esc(vm.practicalTip(v, ascR))}</div>
+          <div class="step-box" style="margin:0 0 8px; padding:9px 12px; font-size:0.82rem; line-height:1.5; border-left:3px solid var(--saffron);">
+            <div><strong>In Your Chart:</strong> ${esc(vm.plainTakeaway(v, ascR))}</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:3px;"><strong>Takeaway:</strong> ${esc(vm.practicalTip(v, ascR))}</div>
           </div>
-          <div id="mini-varga-svg-${vm.key}" style="max-width:340px; margin:0 auto;"></div>
-          <div class="muted font-mono" style="font-size:0.74rem; margin-top:8px;">
-            ${Lore.PLANET_ORDER.map((pid) => `${Lore.PLANETS[pid].abbr}:H${v.planets[pid].house}(${Lore.RASHIS[v.planets[pid].signIdx].id.slice(0, 3)})`).join(' · ')}
-          </div>
+          <div id="mini-varga-svg-${vm.key}" class="mini-varga-mount"></div>
         </div>
       `;
     }).join('');
 
     const container = document.getElementById('varga-gochar-container');
     container.innerHTML = `
-      ${renderAboutSectionStrip('varga')}
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
-          <span>◈ Divisional Charts (Varga) &amp; Live Sky Transits Explained</span>
+          <span>◈ Divisional Charts (Varga) &amp; Live Sky Transits</span>
           ${readDetailBtn('varga', '📖 How Varga & Gochar Work →')}
         </div>
-        <p class="muted" style="margin:4px 0 0; line-height:1.55;">
-          Think of your <strong>D1 Birth Chart</strong> as a wide-angle map, and these <strong>8 Varga Charts</strong> as zoomed-in lenses for marriage (<strong>D9</strong>), career (<strong>D10</strong>), wealth style (<strong>D2</strong>), home (<strong>D4</strong>), creativity (<strong>D7</strong>), and lineage (<strong>D12</strong>)—paired below with today’s live sky weather (<strong>Gochar</strong>). Click <strong>📖 Read in Detail →</strong> on any card to open a full breakdown in the sidebar.
+        <p class="muted" style="margin:2px 0 0; font-size:0.85rem; line-height:1.5;">
+          Zoom from your overall <strong>D1 Birth Chart</strong> into dedicated lenses for Marriage (<strong>D9</strong>), Career (<strong>D10</strong>), Wealth (<strong>D2</strong>), Home (<strong>D4</strong>), Creativity (<strong>D7</strong>), and Lineage (<strong>D12</strong>). Tap any diamond or planet for details.
         </p>
       </div>
 
@@ -6059,40 +6058,46 @@
 
       ${spotlightHtml ? '' : unknownNoticeHtml}
 
-      <!-- MY STORY REELS HOOK: 5-SLIDE INTERACTIVE STORY (FOR REEL-WATCHING VISITORS) -->
+      <!-- MY STORY REELS HOOK: 6-CHAPTER PERSONAL STORY (HARMONIZED WITH PARCHMENT & GOLD) -->
       <section class="story-reels-band" aria-label="My Story Interactive Reels">
         <div class="story-reels-head">
           <div>
-            <div class="story-reels-kicker">MY STORY · 60-SECOND INTERACTIVE REELS</div>
-            <h3 class="story-reels-title">Watch your chart unfold as a 5-slide story</h3>
+            <div class="story-reels-kicker">MY STORY · 6-CHAPTER INTERACTIVE READING</div>
+            <h3 class="story-reels-title">Walk through your chart in 6 detailed chapters</h3>
+            <p class="muted" style="margin:3px 0 0; font-size:0.84rem;">Tap any chapter below to launch an illustrated, step-by-step walkthrough built directly from your planets, houses, Dashas, and numbers.</p>
           </div>
-          <button type="button" class="btn-primary btn-compact" data-ig-open-slide="0">▶ Watch Full Story Reels →</button>
+          <button type="button" class="btn-primary btn-compact" data-ig-open-slide="0">▶ Play Full Story →</button>
         </div>
         <div class="story-reels-grid">
           <button type="button" class="story-reel-card" data-ig-open-slide="0">
-            <span class="story-reel-num">REEL 01 / 05</span>
+            <span class="story-reel-num">CHAPTER 01 / 06</span>
             <strong class="story-reel-label">Who You Really Are</strong>
-            <span class="story-reel-sub">${esc(isUnk ? `${sunP.rashi.english} Sun` : `${kundali.lagna.rashi.english} Rising`)} &amp; ${esc(moonP.rashi.english)} Moon</span>
+            <span class="story-reel-sub">${esc(isUnk ? `${sunP.rashi.english} Sun` : `${kundali.lagna.rashi.english} Rising (Ruler ${kundali.lagna.lordId} in H${kundali.planets[kundali.lagna.lordId].d1House})`)} · ${esc(moonP.rashi.english)} Moon (${esc(moonP.nakshatra.id)})</span>
           </button>
           <button type="button" class="story-reel-card" data-ig-open-slide="1">
-            <span class="story-reel-num">REEL 02 / 05</span>
-            <strong class="story-reel-label">The Quiet Struggles</strong>
-            <span class="story-reel-sub">Where patience pays off &amp; your hidden strength</span>
+            <span class="story-reel-num">CHAPTER 02 / 06</span>
+            <strong class="story-reel-label">Hidden Gifts &amp; Strengths</strong>
+            <span class="story-reel-sub">Led by ${esc(Lore.PLANET_ORDER.map((pid) => kundali.planets[pid]).sort((a, b) => b.dignityScore - a.dignityScore)[0].id)} (${esc(Lore.PLANET_ORDER.map((pid) => kundali.planets[pid]).sort((a, b) => b.dignityScore - a.dignityScore)[0].dignity.split('(')[0].trim())}) &amp; core Yogas</span>
           </button>
           <button type="button" class="story-reel-card" data-ig-open-slide="2">
-            <span class="story-reel-num">REEL 03 / 05</span>
-            <strong class="story-reel-label">What Time Says Now</strong>
-            <span class="story-reel-sub">${esc(md.planet)}–${esc(ad.planet)} chapter through ${esc(ad.endLabel)}</span>
+            <span class="story-reel-num">CHAPTER 03 / 06</span>
+            <strong class="story-reel-label">Quiet Struggles &amp; Remedies</strong>
+            <span class="story-reel-sub">Saturn in H${kundali.planets.Saturn.d1House} (${esc(kundali.planets.Saturn.rashi.english)}) + sensitive pressure points &amp; Upaya</span>
           </button>
           <button type="button" class="story-reel-card" data-ig-open-slide="3">
-            <span class="story-reel-num">REEL 04 / 05</span>
-            <strong class="story-reel-label">Work, Heart &amp; Numbers</strong>
-            <span class="story-reel-sub">Where momentum clicks fastest for you</span>
+            <span class="story-reel-num">CHAPTER 04 / 06</span>
+            <strong class="story-reel-label">What Your Timing Says Now</strong>
+            <span class="story-reel-sub">${esc(md.planet)}–${esc(ad.planet)} Dasha until ${esc(ad.endLabel)} · Yogini: ${esc(curYogini.yogini)}</span>
           </button>
           <button type="button" class="story-reel-card" data-ig-open-slide="4">
-            <span class="story-reel-num">REEL 05 / 05</span>
-            <strong class="story-reel-label">Your Next Chapter</strong>
-            <span class="story-reel-sub">Explore deeper into timing &amp; remedies →</span>
+            <span class="story-reel-num">CHAPTER 05 / 06</span>
+            <strong class="story-reel-label">Work, Heart &amp; Numbers</strong>
+            <span class="story-reel-sub">D10 ${esc(Lore.RASHIS[kundali.vargas.D10.ascSign].english)} Career · D2 Wealth · ${bn ? `Mulank ${bn.mulank} / Bhagyank ${bn.bhagyank}` : 'Numerology'}</span>
+          </button>
+          <button type="button" class="story-reel-card" data-ig-open-slide="5">
+            <span class="story-reel-num">CHAPTER 06 / 06</span>
+            <strong class="story-reel-label">Your Next Chapter Guide</strong>
+            <span class="story-reel-sub">Full Birth Chart, 120-Year Dasha clock, Lo Shu &amp; Dream analyzer →</span>
           </button>
         </div>
       </section>
@@ -6716,92 +6721,150 @@
       ? 'Lately, Saturn’s transit near your Moon has quietly tested your patience—pushing you to shed things you’ve outgrown.'
       : `Saturn sitting in your ${saturnP.rashi.english} zone means you rarely get shortcuts—what you earn comes through real grit around ${saturnArea}.`;
 
+    const lagnaLord = kundali.planets[kundali.lagna.lordId];
+    const lagnaLordArea = (Engine.HOUSE_PLAIN_DOMAINS[lagnaLord.d1House] || 'personal growth').split(',')[0];
+    const vargottamaNames = Lore.PLANET_ORDER.filter((pid) => kundali.planets[pid].isVargottama);
+    const activeYogini = Engine.findActiveYoginiChain(
+      Engine.buildYoginiDashaRoot(kundali.positions.planets.Moon.siderealLon, kundali.positions.jd, (state.birthInput && Number.isFinite(state.birthInput.tz)) ? state.birthInput.tz : 5.75),
+      nowJD
+    )[0];
+    const d10AscR = Lore.RASHIS[kundali.vargas.D10.ascSign];
+    const d9H7R = Lore.RASHIS[(kundali.vargas.D9.ascSign + 6) % 12];
+    const d2SunCnt = Lore.PLANET_ORDER.filter((pid) => kundali.vargas.D2.planets[pid].signIdx === 4).length;
+    const d2MoonCnt = 9 - d2SunCnt;
+    const topYoga = (kundali.yogas && kundali.yogas[0]) ? kundali.yogas[0] : null;
+    const nextAd = activeChain[1] && activeChain[0] && activeChain[0].subPeriods
+      ? activeChain[0].subPeriods.find((sp) => sp.startJD > activeChain[1].startJD)
+      : null;
+
     return [
       {
-        kicker: '01 / 05 · WHO YOU REALLY ARE',
+        kicker: '01 / 06 · WHO YOU REALLY ARE',
         emoji: '✨',
-        title: `Hey ${name}, here’s how your chart is wired`,
+        title: `Hey ${name}, here’s your core cosmic wiring`,
         lead: isUnk
-          ? `Even without an exact birth clock time, your ${sunP.rashi.english} Sun and ${moonP.rashi.english} Moon reveal a distinct inner rhythm.`
-          : `There’s often a fascinating gap between what people notice in you first and what actually drives you inside.`,
+          ? `Even without an exact clock time, your ${sunP.rashi.english} Sun (${sunP.nakshatra.id}) and ${moonP.rashi.english} Moon (${moonP.nakshatra.id}) define a clear personal rhythm.`
+          : `How people first experience you and what moves you privately work as a distinct pair shaped by ${kundali.lagna.rashi.english} Rising and ${moonP.rashi.english} Moon.`,
         blocks: [
           {
-            label: 'What People See First',
+            label: 'Outer Personality & Life Direction',
             text: isUnk
-              ? `${sunP.rashi.symbol} ${sunP.rashi.english} Core Energy — ${sunP.rashi.traits.split(',').slice(0, 3).join(', ').toLowerCase()}.`
-              : `${kundali.lagna.rashi.symbol} ${kundali.lagna.rashi.english} Rising — People sense ${kundali.lagna.rashi.traits.split(',').slice(0, 3).join(', ').toLowerCase()}.`
+              ? `${sunP.rashi.symbol} ${sunP.rashi.english} Sun — Your core confidence leans toward ${sunP.rashi.traits.split(',').slice(0, 3).join(', ').toLowerCase()}.`
+              : `${kundali.lagna.rashi.symbol} ${kundali.lagna.rashi.english} Rising — You lead naturally with ${kundali.lagna.rashi.traits.split(',').slice(0, 3).join(', ').toLowerCase()}. Chart ruler ${lagnaLord.id} works from House ${lagnaLord.d1House} (${lagnaLordArea}), steering your daily focus there.`
           },
           {
-            label: 'What Runs Beneath the Surface',
-            text: `${moonP.rashi.symbol} ${moonP.rashi.english} Moon in ${moonP.nakshatra.id} (Syllable "${simpleData.vibe.namakshar}") — ${(moonP.nakshatra.phal || '').split('.')[0]}.`
+            label: `Emotional Mind (${moonP.nakshatra.id} · Syllable "${simpleData.vibe.namakshar}")`,
+            text: `${moonP.rashi.symbol} ${moonP.rashi.english} Moon (House ${moonP.d1House}, ${moonP.dignity.split('(')[0].trim()}) — ${(moonP.nakshatra.phal || '')}`
+          },
+          {
+            label: 'Core Purpose (Sun Sign)',
+            text: `${sunP.rashi.symbol} ${sunP.rashi.english} Sun in House ${sunP.d1House} (${sunP.dms}) fuels pride in ${(Engine.HOUSE_PLAIN_DOMAINS[sunP.d1House] || 'purposeful creation').split(',')[0]}.`
           }
         ],
-        footNote: simpleData.aboutParagraph1
+        footNote: `${simpleData.aboutParagraph1} ${simpleData.aboutParagraph2}`
       },
       {
-        kicker: '02 / 05 · THE QUIET STRUGGLES',
-        emoji: '🌧️',
-        title: 'Why certain seasons felt heavier than they looked',
-        lead: `To outsiders, you often look more composed than you feel. Your chart points to two recurring friction patterns:`,
+        kicker: '02 / 06 · HIDDEN GIFTS & NATURAL EDGE',
+        emoji: '💎',
+        title: 'Where your chart gives you an unfair natural advantage',
+        lead: `Every chart carries signature strengths that pull you forward even during busy seasons:`,
         blocks: [
           {
-            label: 'Your Sensitive Pressure Point',
-            text: `${struggleP.info.symbol} ${struggleP.id} resting in ${struggleP.rashi.english} can occasionally trigger self-doubt, overthinking, or delayed credit around ${struggleDomain}. ${sadeSatiLine}`
+            label: `Strongest Natural Ally: ${giftP.info.symbol} ${giftP.id} (${giftP.rashi.english})`,
+            text: `Holding ${giftP.dignity} in House ${giftP.d1House} (${(Engine.HOUSE_PLAIN_DOMAINS[giftP.d1House] || '').split(',')[0]}), ${giftP.id} supports ${(PLANET_PLAIN_SIGNIF[giftP.id] || 'clarity').toLowerCase()}.`
           },
-          {
-            label: '💎 Your Hidden Superpower',
-            text: `What pulls you out ahead is ${giftP.info.symbol} ${giftP.id} in ${giftP.rashi.english}—giving you natural strength in ${(PLANET_PLAIN_SIGNIF[giftP.id] || 'clarity').split(',').slice(0, 2).join(' & ').toLowerCase()} once you trust your pace.`
+          topYoga ? {
+            label: `Signature Combination: ${topYoga.name}`,
+            text: `${topYoga.plainDesc || topYoga.desc || topYoga.rule}`
+          } : null,
+          vargottamaNames.length ? {
+            label: 'Deep Staying Power (Vargottama)',
+            text: `${vargottamaNames.join(', ')} sit in the exact same sign in both your main D1 chart and D9 soul chart—meaning those strengths stay reliable across age.`
+          } : {
+            label: 'Balanced Elemental Backing',
+            text: `Your ${moonP.rashi.element} Moon and ${kundali.lagna.rashi.element} Rising create an organic balance between intuition and visible follow-through.`
           }
-        ],
-        footNote: 'Struggle in Vedic charts isn’t bad luck—it is where lasting maturity is forged.'
+        ].filter(Boolean),
+        footNote: simpleData.overviewSummary || 'Lean consciously into your strongest planetary themes whenever you need momentum.'
       },
       {
-        kicker: '03 / 05 · WHAT YOUR TIME SAYS NOW',
+        kicker: '03 / 06 · QUIET STRUGGLES & PRACTICAL BALANCE',
+        emoji: '🧭',
+        title: 'Why certain areas feel heavier—and how to steady them',
+        lead: `Friction in Jyotish is never random punishment; it points directly to where patience turns pressure into lasting mastery:`,
+        blocks: [
+          {
+            label: `Sensitive Pressure Point: ${struggleP.info.symbol} ${struggleP.id} (House ${struggleP.d1House})`,
+            text: `${struggleP.id} in ${struggleP.rashi.english} (${struggleP.dignity.split('(')[0].trim()}) can occasionally bring self-criticism, delays, or extra lessons around ${struggleDomain}.`
+          },
+          {
+            label: `Saturn’s Long-Game School (House ${saturnP.d1House})`,
+            text: sadeSatiLine
+          },
+          {
+            label: 'Grounded Daily Adjustment (Upaya)',
+            text: `${struggleP.info.upaya}`
+          }
+        ],
+        footNote: 'Understanding your pressure points takes away anxiety—you know which themes need steady pace rather than forced urgency.'
+      },
+      {
+        kicker: '04 / 06 · WHAT YOUR TIMING SAYS NOW',
         emoji: '⏳',
-        title: `You’re in a ${md.planet} – ${ad.planet} Chapter`,
-        lead: `Active now through ${ad.endLabel}. Timing matters more than fixed traits—this explains why recent months feel the way they do:`,
-        meter: { label: `Today’s Cosmic Flow (${dailyScore.moodLabel})`, pct: dailyScore.energyScore },
+        title: `Active Season: ${md.planet} – ${ad.planet} Chapter`,
+        lead: `Running until ${ad.endLabel} (alongside ${activeYogini ? `${activeYogini.yogini} Yogini · ${activeYogini.planet}` : '36-year Yogini'} phase). Planetary clocks explain why focus shifts year to year:`,
+        meter: { label: `Today’s Moon Alignment (${dailyScore.moodLabel})`, pct: dailyScore.energyScore },
         blocks: [
           {
-            label: 'What This Season Is Asking of You',
+            label: 'What This Chapter Asks of You',
             text: chapterInterp.plainMeaning || (activeBlend && activeBlend.seasonNarrative) || ''
           },
           {
-            label: 'Near-Term Focus',
-            text: (activeBlend && activeBlend.shortTermPulse) || chapterInterp.watchoutTip || ''
+            label: 'Current Highlights & Momentum',
+            text: (chapterInterp.highlights && chapterInterp.highlights.length ? chapterInterp.highlights.slice(0, 2).join(' ') : (activeBlend && activeBlend.shortTermPulse)) || ''
+          },
+          {
+            label: 'Upcoming Chapter Shift',
+            text: nextAd ? `${md.planet}–${nextAd.planet} Antardasha begins ${nextAd.startLabel}, gradually shifting daily focus toward ${nextAd.planet}'s houses.` : `Next Mahadasha transition arrives after ${md.endLabel}.`
           }
         ],
         footNote: chapterInterp.growthHabit || ''
       },
       {
-        kicker: '04 / 05 · WORK, HEART & NUMBERS',
-        emoji: '🧭',
-        title: 'Where momentum clicks fastest for you',
-        lead: 'Three practical patterns woven through your birth date and planets:',
+        kicker: '05 / 06 · WORK, HEART, WEALTH & NUMBERS',
+        emoji: '🌟',
+        title: 'Four practical patterns shaping everyday decisions',
+        lead: 'Drawn across your D1 houses, divisional charts (D10 / D9 / D2), and Numerology:',
         blocks: [
           {
-            label: '💼 Career & Money Rhythm',
+            label: `💼 Career & Reputation (D10 Rising: ${d10AscR.english})`,
             text: (simpleData.careerText && simpleData.careerText[0]) || ''
           },
           {
-            label: '💛 Relationships & Trust',
+            label: `💛 Love & Partnerships (D9 H7: ${d9H7R.english})`,
             text: (simpleData.loveText && simpleData.loveText[0]) || ''
           },
+          {
+            label: `💰 D2 Wealth Leaning (${d2SunCnt} Sun Hora · ${d2MoonCnt} Moon Hora)`,
+            text: d2SunCnt > d2MoonCnt
+              ? 'Your D2 Hora leans toward self-started initiative and visible leadership—pair active earning with automated long-term saving.'
+              : 'Your D2 Hora leans toward trust, client loyalty, advisory value, and steady wealth compounding over quick risks.'
+          },
           bn ? {
-            label: `🔢 Birth Number ${bn.mulank} (${bn.mulankInfo.planet}) · Life Path ${bn.bhagyank}`,
-            text: `Colors: ${bn.mulankInfo.luckyGuidance.colors} · Best days: ${bn.mulankInfo.luckyGuidance.days}.`
+            label: `🔢 Mulank ${bn.mulank} (${bn.mulankInfo.planet}) · Bhagyank ${bn.bhagyank} · Personal Year ${bn.personalYear}`,
+            text: `${bn.pyInfo.yearFocus} Lucky colors: ${bn.mulankInfo.luckyGuidance.colors} · Best days: ${bn.mulankInfo.luckyGuidance.days}.`
           } : null
         ].filter(Boolean),
-        footNote: ''
+        footNote: (simpleData.healthText && simpleData.healthText[0]) || ''
       },
       {
-        kicker: '05 / 05 · GO DEEPER INTO YOUR CHART',
-        emoji: '🌟',
+        kicker: '06 / 06 · GO DEEPER INTO YOUR CHART',
+        emoji: '☸',
         title: `${name}, your full map is ready`,
-        lead: 'This recap was just the trailer. Pick where you’d like to explore next:',
+        lead: 'Every insight above connects to live interactive tools across the site—jump straight to what you want to explore next:',
         isFinale: true,
         blocks: [],
-        footNote: 'No signup needed — your chart stays saved privately in this browser.'
+        footNote: 'No signup needed — your chart and notes remain saved privately in this browser.'
       }
     ];
   }
@@ -6866,7 +6929,7 @@
           <div class="ig-meter-box">
             <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:5px;">
               <span>${esc(slide.meter.label)}</span>
-              <strong class="font-mono" style="color:#FBBF24;">${slide.meter.pct}%</strong>
+              <strong class="font-mono" style="color:var(--marigold-bright);">${slide.meter.pct}%</strong>
             </div>
             <div class="ig-meter-track"><div class="ig-meter-fill" style="width:${slide.meter.pct}%;"></div></div>
           </div>

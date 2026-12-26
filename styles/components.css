@@ -547,10 +547,10 @@ body.drawer-open {
 }
 
 .card-elevated {
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-strong);
   border-radius: 14px;
-  padding: 22px 24px;
+  padding: 20px 22px;
   box-shadow: var(--shadow-card);
 }
 
@@ -616,8 +616,8 @@ body.drawer-open {
   flex-shrink: 0;
 }
 
-.badge-saffron { background: rgba(255, 107, 0, 0.16); color: var(--saffron); border: 1px solid rgba(255, 107, 0, 0.35); }
-.badge-gold { background: rgba(245, 158, 11, 0.16); color: var(--marigold-bright); border: 1px solid rgba(245, 158, 11, 0.38); }
+.badge-saffron { background: var(--saffron-soft); color: var(--marigold-bright); border: 1px solid var(--border-strong); }
+.badge-gold { background: rgba(197, 139, 54, 0.14); color: var(--marigold-bright); border: 1px solid var(--border-strong); }
 .badge-benefic { background: var(--benefic-bg); color: var(--benefic); border: 1px solid rgba(16, 185, 129, 0.32); }
 .badge-malefic { background: var(--malefic-bg); color: var(--malefic); border: 1px solid rgba(239, 68, 68, 0.32); }
 .badge-caution { background: var(--caution-bg); color: var(--caution); border: 1px solid rgba(245, 158, 11, 0.32); }
@@ -671,7 +671,7 @@ body.drawer-open {
 }
 
 .rashi-card.active {
-  background: linear-gradient(145deg, rgba(255, 107, 0, 0.18), rgba(245, 158, 11, 0.14));
+  background: var(--saffron-soft);
   border-color: var(--saffron);
   box-shadow: var(--shadow-glow);
 }
@@ -703,7 +703,7 @@ body.drawer-open {
 /* Kundali Layout & North Indian Diamond SVG Chart */
 .kundali-split {
   display: grid;
-  grid-template-columns: minmax(320px, 470px) minmax(0, 1fr);
+  grid-template-columns: minmax(360px, 540px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -753,7 +753,7 @@ body.drawer-open {
 }
 
 .house-poly.owned-highlight {
-  fill: rgba(255, 107, 0, 0.12);
+  fill: rgba(197, 139, 54, 0.08);
 }
 
 .chart-house-num {
@@ -1489,12 +1489,13 @@ body.drawer-open {
 }
 
 .vibe-card {
-  background: radial-gradient(circle at top right, rgba(255, 107, 0, 0.22), transparent 60%),
-    linear-gradient(155deg, var(--bg-surface-elevated), var(--bg-surface-inset));
-  border: 1.5px solid var(--border-strong);
-  border-radius: 18px;
+  background:
+    radial-gradient(circle at top right, rgba(197, 139, 54, 0.10), transparent 58%),
+    var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
   padding: 20px;
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--shadow-card);
 }
 
 .vibe-card-grid {
@@ -1656,12 +1657,12 @@ body.drawer-open {
 
 .loshu-cell.present {
   border-color: var(--marigold);
-  background: rgba(245, 158, 11, 0.12);
+  background: var(--saffron-soft);
 }
 
 .loshu-cell.repeating {
   border-color: var(--saffron);
-  background: rgba(255, 107, 0, 0.18);
+  background: rgba(197, 139, 54, 0.20);
   box-shadow: var(--shadow-glow);
 }
 
@@ -1773,9 +1774,9 @@ body.drawer-open {
 }
 
 .btn-read-detail {
-  background: rgba(245, 158, 11, 0.14);
+  background: var(--saffron-soft);
   color: var(--marigold-bright);
-  border: 1px solid rgba(245, 158, 11, 0.42);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 5px 11px;
   font-size: 0.77rem;
@@ -1789,15 +1790,15 @@ body.drawer-open {
 }
 
 .btn-read-detail:hover {
-  background: var(--marigold);
-  color: #181310;
+  background: var(--saffron);
+  color: #FFFFFF;
 }
 
 .personal-signifies-box {
   margin: 12px 0;
   padding: 13px 15px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(255, 107, 0, 0.14), rgba(245, 158, 11, 0.10));
+  background: linear-gradient(135deg, var(--saffron-soft), var(--bg-surface-inset));
   border: 1px solid var(--border-strong);
   border-left: 4px solid var(--saffron);
 }
@@ -2189,23 +2190,12 @@ body.drawer-open {
 @media (min-width: 1025px) {
   .chart-sticky-col {
     position: sticky;
-    top: 94px;
+    top: 86px;
     align-self: start;
   }
 
   .chart-sticky-col .chart-wrapper {
     padding: 10px 14px;
-  }
-
-  .chart-sticky-col .card-title {
-    font-size: 0.96rem;
-    margin-bottom: 3px;
-  }
-
-  .chart-sticky-col #chart-varga-note {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .chart-sticky-col .pill-btn,
@@ -2216,7 +2206,7 @@ body.drawer-open {
 
   .chart-sticky-col .kundali-svg {
     width: 100%;
-    max-height: clamp(290px, calc(100vh - 395px), 440px);
+    max-height: clamp(320px, calc(100vh - 308px), 495px);
     margin: 0 auto;
   }
 
@@ -2230,6 +2220,21 @@ body.drawer-open {
     font-size: 0.7rem;
     padding: 3px 7px;
   }
+}
+
+.chart-header-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.mini-varga-mount {
+  width: 100%;
+  max-width: 470px;
+  margin: 4px auto 0;
 }
 
 .legend-compact-row {
@@ -3981,15 +3986,15 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 /* ==========================================================================
-   Instagram-Style Dark Backdrop Story Recap Overlay (#ig-story-overlay)
+   Editorial Parchment & Gold Story Recap Overlay (#ig-story-overlay)
    ========================================================================== */
 .ig-story-overlay {
   position: fixed;
   inset: 0;
   z-index: 220;
-  background: rgba(7, 7, 11, 0.90);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(24, 24, 22, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: none;
   align-items: center;
   justify-content: center;
@@ -4002,17 +4007,16 @@ body[data-entry="frontdoor"] .front-door-wrap {
 
 .ig-story-card {
   width: 100%;
-  max-width: 430px;
+  max-width: 470px;
   min-height: 600px;
-  max-height: min(760px, 92dvh);
-  border-radius: 26px;
+  max-height: min(780px, 92dvh);
+  border-radius: 22px;
   background:
-    radial-gradient(circle at 85% 8%, rgba(255, 107, 0, 0.24), transparent 50%),
-    radial-gradient(circle at 12% 90%, rgba(245, 158, 11, 0.16), transparent 48%),
-    linear-gradient(170deg, #171311 0%, #0D0B0A 55%, #121118 100%);
-  color: #FAF7F2;
-  border: 1px solid rgba(255, 180, 96, 0.24);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+    radial-gradient(circle at 88% 8%, var(--saffron-soft), transparent 48%),
+    var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 64px rgba(36, 37, 34, 0.24);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -4020,13 +4024,15 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .ig-story-top {
-  padding: 14px 16px 10px;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
   flex-shrink: 0;
 }
 
 .ig-prog-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 5px;
   margin-bottom: 12px;
 }
@@ -4034,7 +4040,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
 .ig-prog-seg {
   height: 3.5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--bg-surface-elevated);
   border: none;
   padding: 0;
   overflow: hidden;
@@ -4046,7 +4052,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
   display: block;
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #FF6B00, #FBBF24);
+  background: linear-gradient(90deg, var(--saffron), var(--marigold-bright));
   border-radius: 999px;
 }
 
@@ -4090,20 +4096,20 @@ body[data-entry="frontdoor"] .front-door-wrap {
 
 .ig-story-brand strong {
   font-size: 0.88rem;
-  color: #FAF7F2;
+  color: var(--text-primary);
 }
 
 .ig-story-sub {
   font-size: 0.72rem;
-  color: #A8A29E;
+  color: var(--text-secondary);
 }
 
 .ig-story-avatar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #FF6B00, #F59E0B);
-  color: #FFFBEB;
+  background: linear-gradient(135deg, var(--saffron), var(--marigold-bright));
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   font-size: 15px;
@@ -4121,9 +4127,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.07);
-  color: #FAF7F2;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  color: var(--text-primary);
   font-size: 0.8rem;
   cursor: pointer;
   display: grid;
@@ -4131,14 +4137,14 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .ig-icon-btn:hover {
-  border-color: #FF6B00;
-  color: #FBBF24;
+  border-color: var(--saffron);
+  color: var(--saffron);
 }
 
 .ig-skip-btn {
-  border: 1px solid rgba(255, 168, 76, 0.35);
-  background: rgba(255, 107, 0, 0.14);
-  color: #FDE68A;
+  border: 1px solid var(--border-strong);
+  background: var(--saffron-soft);
+  color: var(--marigold-bright);
   border-radius: 999px;
   padding: 5px 11px;
   font-size: 0.74rem;
@@ -4148,7 +4154,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .ig-skip-btn:hover {
-  background: #FF6B00;
+  background: var(--saffron);
   color: #FFFFFF;
 }
 
@@ -4158,8 +4164,8 @@ body[data-entry="frontdoor"] .front-door-wrap {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
-  padding: 10px 22px 16px;
+  scrollbar-color: var(--border-strong) transparent;
+  padding: 14px 22px 16px;
   display: flex;
   flex-direction: column;
 }
@@ -4169,7 +4175,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .ig-story-body::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--border-strong);
   border-radius: 999px;
 }
 
@@ -4177,35 +4183,35 @@ body[data-entry="frontdoor"] .front-door-wrap {
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.11em;
-  color: #FBBF24;
-  margin-bottom: 8px;
+  color: var(--marigold-bright);
+  margin-bottom: 6px;
 }
 
 .ig-slide-emoji {
-  font-size: 2rem;
+  font-size: 1.8rem;
   line-height: 1;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .ig-slide-title {
-  margin: 0 0 10px;
-  font-size: 1.42rem;
+  margin: 0 0 8px;
+  font-size: 1.38rem;
   line-height: 1.24;
-  color: #FAF7F2;
+  color: var(--text-primary);
 }
 
 .ig-slide-lead {
-  margin: 0 0 14px;
-  font-size: 0.92rem;
-  line-height: 1.58;
-  color: #D6D3D1;
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  line-height: 1.56;
+  color: var(--text-secondary);
 }
 
 .ig-meter-box {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
   margin-bottom: 12px;
 }
 
@@ -4213,27 +4219,27 @@ body[data-entry="frontdoor"] .front-door-wrap {
   width: 100%;
   height: 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--bg-surface-elevated);
   overflow: hidden;
 }
 
 .ig-meter-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #FF6B00, #FBBF24);
+  background: linear-gradient(90deg, var(--saffron), var(--marigold-bright));
 }
 
 .ig-blocks-stack {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .ig-info-block {
-  padding: 13px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
 }
 
 .ig-info-label {
@@ -4241,22 +4247,25 @@ body[data-entry="frontdoor"] .front-door-wrap {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #FDBA74;
+  color: var(--marigold-bright);
   margin-bottom: 4px;
 }
 
 .ig-info-text {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   line-height: 1.55;
-  color: #F5F5F4;
+  color: var(--text-primary);
 }
 
 .ig-footnote {
-  margin-top: 14px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--saffron-soft);
+  border-left: 3px solid var(--saffron);
   font-size: 0.8rem;
   line-height: 1.5;
-  color: #A8A29E;
-  font-style: italic;
+  color: var(--text-secondary);
 }
 
 .ig-explore-actions {
@@ -4277,9 +4286,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
   text-align: left;
   padding: 11px 14px;
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #FAF7F2;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
@@ -4287,13 +4296,14 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .ig-explore-tile:hover {
-  border-color: #FF6B00;
-  background: rgba(255, 107, 0, 0.16);
+  border-color: var(--saffron);
+  background: var(--saffron-soft);
 }
 
 .ig-story-footer {
   padding: 12px 18px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -4302,9 +4312,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .ig-nav-btn {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: #FAF7F2;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-inset);
+  color: var(--text-primary);
   border-radius: 999px;
   padding: 7px 14px;
   font-size: 0.82rem;
@@ -4318,14 +4328,14 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .ig-nav-btn.ig-nav-next {
-  background: linear-gradient(135deg, #FF6B00, #EA580C);
+  background: var(--saffron);
   border-color: transparent;
   color: #FFFFFF;
 }
 
 .ig-counter {
   font-size: 0.78rem;
-  color: #A8A29E;
+  color: var(--text-secondary);
 }
 
 @media (max-width: 520px) {
@@ -5750,11 +5760,11 @@ body[data-entry="frontdoor"] .front-door-wrap {
   line-height: 1.5;
 }
 
-/* My Story Reels Hook Card (Dark Vertical Story Strip inside My Story) */
+/* My Story Interactive Story Strip (Matches Parchment & Warm Gold Design System) */
 .story-reels-band {
-  background: #1A1C19;
-  color: #F2F0EA;
-  border: 1px solid rgba(212, 155, 69, 0.30);
+  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-surface-inset) 100%);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
   border-radius: 16px;
   padding: 20px 22px;
   box-shadow: var(--shadow-card);
@@ -5771,10 +5781,10 @@ body[data-entry="frontdoor"] .front-door-wrap {
 
 .story-reels-kicker {
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #D49B45;
+  color: var(--marigold-bright);
   margin-bottom: 3px;
 }
 
@@ -5783,12 +5793,12 @@ body[data-entry="frontdoor"] .front-door-wrap {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.42rem;
   font-weight: 700;
-  color: #F2F0EA;
+  color: var(--text-primary);
 }
 
 .story-reels-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -5801,30 +5811,30 @@ body[data-entry="frontdoor"] .front-door-wrap {
     gap: 10px;
   }
   .story-reel-card {
-    flex: 0 0 185px;
+    flex: 0 0 215px;
     scroll-snap-align: start;
   }
 }
 
 .story-reel-card {
   text-align: left;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  padding: 13px 13px 12px;
-  color: #F2F0EA;
+  padding: 13px 14px 12px;
+  color: var(--text-primary);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  min-height: 112px;
+  gap: 7px;
+  min-height: 118px;
   transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
 }
 
 .story-reel-card:hover {
-  border-color: #D49B45;
-  background: rgba(212, 155, 69, 0.14);
+  border-color: var(--saffron);
+  background: var(--saffron-soft);
   transform: translateY(-2px);
 }
 
@@ -5832,21 +5842,21 @@ body[data-entry="frontdoor"] .front-door-wrap {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;
   font-weight: 700;
-  color: #D49B45;
+  color: var(--saffron);
   letter-spacing: 0.06em;
 }
 
 .story-reel-label {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 700;
   line-height: 1.28;
-  color: #F2F0EA;
+  color: var(--text-primary);
 }
 
 .story-reel-sub {
-  font-size: 0.76rem;
-  line-height: 1.38;
-  color: #A5A89E;
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
 }
 
 .fd-active-chart-banner[hidden] {

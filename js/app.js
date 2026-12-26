@@ -1447,10 +1447,10 @@
 
   function scheduleIgStoryAutoAdvance() {
     stopIgStoryTimer();
-    if (!state.igStoryOpen || state.igStoryPaused || state.igStoryIndex >= 4) return;
+    if (!state.igStoryOpen || state.igStoryPaused || state.igStoryIndex >= 5) return;
     igStoryTimer = setTimeout(() => {
       if (!state.igStoryOpen || state.igStoryPaused) return;
-      if (state.igStoryIndex < 4) {
+      if (state.igStoryIndex < 5) {
         state.igStoryIndex += 1;
         UI.renderIgStoryOverlay(state);
         scheduleIgStoryAutoAdvance();
@@ -1570,7 +1570,7 @@
           closeIgStoryRecap();
           return;
         }
-        if (e.key === 'ArrowRight' && state.igStoryIndex < 4) {
+        if (e.key === 'ArrowRight' && state.igStoryIndex < 5) {
           state.igStoryIndex += 1;
           UI.renderIgStoryOverlay(state);
           scheduleIgStoryAutoAdvance();
@@ -2304,7 +2304,7 @@
         return;
       }
       if (ev.target.id === 'btn-ig-next') {
-        if (state.igStoryIndex < 4) {
+        if (state.igStoryIndex < 5) {
           state.igStoryIndex += 1;
           UI.renderIgStoryOverlay(state);
           scheduleIgStoryAutoAdvance();

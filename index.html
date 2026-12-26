@@ -545,21 +545,18 @@
           <div class="chart-wrapper">
             <div id="chart-sticky-varga-bar" class="chart-sticky-varga-bar" role="group" aria-label="Switch Chart Type"></div>
 
-            <div class="card-title" style="margin-bottom:4px;">
-              <span id="chart-heading">D1 Lagna Kundali (North Indian)</span>
-              <span class="badge badge-gold font-mono" id="chart-lagna-badge"></span>
-            </div>
-
-            <div id="chart-varga-note" class="muted" style="font-size:0.74rem; line-height:1.35; margin-bottom:6px;"></div>
-
-            <div class="chart-top-controls" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:6px;">
-              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Live Gochar</button>
-                <button type="button" class="pill-btn" id="btn-clear-lock">Clear Lock</button>
+            <div class="chart-header-compact">
+              <div style="display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;">
+                <span id="chart-heading" style="font-weight:700; font-size:0.95rem;">D1 Lagna Kundali</span>
+                <span class="badge badge-gold font-mono" id="chart-lagna-badge"></span>
               </div>
-              <div class="chart-style-toggle" role="group" aria-label="Chart Style">
-                <button type="button" class="cal-btn active" data-chart-style="north">North</button>
-                <button type="button" class="cal-btn" data-chart-style="south">South</button>
+              <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+                <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Gochar</button>
+                <button type="button" class="pill-btn" id="btn-clear-lock">Clear</button>
+                <div class="chart-style-toggle" role="group" aria-label="Chart Style">
+                  <button type="button" class="cal-btn active" data-chart-style="north">North</button>
+                  <button type="button" class="cal-btn" data-chart-style="south">South</button>
+                </div>
               </div>
             </div>
 

@@ -23,18 +23,18 @@
   // Exact North Indian Diamond House Geometry inside 440x440 inner chart square (40..400, center 220,220)
   // ViewBox -32 -12 504 464 gives generous room for outer Gochar (Transit) chips without edge clipping
   const HOUSES_GEOM = {
-    1:  { pts: '220,40 310,130 220,220 130,130', cx: 220, cy: 126, rashiPos: [220, 58], housePos: [220, 194], gocharPos: [220, 18], gocharAnchor: 'middle' },
-    2:  { pts: '40,40 220,40 130,130',          cx: 130, cy: 76,  rashiPos: [130, 50], housePos: [130, 104], gocharPos: [130, 18], gocharAnchor: 'middle', stackedLabel: true },
-    3:  { pts: '40,40 130,130 40,220',          cx: 74,  cy: 130, rashiPos: [50, 130], housePos: [104, 130], gocharPos: [30, 130], gocharAnchor: 'end', stackedLabel: true },
-    4:  { pts: '40,220 130,130 220,220 130,310',cx: 124, cy: 220, rashiPos: [58, 220], housePos: [184, 220], gocharPos: [30, 220], gocharAnchor: 'end' },
-    5:  { pts: '40,220 130,310 40,400',         cx: 74,  cy: 310, rashiPos: [50, 310], housePos: [104, 310], gocharPos: [30, 310], gocharAnchor: 'end', stackedLabel: true },
-    6:  { pts: '40,400 130,310 220,400',        cx: 130, cy: 364, rashiPos: [130, 390],housePos: [130, 336], gocharPos: [130, 424], gocharAnchor: 'middle', stackedLabel: true },
-    7:  { pts: '130,310 220,220 310,310 220,400',cx: 220,cy: 314, rashiPos: [220, 384],housePos: [220, 246], gocharPos: [220, 424], gocharAnchor: 'middle' },
-    8:  { pts: '220,400 310,310 400,400',       cx: 310, cy: 364, rashiPos: [310, 390],housePos: [310, 336], gocharPos: [310, 424], gocharAnchor: 'middle', stackedLabel: true },
-    9:  { pts: '400,400 310,310 400,220',       cx: 366, cy: 310, rashiPos: [390, 310],housePos: [336, 310], gocharPos: [410, 310], gocharAnchor: 'start', stackedLabel: true },
-    10: { pts: '220,220 310,130 400,220 310,310',cx: 316,cy: 220, rashiPos: [382, 220],housePos: [256, 220], gocharPos: [410, 220], gocharAnchor: 'start' },
-    11: { pts: '400,220 310,130 400,40',        cx: 366, cy: 130, rashiPos: [390, 130],housePos: [336, 130], gocharPos: [410, 130], gocharAnchor: 'start', stackedLabel: true },
-    12: { pts: '400,40 310,130 220,40',         cx: 310, cy: 76,  rashiPos: [310, 50], housePos: [310, 104], gocharPos: [310, 18], gocharAnchor: 'middle', stackedLabel: true }
+    1:  { pts: '220,40 310,130 220,220 130,130', cx: 220, cy: 124, rashiPos: [220, 54],  housePos: [220, 196], gocharPos: [220, 18], gocharAnchor: 'middle' },
+    2:  { pts: '40,40 220,40 130,130',          cx: 130, cy: 78,  rashiPos: [130, 47],  housePos: [130, 113], gocharPos: [130, 18], gocharAnchor: 'middle', stackedLabel: true },
+    3:  { pts: '40,40 130,130 40,220',          cx: 74,  cy: 130, rashiPos: [52, 80],   housePos: [58, 176],  gocharPos: [30, 130], gocharAnchor: 'end', stackedLabel: true },
+    4:  { pts: '40,220 130,130 220,220 130,310',cx: 116, cy: 220, rashiPos: [54, 220],  housePos: [192, 220], gocharPos: [30, 220], gocharAnchor: 'end', stackedLabel: true },
+    5:  { pts: '40,220 130,310 40,400',         cx: 74,  cy: 310, rashiPos: [52, 260],  housePos: [58, 356],  gocharPos: [30, 310], gocharAnchor: 'end', stackedLabel: true },
+    6:  { pts: '40,400 130,310 220,400',        cx: 130, cy: 362, rashiPos: [130, 393], housePos: [130, 327], gocharPos: [130, 424], gocharAnchor: 'middle', stackedLabel: true },
+    7:  { pts: '130,310 220,220 310,310 220,400',cx: 220,cy: 316, rashiPos: [220, 386], housePos: [220, 244], gocharPos: [220, 424], gocharAnchor: 'middle' },
+    8:  { pts: '220,400 310,310 400,400',       cx: 310, cy: 362, rashiPos: [310, 393], housePos: [310, 327], gocharPos: [310, 424], gocharAnchor: 'middle', stackedLabel: true },
+    9:  { pts: '400,400 310,310 400,220',       cx: 366, cy: 310, rashiPos: [388, 260], housePos: [382, 356], gocharPos: [410, 310], gocharAnchor: 'start', stackedLabel: true },
+    10: { pts: '220,220 310,130 400,220 310,310',cx: 324,cy: 220, rashiPos: [386, 220], housePos: [248, 220], gocharPos: [410, 220], gocharAnchor: 'start', stackedLabel: true },
+    11: { pts: '400,220 310,130 400,40',        cx: 366, cy: 130, rashiPos: [388, 80],  housePos: [382, 176], gocharPos: [410, 130], gocharAnchor: 'start', stackedLabel: true },
+    12: { pts: '400,40 310,130 220,40',         cx: 310, cy: 78,  rashiPos: [310, 47],  housePos: [310, 113], gocharPos: [310, 18], gocharAnchor: 'middle', stackedLabel: true }
   };
 
   function renderNorthIndianChart(container, kundali, options) {
@@ -136,8 +136,9 @@
       });
     }
 
-    // Build SVG markup with Crisp Directional Dart Arrowheads (userSpaceOnUse + Halo)
-    let svg = `<svg class="kundali-svg" viewBox="-34 -12 508 464" xmlns="http://www.w3.org/2000/svg" aria-label="North Indian Kundali Chart">
+    // Tight viewBox when Gochar outer labels are off so the diamond fills visually larger
+    const nViewBox = showGochar ? '-34 -12 508 464' : '24 24 392 392';
+    let svg = `<svg class="kundali-svg" viewBox="${nViewBox}" xmlns="http://www.w3.org/2000/svg" aria-label="North Indian Kundali Chart">
       <defs>
         <marker id="arrow-supportive" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto">
           <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#10B981" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
@@ -196,8 +197,10 @@
         for (let i = 0; i < res.length; i += perRow) {
           rows.push(res.slice(i, i + perRow));
         }
-        const rowStep = (!isKendra && rows.length >= 2) ? 15 : 17.5;
-        const chipSize = (!isKendra && res.length >= 3) ? 'font-size="11.5"' : 'font-size="13.5"';
+        const rowStep = (!isKendra && rows.length >= 3) ? 13.8 : ((!isKendra && rows.length >= 2) ? 15.5 : 18.5);
+        const chipSize = isKendra
+          ? (res.length >= 4 ? 'font-size="13.5"' : (res.length >= 3 ? 'font-size="14.5"' : 'font-size="16"'))
+          : (res.length >= 5 ? 'font-size="10.8"' : (res.length >= 3 ? 'font-size="12.2"' : 'font-size="13.8"'));
         const startY = g.cy - ((rows.length - 1) * rowStep) / 2;
         rows.forEach((row, rIdx) => {
           const y = startY + rIdx * rowStep;
@@ -478,7 +481,8 @@
       });
     }
 
-    let svg = `<svg class="kundali-svg south-indian-svg" viewBox="-16 -12 472 464" xmlns="http://www.w3.org/2000/svg" aria-label="South Indian Kundali Chart">
+    const sViewBox = showGochar ? '-16 -12 472 464' : '34 34 372 372';
+    let svg = `<svg class="kundali-svg south-indian-svg" viewBox="${sViewBox}" xmlns="http://www.w3.org/2000/svg" aria-label="South Indian Kundali Chart">
       <defs>
         <marker id="s-arrow-supportive" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
           <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.4 6 z" fill="#10B981" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round" />
@@ -530,8 +534,8 @@
         const perRow = 2;
         const rows = [];
         for (let i = 0; i < res.length; i += perRow) rows.push(res.slice(i, i + perRow));
-        const rowStep = rows.length >= 3 ? 14 : 17;
-        const chipSize = res.length >= 4 ? 'font-size="11.2"' : 'font-size="13"';
+        const rowStep = rows.length >= 3 ? 15 : 18.5;
+        const chipSize = res.length >= 5 ? 'font-size="12"' : (res.length >= 3 ? 'font-size="13.8"' : 'font-size="15.5"');
         const startY = (cell.y + 46) - ((rows.length - 1) * rowStep) / 2;
         rows.forEach((row, rIdx) => {
           const y = startY + rIdx * rowStep;
