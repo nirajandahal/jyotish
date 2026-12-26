@@ -539,27 +539,23 @@
 
     <!-- TAB 2: JANMA KUNDALI & INTERACTIVE NORTH INDIAN DIAMOND CHART -->
     <section id="panel-kundali" class="section-panel active">
-      <!-- Top About You Banner (Simple Mode) + Study Mode Takeaways Strip -->
-      <div id="kundali-about-top" class="simple-only"></div>
-      <div id="top-takeaways-strip" class="takeaways-strip study-only"></div>
-
       <div class="kundali-split">
         <!-- Left Column: Sticky Interactive SVG Chart & Legends -->
         <div class="chart-sticky-col">
           <div class="chart-wrapper">
             <div id="chart-sticky-varga-bar" class="chart-sticky-varga-bar" role="group" aria-label="Switch Chart Type"></div>
 
-            <div class="card-title" style="margin-bottom:8px;">
+            <div class="card-title" style="margin-bottom:4px;">
               <span id="chart-heading">D1 Lagna Kundali (North Indian)</span>
               <span class="badge badge-gold font-mono" id="chart-lagna-badge"></span>
             </div>
 
-            <div id="chart-varga-note" class="muted" style="font-size:0.78rem; line-height:1.42; margin-bottom:8px;"></div>
+            <div id="chart-varga-note" class="muted" style="font-size:0.74rem; line-height:1.35; margin-bottom:6px;"></div>
 
-            <div class="chart-top-controls" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <div class="chart-top-controls" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:6px;">
               <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Overlay Live Gochar (Transits)</button>
-                <button type="button" class="pill-btn" id="btn-clear-lock">Clear House Lock</button>
+                <button type="button" class="pill-btn study-only" id="btn-toggle-gochar">🛰️ Live Gochar</button>
+                <button type="button" class="pill-btn" id="btn-clear-lock">Clear Lock</button>
               </div>
               <div class="chart-style-toggle" role="group" aria-label="Chart Style">
                 <button type="button" class="cal-btn active" data-chart-style="north">North</button>
@@ -574,8 +570,15 @@
           </div>
         </div>
 
-        <!-- Right Column: Live House Reading Beside Chart + Simple/Study Interpretations -->
+        <!-- Right Column: Active Chart Lens Reading + About You + Live House Reading Beside Chart -->
         <div class="kundali-reading-col">
+          <!-- Dynamic Active Chart Lens Reading (Shows personalized human reading & clearly tags which chart is active) -->
+          <div id="kundali-active-varga-reading"></div>
+
+          <!-- About You Banner (Simple Mode) + Study Mode Takeaways Strip -->
+          <div id="kundali-about-top" class="simple-only"></div>
+          <div id="top-takeaways-strip" class="takeaways-strip study-only"></div>
+
           <!-- House Click-Lock Inspector Card (Right beside chart in BOTH Simple & Study Modes) -->
           <div id="house-lock-inspector" class="card" style="margin-bottom: 16px;"></div>
 

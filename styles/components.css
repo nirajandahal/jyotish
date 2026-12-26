@@ -2167,29 +2167,123 @@ body.drawer-open {
 }
 
 .chart-sticky-varga-bar {
-  display: none;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  gap: 5px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chart-sticky-varga-bar .pill-btn {
+  font-size: 0.72rem;
+  padding: 4px 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 @media (min-width: 1025px) {
   .chart-sticky-col {
     position: sticky;
-    top: 108px;
+    top: 94px;
     align-self: start;
   }
 
+  .chart-sticky-col .chart-wrapper {
+    padding: 10px 14px;
+  }
+
+  .chart-sticky-col .card-title {
+    font-size: 0.96rem;
+    margin-bottom: 3px;
+  }
+
+  .chart-sticky-col #chart-varga-note {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chart-sticky-col .pill-btn,
+  .chart-sticky-col .cal-btn {
+    padding: 3px 8px;
+    font-size: 0.72rem;
+  }
+
+  .chart-sticky-col .kundali-svg {
+    width: 100%;
+    max-height: clamp(290px, calc(100vh - 395px), 440px);
+    margin: 0 auto;
+  }
+
   .chart-sticky-varga-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border-subtle);
+    gap: 4px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
   }
 
   .chart-sticky-varga-bar .pill-btn {
-    font-size: 0.72rem;
-    padding: 4px 8px;
+    font-size: 0.7rem;
+    padding: 3px 7px;
   }
+}
+
+.legend-compact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.legend-compact-row .pill-btn {
+  padding: 4px 10px;
+  font-size: 0.74rem;
+}
+
+.legend-mini-dots {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.legend-mini-dots > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-details-toggle {
+  margin-top: 6px;
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 6px;
+}
+
+.legend-details-toggle > summary {
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legend-details-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+.legend-details-body {
+  margin-top: 8px;
 }
 
 .kundali-split .data-table {
@@ -5819,5 +5913,16 @@ body[data-entry="frontdoor"] .front-door-wrap {
     text-align: left;
     line-height: 1.35;
   }
+}
+
+.varga-source-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
 }
 
