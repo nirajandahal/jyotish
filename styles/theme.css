@@ -41,6 +41,17 @@
   --chart-house-hover: rgba(197, 139, 54, 0.09);
   --chart-house-locked: rgba(197, 139, 54, 0.16);
 
+  /* High-Contrast Planet Colors for Light Parchment Surfaces */
+  --planet-sun: #C2410C;
+  --planet-moon: #334155;
+  --planet-mars: #B91C1C;
+  --planet-mercury: #047857;
+  --planet-jupiter: #A16207;
+  --planet-venus: #BE185D;
+  --planet-saturn: #1D4ED8;
+  --planet-rahu: #6D28D9;
+  --planet-ketu: #9A3412;
+
   --shadow-card: 0 1px 2px rgba(36, 37, 34, 0.04), 0 6px 20px rgba(36, 37, 34, 0.025);
   --shadow-glow: 0 2px 10px rgba(197, 139, 54, 0.10);
   --header-bg: rgba(248, 246, 240, 0.92);
@@ -82,6 +93,17 @@
   --chart-fill: #171916;
   --chart-house-hover: rgba(212, 155, 69, 0.12);
   --chart-house-locked: rgba(212, 155, 69, 0.18);
+
+  /* Luminous Planet Colors for Temple Night Surfaces */
+  --planet-sun: #FB923C;
+  --planet-moon: #E2E8F0;
+  --planet-mars: #F87171;
+  --planet-mercury: #34D399;
+  --planet-jupiter: #FBBF24;
+  --planet-venus: #F472B6;
+  --planet-saturn: #60A5FA;
+  --planet-rahu: #A78BFA;
+  --planet-ketu: #FDBA74;
 
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
   --shadow-glow: 0 2px 12px rgba(212, 155, 69, 0.12);

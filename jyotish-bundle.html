@@ -61,6 +61,17 @@
   --chart-house-hover: rgba(197, 139, 54, 0.09);
   --chart-house-locked: rgba(197, 139, 54, 0.16);
 
+  /* High-Contrast Planet Colors for Light Parchment Surfaces */
+  --planet-sun: #C2410C;
+  --planet-moon: #334155;
+  --planet-mars: #B91C1C;
+  --planet-mercury: #047857;
+  --planet-jupiter: #A16207;
+  --planet-venus: #BE185D;
+  --planet-saturn: #1D4ED8;
+  --planet-rahu: #6D28D9;
+  --planet-ketu: #9A3412;
+
   --shadow-card: 0 1px 2px rgba(36, 37, 34, 0.04), 0 6px 20px rgba(36, 37, 34, 0.025);
   --shadow-glow: 0 2px 10px rgba(197, 139, 54, 0.10);
   --header-bg: rgba(248, 246, 240, 0.92);
@@ -102,6 +113,17 @@
   --chart-fill: #171916;
   --chart-house-hover: rgba(212, 155, 69, 0.12);
   --chart-house-locked: rgba(212, 155, 69, 0.18);
+
+  /* Luminous Planet Colors for Temple Night Surfaces */
+  --planet-sun: #FB923C;
+  --planet-moon: #E2E8F0;
+  --planet-mars: #F87171;
+  --planet-mercury: #34D399;
+  --planet-jupiter: #FBBF24;
+  --planet-venus: #F472B6;
+  --planet-saturn: #60A5FA;
+  --planet-rahu: #A78BFA;
+  --planet-ketu: #FDBA74;
 
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
   --shadow-glow: 0 2px 12px rgba(212, 155, 69, 0.12);
@@ -8494,7 +8516,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: 'Ruby (Manikya) — Wear ONLY if Sun is functional benefic/Yogakaraka and free from 6/8/12 affliction.',
       gemShort: 'Ruby (Manikya)', metal: 'Gold or Copper', wearDay: 'Sunday morning (Shukla Paksha)', rudraksha: '1-Mukhi or 12-Mukhi Rudraksha',
       upaya: 'Offer water (Arghya) to the rising Sun in a copper vessel; practice truthfulness, honor father/mentors, donate wheat or copper on Sundays.',
-      color: '#FF6B00'
+      color: 'var(--planet-sun)'
     },
     Moon: {
       id: 'Moon', sanskrit: 'Chandra', devanagari: 'चन्द्र', abbr: 'Mo', symbol: '☽',
@@ -8511,7 +8533,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: 'Natural Pearl (Moti) — Only if Moon is functional benefic; avoid if Moon rules 6th/8th/12th or creates Vish/Kemadruma intensification.',
       gemShort: 'Natural Pearl (Moti)', metal: 'Silver', wearDay: 'Monday morning (Shukla Paksha)', rudraksha: '2-Mukhi Rudraksha',
       upaya: 'Hydrate mindfully, meditate near calm water or moonlight, care for mother/elders, donate rice or milk on Mondays.',
-      color: '#E2E8F0'
+      color: 'var(--planet-moon)'
     },
     Mars: {
       id: 'Mars', sanskrit: 'Mangala / Kuja', devanagari: 'मङ्गल', abbr: 'Ma', symbol: '♂',
@@ -8528,7 +8550,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: 'Red Coral (Moonga) — Recommended primarily for Cancer, Leo, Aries, Scorpio, Sagittarius, Pisces Lagnas after checking 6/8/12.',
       gemShort: 'Red Coral (Moonga)', metal: 'Copper or Gold', wearDay: 'Tuesday morning', rudraksha: '3-Mukhi Rudraksha',
       upaya: 'Channel energy into physical discipline/sports, practice patience before speech, donate red lentils (masoor) on Tuesdays.',
-      color: '#EF4444'
+      color: 'var(--planet-mars)'
     },
     Mercury: {
       id: 'Mercury', sanskrit: 'Budha', devanagari: 'बुध', abbr: 'Me', symbol: '☿',
@@ -8545,7 +8567,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: 'Emerald (Panna) — Suitable for Taurus, Gemini, Virgo, Libra, Capricorn, Aquarius Lagnas when Mercury is well-placed.',
       gemShort: 'Emerald (Panna)', metal: 'Gold or Silver', wearDay: 'Wednesday morning', rudraksha: '4-Mukhi Rudraksha',
       upaya: 'Practice clear honest speech, study scriptures/logic, feed green fodder or support students on Wednesdays.',
-      color: '#10B981'
+      color: 'var(--planet-mercury)'
     },
     Jupiter: {
       id: 'Jupiter', sanskrit: 'Guru / Brihaspati', devanagari: 'बृहस्पति', abbr: 'Ju', symbol: '♃',
@@ -8562,7 +8584,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: 'Yellow Sapphire (Pukhraj) — Generally safe for Aries, Cancer, Leo, Scorpio, Sagittarius, Pisces Lagnas; verify Maraka/Dusthana lordship.',
       gemShort: 'Yellow Sapphire (Pukhraj)', metal: 'Gold', wearDay: 'Thursday morning', rudraksha: '5-Mukhi Rudraksha',
       upaya: 'Respect teachers & elders, study philosophy/ethics, donate turmeric, books, or yellow food on Thursdays.',
-      color: '#FBBF24'
+      color: 'var(--planet-jupiter)'
     },
     Venus: {
       id: 'Venus', sanskrit: 'Shukra', devanagari: 'शुक्र', abbr: 'Ve', symbol: '♀',
@@ -8579,7 +8601,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: 'Diamond or White Sapphire (Heera / Safed Pukhraj) — Powerful for Taurus, Gemini, Virgo, Libra, Capricorn, Aquarius Lagnas.',
       gemShort: 'Diamond / White Sapphire (Heera)', metal: 'Silver or Platinum', wearDay: 'Friday morning', rudraksha: '6-Mukhi Rudraksha',
       upaya: 'Cultivate harmony, artistic beauty, clean surroundings, and mutual respect in relationships; donate white sweets or clothes on Fridays.',
-      color: '#F472B6'
+      color: 'var(--planet-venus)'
     },
     Saturn: {
       id: 'Saturn', sanskrit: 'Shani', devanagari: 'शनि', abbr: 'Sa', symbol: '♄',
@@ -8596,7 +8618,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: 'Blue Sapphire (Neelam) — CAUTION: Never wear without trial and verifying Saturn is Yogakaraka (Taurus/Libra) or strong Own-Sign benefic.',
       gemShort: 'Blue Sapphire (Neelam — trial required)', metal: 'Silver or Panchdhatu', wearDay: 'Saturday evening', rudraksha: '7-Mukhi or 14-Mukhi Rudraksha',
       upaya: 'Practice unwavering patience, ethical labor, service to elders and working-class people, donate black sesame or oil on Saturdays.',
-      color: '#60A5FA'
+      color: 'var(--planet-saturn)'
     },
     Rahu: {
       id: 'Rahu', sanskrit: 'Rahu (North Node)', devanagari: 'राहु', abbr: 'Ra', symbol: '☊',
@@ -8613,7 +8635,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: 'Hessonite (Gomed) — CAUTION: Only under expert guidance when Rahu sits in favorable Kendra/Trikona/Upachaya signs.',
       gemShort: 'Hessonite (Gomed)', metal: 'Silver or Panchdhatu', wearDay: 'Saturday evening', rudraksha: '8-Mukhi Rudraksha',
       upaya: 'Ground scattered desires through meditation, avoid shortcuts/deception, maintain digital/mental hygiene, feed stray dogs or birds.',
-      color: '#A78BFA'
+      color: 'var(--planet-rahu)'
     },
     Ketu: {
       id: 'Ketu', sanskrit: 'Ketu (South Node)', devanagari: 'केतु', abbr: 'Ke', symbol: '☋',
@@ -8630,7 +8652,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       gemstone: "Cat's Eye (Lehsunia) — CAUTION: High potency; consult thoroughly before wearing.",
       gemShort: "Cat's Eye (Lehsunia)", metal: 'Silver or Gold', wearDay: 'Tuesday or Thursday morning', rudraksha: '9-Mukhi Rudraksha',
       upaya: 'Cultivate selfless service, contemplative mindfulness, let go of rigid ego-attachments, honor spiritual teachers.',
-      color: '#FB923C'
+      color: 'var(--planet-ketu)'
     }
   };
 
@@ -12186,6 +12208,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       const ep = planets[pid];
       ep.aspectedHouses.forEach((targetH) => {
         const offset = ((targetH - ep.d1House + 12) % 12) + 1;
+        const dr = buildDrishtiReading(ep, targetH, houseResidents[targetH]);
         const aspObj = {
           fromPlanet: pid,
           fromHouse: ep.d1House,
@@ -12197,7 +12220,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
           aspectCategory: ep.aspectCategory,
           color: ep.aspectColor,
           aspectColor: ep.aspectColor,
-          meaning: buildDrishtiReading(ep, targetH, houseResidents[targetH])
+          chemistryBadge: dr.chemistryBadge,
+          meaning: dr.plainReading,
+          studyMeaning: dr.studyReading
         };
         houseAspects[targetH].push(aspObj);
         houseOutgoing[ep.d1House].push(aspObj);
@@ -20716,7 +20741,13 @@ body[data-entry="frontdoor"] .front-door-wrap {
         `;
 
       const aspectsHtml = selH.incomingAspects.length
-        ? selH.incomingAspects.map((a) => `<li><strong>${esc(a.fromPlanet)} from House ${a.fromHouse} (${esc(a.offsetShort)}):</strong> ${esc(a.meaning)}</li>`).join('')
+        ? selH.incomingAspects.map((a) => {
+            const mText = typeof a.meaning === 'string'
+              ? a.meaning
+              : (a.meaning && (a.meaning.plainReading || a.meaning.studyReading)) || `${a.fromPlanet} aspects House ${selH.house} from House ${a.fromHouse}.`;
+            const badge = a.chemistryBadge ? ` <span class="badge badge-neutral" style="font-size:0.68rem;">${esc(a.chemistryBadge)}</span>` : '';
+            return `<li><strong>${esc(a.fromPlanet)} from House ${a.fromHouse} (${esc(a.offsetShort)}):</strong>${badge} ${esc(mText)}</li>`;
+          }).join('')
         : '';
 
       // Store formatted Instagram / Social Post caption text safely on button
@@ -20811,10 +20842,17 @@ body[data-entry="frontdoor"] .front-door-wrap {
               </div>
               <div id="lab-kundali-svg"></div>
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px;">
-                <span class="muted" style="font-size:0.77rem;">Tap any house in the chart to read its full breakdown below.</span>
+                <span class="muted" style="font-size:0.77rem;">${activePlacements.length === 0 ? 'Assign any planet to House 1–12 on the left to build a custom Kundali, then tap a house to read it.' : 'Tap any house in the chart to read its full breakdown below.'}</span>
                 ${labKundali.yogas.length ? `<span class="badge badge-saffron">${labKundali.yogas.length} Yoga(s): ${esc(labKundali.yogas.map((y) => y.name).slice(0, 2).join(', '))}</span>` : ''}
               </div>
             </div>
+
+            ${activePlacements.length === 0 ? `
+              <div class="lab-post-hook" style="margin-bottom:16px;">
+                <strong style="font-size:0.98rem;">Create Your Practice Kundali by Assigning Planets to Houses</strong>
+                <p class="lab-essay-p" style="margin-top:4px;">Start fresh: pick your <strong>Lagna (Rising Sign)</strong> on the left and assign 1 to 9 planets into Houses <code>H1–H12</code> to test placements, conjunctions, and Yoga combinations—or tap any <strong>Famous Yoga Preset</strong> or <strong>Copy My Chart</strong> to experiment right away.</p>
+              </div>
+            ` : ''}
 
             <div class="card" style="padding:20px 22px; margin-bottom:16px;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
@@ -25138,17 +25176,17 @@ body[data-entry="frontdoor"] .front-door-wrap {
     learnSandbox: {
       lagnaSign: 0,
       chartStyle: 'north',
-      lockedHouse: 10,
+      lockedHouse: 1,
       placements: {
-        Sun: { house: 1, retro: false, combust: false },
-        Moon: { house: 10, retro: false, combust: false },
-        Mars: { house: 4, retro: false, combust: false },
-        Mercury: { house: 1, retro: false, combust: false },
-        Jupiter: { house: 10, retro: false, combust: false },
-        Venus: { house: 2, retro: false, combust: false },
-        Saturn: { house: 10, retro: false, combust: false },
-        Rahu: { house: 10, retro: false, combust: false },
-        Ketu: { house: 4, retro: false, combust: false }
+        Sun: { house: 0, retro: false, combust: false },
+        Moon: { house: 0, retro: false, combust: false },
+        Mars: { house: 0, retro: false, combust: false },
+        Mercury: { house: 0, retro: false, combust: false },
+        Jupiter: { house: 0, retro: false, combust: false },
+        Venus: { house: 0, retro: false, combust: false },
+        Saturn: { house: 0, retro: false, combust: false },
+        Rahu: { house: 0, retro: false, combust: false },
+        Ketu: { house: 0, retro: false, combust: false }
       }
     },
     calendarMode: 'ad',

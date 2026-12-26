@@ -3122,7 +3122,13 @@
         `;
 
       const aspectsHtml = selH.incomingAspects.length
-        ? selH.incomingAspects.map((a) => `<li><strong>${esc(a.fromPlanet)} from House ${a.fromHouse} (${esc(a.offsetShort)}):</strong> ${esc(a.meaning)}</li>`).join('')
+        ? selH.incomingAspects.map((a) => {
+            const mText = typeof a.meaning === 'string'
+              ? a.meaning
+              : (a.meaning && (a.meaning.plainReading || a.meaning.studyReading)) || `${a.fromPlanet} aspects House ${selH.house} from House ${a.fromHouse}.`;
+            const badge = a.chemistryBadge ? ` <span class="badge badge-neutral" style="font-size:0.68rem;">${esc(a.chemistryBadge)}</span>` : '';
+            return `<li><strong>${esc(a.fromPlanet)} from House ${a.fromHouse} (${esc(a.offsetShort)}):</strong>${badge} ${esc(mText)}</li>`;
+          }).join('')
         : '';
 
       // Store formatted Instagram / Social Post caption text safely on button
@@ -3217,10 +3223,17 @@
               </div>
               <div id="lab-kundali-svg"></div>
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px;">
-                <span class="muted" style="font-size:0.77rem;">Tap any house in the chart to read its full breakdown below.</span>
+                <span class="muted" style="font-size:0.77rem;">${activePlacements.length === 0 ? 'Assign any planet to House 1–12 on the left to build a custom Kundali, then tap a house to read it.' : 'Tap any house in the chart to read its full breakdown below.'}</span>
                 ${labKundali.yogas.length ? `<span class="badge badge-saffron">${labKundali.yogas.length} Yoga(s): ${esc(labKundali.yogas.map((y) => y.name).slice(0, 2).join(', '))}</span>` : ''}
               </div>
             </div>
+
+            ${activePlacements.length === 0 ? `
+              <div class="lab-post-hook" style="margin-bottom:16px;">
+                <strong style="font-size:0.98rem;">Create Your Practice Kundali by Assigning Planets to Houses</strong>
+                <p class="lab-essay-p" style="margin-top:4px;">Start fresh: pick your <strong>Lagna (Rising Sign)</strong> on the left and assign 1 to 9 planets into Houses <code>H1–H12</code> to test placements, conjunctions, and Yoga combinations—or tap any <strong>Famous Yoga Preset</strong> or <strong>Copy My Chart</strong> to experiment right away.</p>
+              </div>
+            ` : ''}
 
             <div class="card" style="padding:20px 22px; margin-bottom:16px;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">

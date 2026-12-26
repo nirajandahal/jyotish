@@ -2319,6 +2319,7 @@
       const ep = planets[pid];
       ep.aspectedHouses.forEach((targetH) => {
         const offset = ((targetH - ep.d1House + 12) % 12) + 1;
+        const dr = buildDrishtiReading(ep, targetH, houseResidents[targetH]);
         const aspObj = {
           fromPlanet: pid,
           fromHouse: ep.d1House,
@@ -2330,7 +2331,9 @@
           aspectCategory: ep.aspectCategory,
           color: ep.aspectColor,
           aspectColor: ep.aspectColor,
-          meaning: buildDrishtiReading(ep, targetH, houseResidents[targetH])
+          chemistryBadge: dr.chemistryBadge,
+          meaning: dr.plainReading,
+          studyMeaning: dr.studyReading
         };
         houseAspects[targetH].push(aspObj);
         houseOutgoing[ep.d1House].push(aspObj);

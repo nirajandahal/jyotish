@@ -219,17 +219,17 @@
     learnSandbox: {
       lagnaSign: 0,
       chartStyle: 'north',
-      lockedHouse: 10,
+      lockedHouse: 1,
       placements: {
-        Sun: { house: 1, retro: false, combust: false },
-        Moon: { house: 10, retro: false, combust: false },
-        Mars: { house: 4, retro: false, combust: false },
-        Mercury: { house: 1, retro: false, combust: false },
-        Jupiter: { house: 10, retro: false, combust: false },
-        Venus: { house: 2, retro: false, combust: false },
-        Saturn: { house: 10, retro: false, combust: false },
-        Rahu: { house: 10, retro: false, combust: false },
-        Ketu: { house: 4, retro: false, combust: false }
+        Sun: { house: 0, retro: false, combust: false },
+        Moon: { house: 0, retro: false, combust: false },
+        Mars: { house: 0, retro: false, combust: false },
+        Mercury: { house: 0, retro: false, combust: false },
+        Jupiter: { house: 0, retro: false, combust: false },
+        Venus: { house: 0, retro: false, combust: false },
+        Saturn: { house: 0, retro: false, combust: false },
+        Rahu: { house: 0, retro: false, combust: false },
+        Ketu: { house: 0, retro: false, combust: false }
       }
     },
     calendarMode: 'ad',

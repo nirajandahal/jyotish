@@ -132,7 +132,7 @@
       gemstone: 'Ruby (Manikya) — Wear ONLY if Sun is functional benefic/Yogakaraka and free from 6/8/12 affliction.',
       gemShort: 'Ruby (Manikya)', metal: 'Gold or Copper', wearDay: 'Sunday morning (Shukla Paksha)', rudraksha: '1-Mukhi or 12-Mukhi Rudraksha',
       upaya: 'Offer water (Arghya) to the rising Sun in a copper vessel; practice truthfulness, honor father/mentors, donate wheat or copper on Sundays.',
-      color: '#FF6B00'
+      color: 'var(--planet-sun)'
     },
     Moon: {
       id: 'Moon', sanskrit: 'Chandra', devanagari: 'चन्द्र', abbr: 'Mo', symbol: '☽',
@@ -149,7 +149,7 @@
       gemstone: 'Natural Pearl (Moti) — Only if Moon is functional benefic; avoid if Moon rules 6th/8th/12th or creates Vish/Kemadruma intensification.',
       gemShort: 'Natural Pearl (Moti)', metal: 'Silver', wearDay: 'Monday morning (Shukla Paksha)', rudraksha: '2-Mukhi Rudraksha',
       upaya: 'Hydrate mindfully, meditate near calm water or moonlight, care for mother/elders, donate rice or milk on Mondays.',
-      color: '#E2E8F0'
+      color: 'var(--planet-moon)'
     },
     Mars: {
       id: 'Mars', sanskrit: 'Mangala / Kuja', devanagari: 'मङ्गल', abbr: 'Ma', symbol: '♂',
@@ -166,7 +166,7 @@
       gemstone: 'Red Coral (Moonga) — Recommended primarily for Cancer, Leo, Aries, Scorpio, Sagittarius, Pisces Lagnas after checking 6/8/12.',
       gemShort: 'Red Coral (Moonga)', metal: 'Copper or Gold', wearDay: 'Tuesday morning', rudraksha: '3-Mukhi Rudraksha',
       upaya: 'Channel energy into physical discipline/sports, practice patience before speech, donate red lentils (masoor) on Tuesdays.',
-      color: '#EF4444'
+      color: 'var(--planet-mars)'
     },
     Mercury: {
       id: 'Mercury', sanskrit: 'Budha', devanagari: 'बुध', abbr: 'Me', symbol: '☿',
@@ -183,7 +183,7 @@
       gemstone: 'Emerald (Panna) — Suitable for Taurus, Gemini, Virgo, Libra, Capricorn, Aquarius Lagnas when Mercury is well-placed.',
       gemShort: 'Emerald (Panna)', metal: 'Gold or Silver', wearDay: 'Wednesday morning', rudraksha: '4-Mukhi Rudraksha',
       upaya: 'Practice clear honest speech, study scriptures/logic, feed green fodder or support students on Wednesdays.',
-      color: '#10B981'
+      color: 'var(--planet-mercury)'
     },
     Jupiter: {
       id: 'Jupiter', sanskrit: 'Guru / Brihaspati', devanagari: 'बृहस्पति', abbr: 'Ju', symbol: '♃',
@@ -200,7 +200,7 @@
       gemstone: 'Yellow Sapphire (Pukhraj) — Generally safe for Aries, Cancer, Leo, Scorpio, Sagittarius, Pisces Lagnas; verify Maraka/Dusthana lordship.',
       gemShort: 'Yellow Sapphire (Pukhraj)', metal: 'Gold', wearDay: 'Thursday morning', rudraksha: '5-Mukhi Rudraksha',
       upaya: 'Respect teachers & elders, study philosophy/ethics, donate turmeric, books, or yellow food on Thursdays.',
-      color: '#FBBF24'
+      color: 'var(--planet-jupiter)'
     },
     Venus: {
       id: 'Venus', sanskrit: 'Shukra', devanagari: 'शुक्र', abbr: 'Ve', symbol: '♀',
@@ -217,7 +217,7 @@
       gemstone: 'Diamond or White Sapphire (Heera / Safed Pukhraj) — Powerful for Taurus, Gemini, Virgo, Libra, Capricorn, Aquarius Lagnas.',
       gemShort: 'Diamond / White Sapphire (Heera)', metal: 'Silver or Platinum', wearDay: 'Friday morning', rudraksha: '6-Mukhi Rudraksha',
       upaya: 'Cultivate harmony, artistic beauty, clean surroundings, and mutual respect in relationships; donate white sweets or clothes on Fridays.',
-      color: '#F472B6'
+      color: 'var(--planet-venus)'
     },
     Saturn: {
       id: 'Saturn', sanskrit: 'Shani', devanagari: 'शनि', abbr: 'Sa', symbol: '♄',
@@ -234,7 +234,7 @@
       gemstone: 'Blue Sapphire (Neelam) — CAUTION: Never wear without trial and verifying Saturn is Yogakaraka (Taurus/Libra) or strong Own-Sign benefic.',
       gemShort: 'Blue Sapphire (Neelam — trial required)', metal: 'Silver or Panchdhatu', wearDay: 'Saturday evening', rudraksha: '7-Mukhi or 14-Mukhi Rudraksha',
       upaya: 'Practice unwavering patience, ethical labor, service to elders and working-class people, donate black sesame or oil on Saturdays.',
-      color: '#60A5FA'
+      color: 'var(--planet-saturn)'
     },
     Rahu: {
       id: 'Rahu', sanskrit: 'Rahu (North Node)', devanagari: 'राहु', abbr: 'Ra', symbol: '☊',
@@ -251,7 +251,7 @@
       gemstone: 'Hessonite (Gomed) — CAUTION: Only under expert guidance when Rahu sits in favorable Kendra/Trikona/Upachaya signs.',
       gemShort: 'Hessonite (Gomed)', metal: 'Silver or Panchdhatu', wearDay: 'Saturday evening', rudraksha: '8-Mukhi Rudraksha',
       upaya: 'Ground scattered desires through meditation, avoid shortcuts/deception, maintain digital/mental hygiene, feed stray dogs or birds.',
-      color: '#A78BFA'
+      color: 'var(--planet-rahu)'
     },
     Ketu: {
       id: 'Ketu', sanskrit: 'Ketu (South Node)', devanagari: 'केतु', abbr: 'Ke', symbol: '☋',
@@ -268,7 +268,7 @@
       gemstone: "Cat's Eye (Lehsunia) — CAUTION: High potency; consult thoroughly before wearing.",
       gemShort: "Cat's Eye (Lehsunia)", metal: 'Silver or Gold', wearDay: 'Tuesday or Thursday morning', rudraksha: '9-Mukhi Rudraksha',
       upaya: 'Cultivate selfless service, contemplative mindfulness, let go of rigid ego-attachments, honor spiritual teachers.',
-      color: '#FB923C'
+      color: 'var(--planet-ketu)'
     }
   };
 
