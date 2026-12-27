@@ -956,6 +956,304 @@
   }
 
   /**
+   * Calm, "Stars Get Me"-Inspired Editorial First Reading ("Your Life So Far")
+   * Sticky minimal left jump-nav (desktop) / compact pill bar (mobile) + 5 clean editorial sections.
+   */
+  function renderEditorialReadingHtml(state, extras = {}) {
+    const data = buildLifeStoryData(state);
+    const reflections = loadReflections();
+    const timelinePeriods = data.timelinePeriods;
+    const activeTlKey = state.storyTimelineKey || (timelinePeriods.find((p) => p.status === 'current') || timelinePeriods[0]).key;
+    const selectedTl = timelinePeriods.find((p) => p.key === activeTlKey) || timelinePeriods[0];
+    const openFaqId = state.storyFaqId || data.qaItems[0].id;
+    const activePast = data.pastChapters.slice(-5);
+    const yearOutlook = (state.timeframeOutlook && state.timeframeOutlook.year) || null;
+    const activeJump = state.sgmActiveJump || 'sgm-overview';
+
+    const triadHeadline = data.isUnk
+      ? `${data.moonP.rashi.english} Moon & ${data.moonP.nakshatra.id} Nakshatra, paired with a ${data.sunP.rashi.english} core.`
+      : `${data.lagna.rashi.english} Rising with a ${data.moonP.rashi.english} Moon in ${data.moonP.nakshatra.id} Nakshatra.`;
+
+    const triadSubNote = data.isUnk
+      ? `In plain terms: your instincts feel deeply ${data.moonP.rashi.traits.split(',').slice(0, 2).join(' and ').toLowerCase()}, while your ${data.sunP.rashi.english} Sun brings ${data.sunP.rashi.traits.split(',')[0].toLowerCase()} purpose.`
+      : `In plain terms: you meet the world with ${data.lagna.rashi.traits.split(',').slice(0, 2).join(' and ').toLowerCase()} composure, process life emotionally like a ${data.moonP.rashi.english} Moon, and carry the natural rhythm of ${data.moonP.nakshatra.id}.`;
+
+    const varshaHtml = yearOutlook ? `
+      <div class="sgm-varshaphal-box">
+        <div class="sgm-varsha-head">
+          <div>
+            <div class="ls-chapter-kicker">THIS YEAR (${esc(String(yearOutlook.targetYear))}) · VARSHAPHAL ANNUAL FOCUS</div>
+            <h4 class="font-vedic" style="margin:2px 0 4px; font-size:1.18rem;">${esc(yearOutlook.moodLabel || `Solar Return Year ${yearOutlook.targetYear}`)}</h4>
+          </div>
+          <span class="badge badge-gold font-mono" style="font-size:0.72rem;">${data.isUnk ? 'Moon-Referenced Year' : `${esc(yearOutlook.varshaLagna.english)} Annual Ascendant`}</span>
+        </div>
+        <p class="ls-narrative-p" style="margin:6px 0;">
+          ${data.isUnk
+            ? `Even with an approximate birth time, your active ${esc(data.md.planet)}–${esc(data.ad.planet)} timing this year emphasizes steady grounding and realistic milestones.`
+            : `Your ${esc(String(yearOutlook.targetYear))} solar-return chart activates House ${yearOutlook.munthaHouse} (${esc(yearOutlook.powerFocus || houseDomainShort(yearOutlook.munthaHouse))}), led by Year Lord <strong>${esc(yearOutlook.varshesh)}</strong>. ${esc(yearOutlook.munthaMeaning)}`}
+        </p>
+        ${yearOutlook.cautionNote ? `<p class="muted" style="margin:6px 0 0; font-size:0.84rem; line-height:1.55;"><strong>Practical Watchout:</strong> ${esc(yearOutlook.cautionNote)}</p>` : ''}
+      </div>
+    ` : '';
+
+    return `
+      <div class="sgm-editorial-shell" id="your-life-story-article">
+        <!-- STICKY MINIMAL LEFT JUMP-NAV (DESKTOP) / COMPACT PILL BAR (MOBILE) -->
+        <aside class="sgm-nav-col" aria-label="Reading Sections">
+          <nav class="sgm-jump-nav">
+            <div class="sgm-nav-eyebrow">Your Reading</div>
+            <a href="#sgm-overview" class="sgm-jump-link ${activeJump === 'sgm-overview' ? 'active' : ''}" data-sgm-jump="sgm-overview">Overview</a>
+            <a href="#sgm-past-years" class="sgm-jump-link ${activeJump === 'sgm-past-years' ? 'active' : ''}" data-sgm-jump="sgm-past-years">Past Years</a>
+            <a href="#sgm-right-now" class="sgm-jump-link ${activeJump === 'sgm-right-now' ? 'active' : ''}" data-sgm-jump="sgm-right-now">Right Now</a>
+            <a href="#sgm-whats-ahead" class="sgm-jump-link ${activeJump === 'sgm-whats-ahead' ? 'active' : ''}" data-sgm-jump="sgm-whats-ahead">What’s Ahead</a>
+            <a href="#sgm-full-chart-tools" class="sgm-jump-link ${activeJump === 'sgm-full-chart-tools' ? 'active' : ''}" data-sgm-jump="sgm-full-chart-tools">Full Chart &amp; Tools</a>
+          </nav>
+        </aside>
+
+        <!-- CALM, SPACIOUS EDITORIAL ARTICLE -->
+        <article class="sgm-article-col ls-document" aria-label="Your Life So Far Editorial Reading">
+          <!-- 1. OVERVIEW / OPENING HEADLINE -->
+          <section class="sgm-section ls-chapter" id="sgm-overview">
+            <div class="ls-chapter-kicker">01 · OVERVIEW</div>
+            <h2 class="font-vedic sgm-opening-headline">${esc(data.displayName)}: ${esc(triadHeadline)}</h2>
+            <p class="sgm-opening-sub">${esc(triadSubNote)}</p>
+
+            <div class="sgm-triad-bar">
+              <div class="sgm-triad-cell">
+                <span>${data.isUnk ? 'Sun Sign (Surya)' : 'Ascendant (Lagna)'}</span>
+                <strong>${data.isUnk ? `${data.sunP.rashi.symbol} ${esc(data.sunP.rashi.english)}` : `${data.lagna.rashi.symbol} ${esc(data.lagna.rashi.english)}`}</strong>
+              </div>
+              <div class="sgm-triad-cell">
+                <span>Moon Sign (Rashi)</span>
+                <strong>${data.moonP.rashi.symbol} ${esc(data.moonP.rashi.english)}</strong>
+              </div>
+              <div class="sgm-triad-cell">
+                <span>Janma Nakshatra</span>
+                <strong>${esc(data.moonP.nakshatra.id)} · Pada ${data.moonP.pada}</strong>
+              </div>
+            </div>
+
+            ${data.isUnk ? `
+              <div class="unknown-time-notice">
+                <strong>Birth Time Unknown — Transparent Mode:</strong> Your Moon sign (<strong>${esc(data.moonP.rashi.english)}</strong>), Nakshatra (<strong>${esc(data.moonP.nakshatra.id)}</strong>), planetary positions, and Dasha chapter timeline remain dependable. House cusps and Rising Sign (Ascendant) are treated as approximate rather than guessed.
+              </div>
+            ` : ''}
+
+            <div class="ls-prose-list" style="margin-top:8px;">
+              ${data.ch1Subsections.map((sub, i) => `
+                <div class="ls-prose-block">
+                  <h4 class="ls-sub-heading">${esc(sub.title)}</h4>
+                  <p class="ls-narrative-p">${esc(sub.text)}</p>
+                  ${renderWhyToggleHtml(`ch1_${i}`, sub.simpleWhy, sub.panditWhy, state)}
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 2. PAST YEARS TIMELINE (DASHA VERIFICATION) -->
+          <section class="sgm-section ls-chapter" id="sgm-past-years">
+            <div class="ls-chapter-kicker">02 · PAST YEARS · DASHA VERIFICATION</div>
+            <h3 class="font-vedic ls-chapter-title">Your past years — does this sound like your life?</h3>
+            <p class="ls-chapter-intro">
+              Before looking ahead, check your completed planetary chapters (<em>Mahadashas</em>) against your lived experience. Each span marks a distinct multi-year season rooted in your Moon’s birth Nakshatra. <em>Shared as traditional interpretation rather than claimed biography.</em>
+            </p>
+            ${activePast.length ? `
+              <div class="ls-past-stream">
+                ${activePast.map((ch, idx) => `
+                  <div class="ls-past-entry">
+                    <div class="ls-past-meta">
+                      <span class="badge badge-neutral font-mono" style="font-size:0.74rem;">${esc(ch.range)}</span>
+                      <strong>${esc(ch.planet)} Era</strong>
+                      <span class="muted" style="font-size:0.76rem;">${esc(ch.badge)}</span>
+                    </div>
+                    <p class="ls-narrative-p">${esc(ch.narrative)}</p>
+                    ${renderWhyToggleHtml(`past_${idx}`, ch.simpleWhy, ch.panditWhy, state)}
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <p class="ls-narrative-p">You are still within your opening birth chapter (${esc(data.md.planet)} Era, ${esc(data.md.startLabel)}–${esc(data.md.endLabel)}), so the clearest verification sits directly in your present chapter below.</p>
+            `}
+
+            <div style="margin-top:8px;">
+              ${renderResonanceCardHtml(
+                `personality_${data.moonP.rashi.id}`,
+                'Verification Check: Does this past timeline sound like you?',
+                'Optional — saved strictly on your device to help track which themes resonated.',
+                reflections
+              )}
+            </div>
+          </section>
+
+          <!-- 3. RIGHT NOW & THIS YEAR -->
+          <section class="sgm-section ls-chapter ls-chapter-current" id="sgm-right-now">
+            <div class="ls-current-banner">
+              <div>
+                <div class="ls-chapter-kicker">03 · RIGHT NOW &amp; THIS YEAR</div>
+                <h3 class="font-vedic ls-chapter-title" style="margin-bottom:2px;">${esc(data.md.planet)} Chapter · ${esc(data.ad.planet)} Season</h3>
+              </div>
+              <div class="ls-current-dates font-mono">
+                <span>Main Chapter: ${esc(data.currentChapter.mdRange)}</span>
+                <span>Sub-Period: ${esc(data.currentChapter.adRange)}</span>
+              </div>
+            </div>
+            <p class="ls-current-lead">${esc(data.currentChapter.summaryLead)}</p>
+            ${data.currentChapter.paragraphs.map((p) => `<p class="ls-narrative-p">${esc(p)}</p>`).join('')}
+            ${renderWhyToggleHtml('current_ch3', data.currentChapter.simpleWhy, data.currentChapter.panditWhy, state)}
+
+            ${varshaHtml}
+
+            <div style="margin-top:6px;">
+              ${renderResonanceCardHtml(
+                `current_${data.md.planet}_${data.ad.planet}`,
+                `Present Chapter Check (${data.md.planet}–${data.ad.planet})`,
+                'How closely does Right Now mirror what is unfolding in your life?',
+                reflections
+              )}
+            </div>
+          </section>
+
+          <!-- 4. WHAT'S AHEAD -->
+          <section class="sgm-section ls-chapter" id="sgm-whats-ahead">
+            <div class="ls-chapter-kicker">04 · WHAT’S AHEAD</div>
+            <h3 class="font-vedic ls-chapter-title">Upcoming seasons &amp; transitions ahead</h3>
+            <p class="ls-chapter-intro">
+              Planetary periods act like shifting weather—showing what themes come into focus next so you can prepare rather than guess.
+            </p>
+            <div class="ls-past-stream">
+              ${data.upcomingChapters.map((up, idx) => `
+                <div class="ls-past-entry">
+                  <div class="ls-past-meta">
+                    <span class="badge badge-saffron font-mono" style="font-size:0.74rem;">${esc(up.range)}</span>
+                    <strong>${esc(up.planet)}</strong>
+                    <span class="muted" style="font-size:0.76rem;">${esc(up.kind)}</span>
+                  </div>
+                  <p class="ls-narrative-p">${esc(up.narrative)}</p>
+                  ${renderWhyToggleHtml(`up_${idx}`, up.simpleWhy, up.panditWhy, state)}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="ls-year-circle-box" style="margin-top:8px;">
+              <div class="ls-chapter-kicker">HORIZON SCAN · YEAR TO WATCH: ${esc(data.standoutYear.yearLabel)}</div>
+              <h4 class="ls-sub-heading" style="color:var(--saffron); margin:2px 0 6px;">${esc(data.standoutYear.headline)}</h4>
+              <p class="ls-narrative-p">${esc(data.standoutYear.narrative)}</p>
+              ${renderWhyToggleHtml('standout_yr', data.standoutYear.simpleWhy, data.standoutYear.panditWhy, state)}
+            </div>
+
+            <!-- Interactive 120-Year Timeline -->
+            <div style="margin-top:12px;">
+              <h4 class="ls-sub-heading">Interactive Life Timeline (Tap any chapter)</h4>
+              <div class="ls-timeline-track" role="tablist" aria-label="Life Story Planetary Timeline">
+                ${timelinePeriods.map((tl) => `
+                  <button type="button"
+                    class="ls-tl-node ${tl.status} ${selectedTl.key === tl.key ? 'selected' : ''}"
+                    data-ls-tl-key="${esc(tl.key)}"
+                    aria-selected="${selectedTl.key === tl.key ? 'true' : 'false'}">
+                    <span class="ls-tl-badge">${tl.status === 'current' ? 'NOW' : (tl.status === 'past' ? 'PAST' : 'NEXT')}</span>
+                    <strong class="ls-tl-planet">${esc(tl.planet)}</strong>
+                    <span class="ls-tl-dates font-mono">${esc(tl.startLabel.split(' ').slice(-1)[0])}–${esc(tl.endLabel.split(' ').slice(-1)[0])}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="ls-tl-detail-panel" aria-live="polite">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                  <div>
+                    <span class="badge ${selectedTl.status === 'current' ? 'badge-saffron' : 'badge-neutral'}" style="font-size:0.7rem;">${esc(selectedTl.status.toUpperCase())} CHAPTER</span>
+                    <strong style="font-size:1.05rem; margin-left:6px;">${esc(selectedTl.planet)} Mahadasha</strong>
+                  </div>
+                  <span class="font-mono muted" style="font-size:0.8rem;">${esc(selectedTl.startLabel)} — ${esc(selectedTl.endLabel)} (${selectedTl.years.toFixed(1)} yrs)</span>
+                </div>
+                <p class="ls-narrative-p" style="margin:6px 0;">${esc(selectedTl.narrative)}</p>
+                ${selectedTl.highlightSubLabel ? `<div class="muted" style="font-size:0.82rem; margin-bottom:6px;"><strong>Notable Sub-Phase:</strong> ${esc(selectedTl.highlightSubLabel)}</div>` : ''}
+                ${renderWhyToggleHtml(`tl_${selectedTl.key}`, selectedTl.simpleWhy, selectedTl.panditWhy, state)}
+              </div>
+            </div>
+
+            <!-- Chart-Grounded Ask About This -->
+            <div style="margin-top:12px;">
+              <h4 class="ls-sub-heading">Questions Connected Directly to Your Chart</h4>
+              <div class="ls-qa-list">
+                ${data.qaItems.map((item) => `
+                  <div class="ls-qa-item ${openFaqId === item.id ? 'open' : ''}">
+                    <button type="button" class="ls-qa-trigger" data-ls-qa-id="${esc(item.id)}" aria-expanded="${openFaqId === item.id ? 'true' : 'false'}">
+                      <span>${esc(item.q)}</span>
+                      <span class="ls-why-chevron">${openFaqId === item.id ? '−' : '+'}</span>
+                    </button>
+                    ${openFaqId === item.id ? `
+                      <div class="ls-qa-body">
+                        <p class="ls-narrative-p" style="margin:0 0 8px;">${esc(item.a)}</p>
+                        <div class="font-mono muted" style="font-size:0.75rem;">Calculated Basis: ${esc(item.basis)}</div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. FULL CHART, LIFE DIMENSIONS & BRIDGE TO DEEP TOOLS -->
+          <section class="sgm-section ls-chapter" id="sgm-full-chart-tools">
+            <div class="ls-chapter-kicker">05 · FULL CHART &amp; TOOLS</div>
+            <h3 class="font-vedic ls-chapter-title">Your Birth Chart, Life Areas &amp; Deep Workbench</h3>
+
+            ${extras.chartCardHtml || ''}
+
+            <div style="margin-top:10px;">
+              <h4 class="ls-sub-heading">Six Dimensions of Your Chart</h4>
+              <div class="ls-dimensions-grid">
+                ${data.dimensions.map((dim) => `
+                  <div class="ls-dim-card">
+                    <div class="ls-dim-label">${esc(dim.label)}</div>
+                    <h4 class="ls-sub-heading" style="margin:2px 0 8px;">${esc(dim.headline)}</h4>
+                    <p class="ls-narrative-p">${esc(dim.body)}</p>
+                    ${dim.disclaimer ? `<p class="muted" style="font-size:0.77rem; margin:6px 0 0; font-style:italic;">${esc(dim.disclaimer)}</p>` : ''}
+                    ${renderWhyToggleHtml(`dim_${dim.id}`, dim.simpleWhy, dim.panditWhy, state)}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            ${extras.numerologyCardHtml || ''}
+            ${extras.ratnaHtml || ''}
+
+            <!-- BRIDGE CTA TO DEEP WORKSPACE -->
+            <div class="sgm-bridge-card">
+              <div>
+                <div class="ls-chapter-kicker">CONTINUE EXPLORING</div>
+                <h4 class="font-vedic" style="margin:2px 0 4px; font-size:1.3rem;">Ready for the complete Vedic chart &amp; technical workbench?</h4>
+                <p class="muted" style="margin:0; font-size:0.86rem; max-width:60ch;">Inspect all 16 divisional charts (Vargas), planetary degrees (Graha Sphuta), Kundali Lab tester, 5-level Vimshottari &amp; Yogini clocks, Numerology &amp; Lo Shu Grid, or switch to Pandit View.</p>
+              </div>
+              <div class="sgm-bridge-actions">
+                <button type="button" class="btn-primary" data-open-pandit-chart="1">Open Full Chart, Sandbox &amp; Pandit View →</button>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <button type="button" class="btn-secondary btn-compact" data-switch-tab="kundali">Full Birth Chart (D1)</button>
+                  <button type="button" class="btn-secondary btn-compact" data-open-kundali-lab="1">🧪 Kundali Lab (Tester)</button>
+                  <button type="button" class="btn-secondary btn-compact" data-switch-tab="daily">Daily–Yearly &amp; Varshaphal</button>
+                  <button type="button" class="btn-secondary btn-compact" data-switch-tab="numerology">Numerology &amp; Lo Shu</button>
+                  <button type="button" class="btn-secondary btn-compact" data-ls-action="print-story">Download PDF Report</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <footer class="ls-doc-footer">
+            <div class="ls-truth-box">
+              <strong>Four Levels of Clarity in Jyotish Vidya Peeth</strong>
+              <div class="ls-truth-grid">
+                <div><span class="badge badge-gold">1. Astronomical Facts</span> Sidereal longitudes, Ayanamsa, houses (with known birth time), and Dasha dates computed locally via ephemeris math.</div>
+                <div><span class="badge badge-saffron">2. Traditional Meanings</span> Classical Parashari planetary, house, and Yoga interpretations adapted cleanly into everyday English.</div>
+                <div><span class="badge badge-neutral">3. Interpretive Possibilities</span> Trends, temperament, and timing weather—never deterministic promises or guarantees.</div>
+                <div><span class="badge badge-neutral">4. Uncertain Information</span> Birth-time-dependent details disclosed cleanly rather than guessed when time is unknown.</div>
+              </div>
+            </div>
+          </footer>
+        </article>
+      </div>
+    `;
+  }
+
+  /**
    * Generate Extended 13-Section Life Story Printable Report HTML appended cleanly inside A4 Print Sheet
    */
   function buildExtendedPrintStoryHtml(state) {
@@ -973,7 +1271,7 @@
         </div>
 
         ${data.isUnk ? `
-          <div style="border:1px solid #D97706; background:#FFFBEB; padding:6px 8px; font-size:8pt; margin-bottom:8px;">
+          <div style="border:1px solid #C58B36; background:#F8F7F4; padding:6px 8px; font-size:8pt; margin-bottom:8px;">
             <strong>Birth Time Unknown Disclosure:</strong> Ascendant (Lagna), exact house boundaries, and time-sensitive divisional charts are marked approximate. Moon sign, Nakshatra, planetary longitudes, and Dashas remain dependable.
           </div>
         ` : ''}
@@ -1017,6 +1315,7 @@
   global.JyotishLifeStory = {
     buildLifeStoryData,
     renderLifeStorySection,
+    renderEditorialReadingHtml,
     buildExtendedPrintStoryHtml,
     buildPrivacySafeShareSummary,
     loadReflections,

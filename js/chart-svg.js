@@ -634,9 +634,94 @@
     return renderNorthIndianChart(container, kundali, opts);
   }
 
+  /**
+   * Minimalist Editorial Circular Birth-Sky Wheel SVG (for Front Door Right Column)
+   * Plots the 12 Sidereal Rashis and all 9 Grahas at exact sidereal longitudes around birth year.
+   */
+  function renderBirthSkyWheel(container, kundali, meta = {}) {
+    if (!container || !kundali || !kundali.planets) return;
+    const yearLabel = String((kundali.birthInput && kundali.birthInput.year) || meta.year || '—');
+    const isUnk = Boolean(meta.unknownTime || (kundali.birthInput && kundali.birthInput.unknownTime));
+    const cx = 200;
+    const cy = 200;
+    const rOuter = 182;
+    const rInnerZod = 144;
+    const rOrbit = 104;
+    const rCore = 54;
+
+    const toXY = (deg, rad) => {
+      // Sidereal 0° Mesha at top (-90°), progressing clockwise cleanly around wheel
+      const a = ((deg - 90) * Math.PI) / 180;
+      return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+    };
+
+    let svg = `<svg class="birth-sky-wheel-svg" viewBox="0 0 400 400" role="img" aria-label="The sidereal sky on your birth date (${yearLabel})">`;
+
+    // Subtle concentric rings
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="var(--chart-fill)" stroke="var(--border-strong)" stroke-width="1.2" />`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rInnerZod}" fill="none" stroke="var(--border-subtle)" stroke-width="1" />`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rOrbit}" fill="none" stroke="var(--border-subtle)" stroke-width="0.9" stroke-dasharray="3 4" />`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rCore}" fill="var(--bg-surface)" stroke="var(--saffron)" stroke-width="1.4" />`;
+
+    // 12 Zodiac spoke lines & Vedic symbols
+    for (let s = 0; s < 12; s++) {
+      const deg0 = s * 30;
+      const [x1, y1] = toXY(deg0, rInnerZod);
+      const [x2, y2] = toXY(deg0, rOuter);
+      svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border-subtle)" stroke-width="0.9" />`;
+      const rashi = Lore.RASHIS[s];
+      const [lx, ly] = toXY(deg0 + 15, (rInnerZod + rOuter) / 2);
+      svg += `<text x="${lx.toFixed(1)}" y="${(ly - 5).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="var(--text-secondary)">${rashi.symbol}</text>`;
+      svg += `<text x="${lx.toFixed(1)}" y="${(ly + 8).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--text-muted)">${rashi.english.slice(0, 3).toUpperCase()}</text>`;
+    }
+
+    // Optional Horizon / Lagna tick when birth time is known
+    if (!isUnk && kundali.positions && Number.isFinite(kundali.positions.ascendant)) {
+      const ascDeg = kundali.positions.ascendant;
+      const [ax1, ay1] = toXY(ascDeg, rCore + 4);
+      const [ax2, ay2] = toXY(ascDeg, rInnerZod - 3);
+      svg += `<line x1="${ax1.toFixed(1)}" y1="${ay1.toFixed(1)}" x2="${ax2.toFixed(1)}" y2="${ay2.toFixed(1)}" stroke="var(--saffron)" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.7" />`;
+      const [alx, aly] = toXY(ascDeg, rInnerZod - 13);
+      svg += `<text x="${alx.toFixed(1)}" y="${aly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="var(--saffron)">ASC</text>`;
+    }
+
+    // Sort planets by longitude and gently nudge crowded glyphs on radial/angular spacing
+    const placed = Lore.PLANET_ORDER.map((pid) => {
+      const p = kundali.planets[pid];
+      return { pid, p, lon: p.siderealLon, drawDeg: p.siderealLon, rOffset: 0 };
+    }).sort((a, b) => a.lon - b.lon);
+
+    for (let i = 1; i < placed.length; i++) {
+      if (Math.abs(placed[i].drawDeg - placed[i - 1].drawDeg) < 12) {
+        placed[i].rOffset = placed[i - 1].rOffset === 0 ? 18 : -18;
+      }
+    }
+    if (placed.length > 1 && (360 - placed[placed.length - 1].drawDeg + placed[0].drawDeg) < 12) {
+      placed[0].rOffset = -18;
+    }
+
+    placed.forEach(({ pid, p, drawDeg, rOffset }) => {
+      const rad = rOrbit + rOffset;
+      const [px, py] = toXY(drawDeg, rad);
+      const [tx, ty] = toXY(p.siderealLon, rInnerZod);
+      svg += `<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${p.info.color}" stroke-width="0.7" opacity="0.35" />`;
+      svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12" fill="var(--bg-surface)" stroke="${p.info.color}" stroke-width="1.25" />`;
+      svg += `<text x="${px.toFixed(1)}" y="${(py + 0.5).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="${p.info.color}">${p.info.abbr}</text>`;
+      svg += `<title>${pid} in ${p.rashi.english} (${p.dms})</title>`;
+    });
+
+    // Center Year Medallion
+    svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" dominant-baseline="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="28" font-weight="700" fill="var(--text-primary)">${yearLabel}</text>`;
+    svg += `<text x="${cx}" y="${cy + 17}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.08em" fill="var(--saffron)">${kundali.planets.Moon.rashi.english.toUpperCase()} MOON</text>`;
+    svg += `</svg>`;
+
+    container.innerHTML = svg;
+  }
+
   global.JyotishChartSVG = {
     renderNorthIndianChart,
     renderSouthIndianChart,
+    renderBirthSkyWheel,
     renderChart,
     HOUSES_GEOM
   };

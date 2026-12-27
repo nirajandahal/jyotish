@@ -76,136 +76,31 @@
     </div>
   </header>
 
-  <!-- PHASE 3: INTENT-FIRST LANDING PAGE & CONTEXTUAL ONBOARDING -->
+  <!-- SIDE-BY-SIDE EDITORIAL FRONT DOOR ("STARS GET ME" HIGH-HOOK ENTRY) -->
   <section id="front-door-screen" class="front-door-wrap" aria-label="Welcome — Jyotish Vidya Peeth">
-    <!-- STAGE A: CALM INTENT SELECTION LANDING -->
-    <div id="fd-landing-stage" class="intent-landing">
-      <header class="intent-hero">
-        <div class="intent-kicker">
-          <span data-lucide-icon="sparkles" data-icon-size="14"></span>
-          <span>Modern Digital Vedic Astrology Platform</span>
-        </div>
-        <h2 class="intent-hero-title">Your Life, Written in the Stars</h2>
-        <p class="intent-hero-sub">Discover your personality, understand the chapters of your life, and explore what your planetary periods may reveal through Vedic astrology.</p>
-      </header>
-
-      <div class="intent-prompt-head">
-        <h3>What would you like to explore?</h3>
-        <p class="muted" style="margin:0; font-size:0.88rem;">Choose one path to begin—you can explore everything else anytime.</p>
-      </div>
-
-      <div class="intent-cards-grid" role="group" aria-label="Choose your primary interest">
-        <button type="button" class="intent-card selected" data-fd-goal="personality" aria-pressed="true">
-          <span class="intent-card-icon" data-lucide-icon="user" data-icon-size="18"></span>
-          <strong class="intent-card-title">My Personality</strong>
-          <span class="intent-card-desc">Understand personality, strengths and characteristics.</span>
-        </button>
-        <button type="button" class="intent-card" data-fd-goal="career" aria-pressed="false">
-          <span class="intent-card-icon" data-lucide-icon="briefcase" data-icon-size="18"></span>
-          <strong class="intent-card-title">Career &amp; Work</strong>
-          <span class="intent-card-desc">Explore career, profession and professional life.</span>
-        </button>
-        <button type="button" class="intent-card" data-fd-goal="love" aria-pressed="false">
-          <span class="intent-card-icon" data-lucide-icon="heart" data-icon-size="18"></span>
-          <strong class="intent-card-title">Love &amp; Marriage</strong>
-          <span class="intent-card-desc">Explore relationships, marriage and compatibility.</span>
-        </button>
-        <button type="button" class="intent-card" data-fd-goal="timing" aria-pressed="false">
-          <span class="intent-card-icon" data-lucide-icon="clock" data-icon-size="18"></span>
-          <strong class="intent-card-title">Life &amp; Timing</strong>
-          <span class="intent-card-desc">Understand Dashas, planetary periods and transits.</span>
-        </button>
-        <button type="button" class="intent-card" data-fd-goal="numerology" aria-pressed="false">
-          <span class="intent-card-icon" data-lucide-icon="hash" data-icon-size="18"></span>
-          <strong class="intent-card-title">Numerology</strong>
-          <span class="intent-card-desc">Explore birth numbers, destiny numbers and Lo Shu.</span>
-        </button>
-        <button type="button" class="intent-card" data-fd-goal="learn" aria-pressed="false">
-          <span class="intent-card-icon" data-lucide-icon="bookOpen" data-icon-size="18"></span>
-          <strong class="intent-card-title">Learn Astrology</strong>
-          <span class="intent-card-desc">Learn Vedic astrology and its fundamental concepts.</span>
-        </button>
-      </div>
-
-      <div class="intent-cta-bar">
-        <div id="fd-active-chart-banner" class="fd-active-chart-banner" hidden></div>
-        <button type="button" id="btn-fd-continue" class="btn-primary intent-continue-btn">
-          <span id="btn-fd-continue-label">Discover My Life Journey</span>
-          <span data-lucide-icon="chevronRight" data-icon-size="17"></span>
-        </button>
-        <button type="button" id="btn-fd-sample-hero" class="btn-secondary">
-          <span>Explore a Sample Story</span>
-        </button>
-        <button type="button" id="btn-fd-just-exploring" class="intent-just-explore">
-          <span>I'm just exploring</span>
-          <span data-lucide-icon="chevronRight" data-icon-size="15"></span>
-        </button>
-      </div>
-
-      <!-- Quiet Secondary Exploration Strip (Subordinate to Primary Intent Action) -->
-      <section class="intent-secondary-section" aria-label="Explore Jyotish Vidya Peeth">
-        <div class="intent-secondary-card">
-          <strong style="font-size:0.9rem;">Explore Your Life Story</strong>
-          <p class="muted" style="margin:0; font-size:0.82rem;">Read a continuous, chart-backed narrative covering past, present, and upcoming planetary eras.</p>
-          <button type="button" class="fd-link-btn" id="btn-fd-sample-reading" style="margin-top:4px; align-self:flex-start;">Open sample story →</button>
-        </div>
-        <div class="intent-secondary-card">
-          <strong style="font-size:0.9rem;">Popular Guides</strong>
-          <p class="muted" style="margin:0; font-size:0.82rem;">Read beginner-friendly guides on Houses, Rashis, Nakshatras, Panchang, and Dreams.</p>
-          <button type="button" class="fd-link-btn" data-fd-jump-learn="kundali" style="margin-top:4px; align-self:flex-start;">Browse learning guides →</button>
-        </div>
-        <div class="intent-secondary-card">
-          <strong style="font-size:0.9rem;">How Our Platform Works</strong>
-          <p class="muted" style="margin:0; font-size:0.82rem;">No signup required. Chitrapaksha (Lahiri) sidereal calculations computed cleanly in your browser.</p>
-          <button type="button" class="fd-link-btn" data-open-detail="methodology" style="margin-top:4px; align-self:flex-start;">Methodology &amp; trust →</button>
-        </div>
-      </section>
-
-      <footer class="landing-footer" aria-label="Site Footer">
-        <div class="landing-footer-top">
-          <div>
-            <strong class="font-vedic">Jyotish Vidya Peeth</strong>
-            <span class="muted" style="font-size:0.8rem; margin-left:8px;">Understand yourself. Understand your timing.</span>
+    <div id="fd-landing-stage" class="fd-split-container">
+      <div class="fd-split-grid">
+        <!-- LEFT COLUMN: HEADLINE + SINGLE CLEAN HAIRLINE FORM -->
+        <div class="fd-split-left">
+          <div id="fd-active-chart-banner" class="fd-active-chart-banner" hidden></div>
+          <div class="intent-kicker">
+            <span data-lucide-icon="sparkles" data-icon-size="14"></span>
+            <span>Lahiri Sidereal · Zero Signup Required</span>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-secondary btn-compact" data-open-detail="privacy">Privacy Policy</button>
-            <button type="button" class="btn-secondary btn-compact" data-open-detail="methodology">Methodology</button>
-          </div>
-        </div>
-        <p class="muted" style="font-size:0.78rem; margin:8px 0 0; line-height:1.55;">
-          Educational &amp; Reflective Disclaimer: Jyotish Vidya Peeth separates calculated astronomical facts from traditional interpretive guidance. Insights are for personal reflection and learning, not medical, legal, or financial advice.
-        </p>
-      </footer>
-    </div>
+          <h2 class="fd-split-headline font-vedic">Your life so far, and what’s next.</h2>
+          <p class="fd-split-sub">
+            Enter your birth details to see your past years as a timeline—so you can check if it sounds like you—followed by what’s ahead and your full Vedic chart.
+          </p>
 
-    <!-- STAGE B: CONTEXTUAL ONBOARDING FLOW -->
-    <div id="fd-onboard-stage" class="onboard-shell" hidden>
-      <!-- B1: 3-Step Birth Chart Onboarding (Personality / Career / Love / Timing) -->
-      <div id="fd-onboard-birth-wrap" class="onboard-card">
-        <div class="onboard-progress-header">
-          <span id="ob-step-counter">Step 1 of 3</span>
-          <button type="button" class="fd-link-btn" id="btn-ob-back-landing">← Change interest</button>
-        </div>
-        <div class="onboard-steps-dots" aria-hidden="true">
-          <div class="onboard-step-bar active" data-ob-bar="1"></div>
-          <div class="onboard-step-bar" data-ob-bar="2"></div>
-          <div class="onboard-step-bar" data-ob-bar="3"></div>
-        </div>
-
-        <form id="front-door-form" class="front-door-form" novalidate>
-          <!-- STEP 1: DATE OF BIRTH -->
-          <div class="ob-step-pane" data-ob-pane="1">
-            <h2 class="onboard-step-title">When were you born?</h2>
-            <p class="onboard-step-sub" id="ob-intent-context">Your birth date anchors your Moon sign, Nakshatra, and life cycles (Dashas).</p>
-
-            <div id="ob-love-milan-shortcut" class="unknown-time-notice" style="margin-bottom:14px; display:none;">
-              Want to compare two people right away?
-              <button type="button" class="fd-link-btn" id="btn-ob-direct-milan" style="margin-left:4px;">Open Kundali Milan Compatibility →</button>
+          <form id="front-door-form" class="fd-hairline-form" novalidate>
+            <div class="fd-hairline-row">
+              <label for="fd-name">Name <span class="muted fd-lbl-hint">(optional)</span></label>
+              <input id="fd-name" type="text" placeholder="e.g., Aarav or your name" autocomplete="name" />
             </div>
 
-            <div class="field dob-field-compact" style="margin-bottom:14px;">
+            <div class="fd-hairline-row">
               <div class="dob-cal-header">
-                <label for="fd-dob-year">Date of Birth</label>
+                <label for="fd-dob-year">Birth Date</label>
                 <div class="dob-cal-choose">
                   <span class="dob-cal-caption">Calendar:</span>
                   <div class="cal-toggle" role="group" aria-label="Choose Birth Calendar">
@@ -219,76 +114,40 @@
                 <select id="fd-dob-month" aria-label="Birth Month"></select>
                 <select id="fd-dob-day" aria-label="Birth Day"></select>
               </div>
-              <div class="font-mono muted" id="fd-dob-hint" style="font-size:0.76rem; margin-top:4px;"></div>
+              <div class="font-mono muted" id="fd-dob-hint" style="font-size:0.75rem; margin-top:4px;"></div>
             </div>
 
-            <div class="field">
-              <label for="fd-name">Name or Nickname <span class="muted fd-lbl-hint">(optional — personalizes reports &amp; name numbers)</span></label>
-              <input id="fd-name" type="text" placeholder="e.g., Aarav or My Chart" autocomplete="name" />
-            </div>
-
-            <div class="onboard-nav-row">
-              <button type="button" class="fd-link-btn" id="btn-fd-sample">Use a sample chart instead</button>
-              <button type="button" class="btn-primary" id="btn-ob-step1-next">
-                <span>Next: Birth Time</span>
-                <span data-lucide-icon="chevronRight" data-icon-size="16"></span>
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 2: TIME OF BIRTH -->
-          <div class="ob-step-pane" data-ob-pane="2" hidden>
-            <h2 class="onboard-step-title">What time were you born?</h2>
-            <p class="onboard-step-sub">Exact birth time determines your Rising Sign (Ascendant) and house placements. If you aren't sure, you can proceed without it.</p>
-
-            <div class="field" id="fd-tob-wrap">
-              <label for="fd-tob-hour">Time of Birth</label>
-              <div class="triple-select triple-select-compact">
-                <select id="fd-tob-hour" aria-label="Birth Hour"></select>
-                <select id="fd-tob-min" aria-label="Birth Minute"></select>
-                <select id="fd-tob-ampm" aria-label="AM or PM">
-                  <option value="AM">AM</option>
-                  <option value="PM">PM</option>
-                </select>
+            <div class="fd-hairline-row">
+              <div id="fd-tob-wrap">
+                <label for="fd-tob-hour">Birth Time</label>
+                <div class="triple-select triple-select-compact">
+                  <select id="fd-tob-hour" aria-label="Birth Hour"></select>
+                  <select id="fd-tob-min" aria-label="Birth Minute"></select>
+                  <select id="fd-tob-ampm" aria-label="AM or PM">
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                  </select>
+                </div>
+              </div>
+              <label class="unknown-time-toggle" for="fd-unknown-time" style="margin:8px 0 0;">
+                <input type="checkbox" id="fd-unknown-time" />
+                <span>I don’t know my birth time</span>
+              </label>
+              <div id="fd-unknown-time-note" class="unknown-time-notice" style="margin-top:8px;" hidden>
+                <strong>What changes without exact birth time:</strong> Your Moon sign, Nakshatra, planetary timeline, and Numerology stay accurate. Your Rising Sign (Ascendant) and house boundaries are marked as limited rather than guessed.
               </div>
             </div>
 
-            <label class="unknown-time-toggle" for="fd-unknown-time" style="margin:12px 0;">
-              <input type="checkbox" id="fd-unknown-time" />
-              <span>I don't know my birth time</span>
-            </label>
-
-            <div id="fd-unknown-time-note" class="unknown-time-notice" hidden>
-              <strong>What changes without exact birth time:</strong> Your Rising Sign (Lagna), house numbers, and time-sensitive divisional charts cannot be calculated accurately and will be marked as limited. Your Moon sign, Nakshatra, planetary positions, Dashas, and Numerology remain accurate—and we preserve your original "unknown" setting without inventing a time.
-            </div>
-
-            <div class="onboard-nav-row">
-              <button type="button" class="btn-secondary" id="btn-ob-step2-prev">
-                <span data-lucide-icon="chevronLeft" data-icon-size="16"></span>
-                <span>Back</span>
-              </button>
-              <button type="button" class="btn-primary" id="btn-ob-step2-next">
-                <span>Next: Birth Place</span>
-                <span data-lucide-icon="chevronRight" data-icon-size="16"></span>
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 3: BIRTH LOCATION -->
-          <div class="ob-step-pane" data-ob-pane="3" hidden>
-            <h2 class="onboard-step-title">Where were you born?</h2>
-            <p class="onboard-step-sub">Your birth city automatically sets exact latitude, longitude, and historical timezone offset.</p>
-
-            <div class="field city-autocomplete-wrap">
-              <label for="fd-city-search">Search Birth City or Location</label>
+            <div class="fd-hairline-row city-autocomplete-wrap">
+              <label for="fd-city-search">Birth City</label>
               <input id="fd-city-search" type="text" autocomplete="off" value="Kathmandu, Nepal (+05:45)" placeholder="Type a city (e.g., Kathmandu, New Delhi, London)..." required />
               <input id="fd-city" type="hidden" value="kathmandu" />
               <div id="fd-city-suggestions" class="city-suggestions" role="listbox" aria-label="Birth city suggestions"></div>
-              <div id="fd-city-confirmed" class="muted font-mono" style="font-size:0.76rem; margin-top:6px;">Confirmed: Kathmandu, Nepal (UTC +05:45 · 27.72°N, 85.32°E)</div>
+              <div id="fd-city-confirmed" class="muted font-mono" style="font-size:0.74rem; margin-top:5px;">Confirmed: Kathmandu, Nepal (UTC +05:45 · 27.72°N, 85.32°E)</div>
             </div>
 
-            <details id="fd-advanced-details" class="fd-advanced-details" style="margin-top:12px;">
-              <summary>Manual coordinates &amp; calculation settings</summary>
+            <details id="fd-advanced-details" class="fd-advanced-details">
+              <summary>Coordinates &amp; calculation settings</summary>
               <div class="fd-adv-grid">
                 <div class="field" style="margin:0;">
                   <label for="fd-lat">Latitude</label>
@@ -313,63 +172,50 @@
               </div>
             </details>
 
-            <div class="onboard-nav-row">
-              <button type="button" class="btn-secondary" id="btn-ob-step3-prev">
-                <span data-lucide-icon="chevronLeft" data-icon-size="16"></span>
-                <span>Back</span>
+            <div class="fd-submit-area">
+              <button type="submit" id="btn-fd-submit" class="btn-primary fd-cta-btn">
+                <span>Show my reading</span>
+                <span data-lucide-icon="chevronRight" data-icon-size="17"></span>
               </button>
-              <button type="submit" id="btn-fd-submit" class="btn-primary">
-                <span>View My Reading</span>
-                <span data-lucide-icon="chevronRight" data-icon-size="16"></span>
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <!-- B2: Contextual 1-Step Numerology Onboarding (No Birth Time or Location Required) -->
-      <div id="fd-onboard-numerology-wrap" class="onboard-card" hidden>
-        <div class="onboard-progress-header">
-          <span>Numerology Setup</span>
-          <button type="button" class="fd-link-btn" id="btn-ob-num-back">← Change interest</button>
-        </div>
-        <h2 class="onboard-step-title">Explore Your Numbers</h2>
-        <p class="onboard-step-sub">Numerology and the Lo Shu Grid only need your birth date and name—no birth time or city required.</p>
-
-        <form id="fd-numerology-form" class="front-door-form">
-          <div class="field">
-            <label for="fd-num-name">Full Name or Preferred Name</label>
-            <input id="fd-num-name" type="text" placeholder="Enter your name (calculates Chaldean &amp; Pythagorean numbers)" />
-          </div>
-          <div class="field dob-field-compact">
-            <div class="dob-cal-header">
-              <label for="fd-num-year">Date of Birth</label>
-              <div class="dob-cal-choose">
-                <span class="dob-cal-caption">Calendar:</span>
-                <div class="cal-toggle" role="group" aria-label="Numerology Calendar">
-                  <button type="button" class="cal-btn active" id="fd-num-cal-ad" data-fd-num-cal="ad">A.D.</button>
-                  <button type="button" class="cal-btn" id="fd-num-cal-bs" data-fd-num-cal="bs">B.S. (नेपाली)</button>
-                </div>
+              <div class="fd-quiet-links">
+                <button type="button" class="fd-link-btn" id="btn-fd-sample-hero">Try a sample chart</button>
+                <span class="muted" aria-hidden="true">·</span>
+                <button type="button" class="fd-link-btn" id="btn-fd-just-exploring">Skip to full workspace</button>
+                <span class="muted" aria-hidden="true">·</span>
+                <button type="button" class="fd-link-btn" data-fd-jump-learn="kundali">Learn Vedic astrology</button>
               </div>
             </div>
-            <div class="triple-select triple-select-compact">
-              <select id="fd-num-year" aria-label="Birth Year"></select>
-              <select id="fd-num-month" aria-label="Birth Month"></select>
-              <select id="fd-num-day" aria-label="Birth Day"></select>
-            </div>
-            <div class="font-mono muted" id="fd-num-dob-hint" style="font-size:0.76rem; margin-top:4px;"></div>
-          </div>
+          </form>
+        </div>
 
-          <div class="onboard-nav-row">
-            <button type="button" class="fd-link-btn" id="btn-fd-num-skip">Browse sample numbers</button>
-            <button type="submit" class="btn-primary">
-              <span>Reveal Numerology</span>
-              <span data-lucide-icon="chevronRight" data-icon-size="16"></span>
-            </button>
+        <!-- RIGHT COLUMN: LIVE MINIMAL BIRTH-SKY PREVIEW WHEEL -->
+        <aside class="fd-split-right" aria-label="Birth Sky Preview">
+          <div class="fd-sky-wheel-card">
+            <div class="fd-wheel-eyebrow font-mono" id="fd-preview-status-badge">LIVE BIRTH SKY</div>
+            <div id="fd-sky-wheel-mount" class="fd-sky-wheel-mount"></div>
+            <h3 class="fd-wheel-caption font-vedic">The sky on the day you were born.</h3>
+            <p class="fd-wheel-meta muted" id="fd-wheel-meta">Adjust date, time, or city on the left to watch planetary longitudes shift around the 12 zodiac signs.</p>
           </div>
-        </form>
+        </aside>
       </div>
+
+      <footer class="landing-footer" aria-label="Site Footer">
+        <div class="landing-footer-top">
+          <div>
+            <strong class="font-vedic">Jyotish Vidya Peeth</strong>
+            <span class="muted" style="font-size:0.8rem; margin-left:8px;">Understand yourself. Understand your timing.</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary btn-compact" data-open-detail="privacy">Privacy Policy</button>
+            <button type="button" class="btn-secondary btn-compact" data-open-detail="methodology">Methodology</button>
+          </div>
+        </div>
+        <p class="muted" style="font-size:0.78rem; margin:8px 0 0; line-height:1.55;">
+          Educational &amp; Reflective Disclaimer: Jyotish Vidya Peeth computes Chitrapaksha (Lahiri) sidereal positions locally in your browser. Insights are for personal reflection and learning, not medical, legal, or financial advice.
+        </p>
+      </footer>
     </div>
+    <div id="fd-onboard-stage" hidden></div>
   </section>
 
   <main class="app-container workspace-only">

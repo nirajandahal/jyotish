@@ -1,47 +1,47 @@
 /* ==========================================================================
    Jyotish Vidya Peeth — Modern Indic Minimalism Design System
-   Editorial Parchment (#F8F6F0 Light Default) + Midnight Charcoal (Dark)
+   Crisp Alabaster (#FAF9F6 Light Default) + Midnight Charcoal (Dark)
    ========================================================================== */
 
 :root,
 [data-theme="parchment"] {
-  --bg-canvas: #F8F6F0;
+  --bg-canvas: #FAF9F6;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #EAE6DC;
-  --bg-surface-inset: #F1EFE8;
+  --bg-surface-elevated: #F5F4F0;
+  --bg-surface-inset: #F8F7F4;
   --border-subtle: rgba(36, 37, 34, 0.09);
-  --border-strong: rgba(197, 139, 54, 0.36);
-  --card-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --border-strong: rgba(197, 139, 54, 0.34);
+  --card-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
-  --text-primary: #242522;
-  --text-secondary: #575852;
-  --text-muted: #767770;
+  --text-primary: #1F201D;
+  --text-secondary: #545550;
+  --text-muted: #73746D;
 
   --saffron: #C58B36;
   --saffron-hover: #AF7929;
-  --saffron-soft: rgba(197, 139, 54, 0.12);
+  --saffron-soft: rgba(197, 139, 54, 0.08);
   --terracotta: #A85F49;
   --kumkum: #A85F49;
-  --olive: #777D68;
+  --olive: #6B725D;
   --marigold: #C58B36;
   --marigold-bright: #9E6B20;
 
-  --benefic: #5D6E4E;
-  --benefic-bg: rgba(119, 125, 104, 0.13);
+  --benefic: #4F6243;
+  --benefic-bg: rgba(95, 118, 82, 0.10);
   --malefic: #A85F49;
-  --malefic-bg: rgba(168, 95, 73, 0.12);
-  --caution: #B37B2B;
-  --caution-bg: rgba(197, 139, 54, 0.13);
+  --malefic-bg: rgba(168, 95, 73, 0.10);
+  --caution: #9E6B20;
+  --caution-bg: rgba(197, 139, 54, 0.09);
   --sensitive: #A85F49;
-  --sensitive-bg: rgba(168, 95, 73, 0.10);
+  --sensitive-bg: rgba(168, 95, 73, 0.09);
 
   --chart-stroke: #C58B36;
   --chart-stroke-soft: rgba(197, 139, 54, 0.28);
-  --chart-fill: #FCFBF7;
-  --chart-house-hover: rgba(197, 139, 54, 0.09);
-  --chart-house-locked: rgba(197, 139, 54, 0.16);
+  --chart-fill: #FDFCF9;
+  --chart-house-hover: rgba(197, 139, 54, 0.08);
+  --chart-house-locked: rgba(197, 139, 54, 0.15);
 
-  /* High-Contrast Planet Colors for Light Parchment Surfaces */
+  /* High-Contrast Planet Colors for Light Alabaster Surfaces */
   --planet-sun: #C2410C;
   --planet-moon: #334155;
   --planet-mars: #B91C1C;
@@ -52,9 +52,9 @@
   --planet-rahu: #6D28D9;
   --planet-ketu: #9A3412;
 
-  --shadow-card: 0 1px 2px rgba(36, 37, 34, 0.04), 0 6px 20px rgba(36, 37, 34, 0.025);
+  --shadow-card: 0 1px 2px rgba(24, 24, 21, 0.04), 0 6px 20px rgba(24, 24, 21, 0.025);
   --shadow-glow: 0 2px 10px rgba(197, 139, 54, 0.10);
-  --header-bg: rgba(248, 246, 240, 0.92);
+  --header-bg: rgba(250, 249, 246, 0.92);
 }
 
 [data-theme="night"] {
