@@ -1693,7 +1693,8 @@
           renderSavedProfilesUI();
           syncLandingVsProfileVisibility();
           recomputeAll(true);
-          setActiveTab('kundali');
+          setActiveTab('story', null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         e.target.value = '';
       });
@@ -1759,7 +1760,8 @@
       renderSavedProfilesUI();
       refreshCosmicNews();
       setBirthEditorOpen(false);
-      setActiveTab(state.activeTab || 'story');
+      setActiveTab('story', null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
       ApiNews.submitToGoogleWebhook({
         action: 'compute_kundali',
@@ -1894,7 +1896,7 @@
         state.hasSubmittedChart = true;
         setEntryMode('workspace');
         saveProfileToStorage();
-        setActiveTab(state.mode === 'study' ? 'kundali' : 'story');
+        setActiveTab('story', null);
       });
     }
 
@@ -1929,8 +1931,6 @@
         setActiveTab('encyclopedia', 'guides');
       } else if (g === 'numerology') {
         setActiveTab('numerology');
-      } else if (state.mode === 'study') {
-        setActiveTab('kundali');
       } else if (g === 'personality') {
         setActiveTab('story', 'personality');
       } else if (g === 'career') {
@@ -2156,7 +2156,7 @@
         renderSavedProfilesUI();
         recomputeAll(true);
 
-        setActiveTab(state.mode === 'study' ? 'kundali' : 'story', null);
+        setActiveTab('story', null);
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
         ApiNews.submitToGoogleWebhook({
@@ -2479,7 +2479,8 @@
           renderSavedProfilesUI();
           syncLandingVsProfileVisibility();
           recomputeAll(true);
-          setActiveTab('kundali');
+          setActiveTab('story', null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         return;
       }
@@ -2797,7 +2798,8 @@
           writeStateIntoForm();
           saveProfileToStorage();
           recomputeAll(true);
-          setActiveTab('kundali');
+          setActiveTab('story', null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         return;
       }
@@ -2819,7 +2821,8 @@
         saveProfileToStorage();
         recomputeAll(true);
         setBirthEditorOpen(false);
-        setActiveTab('kundali');
+        setActiveTab('story', null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
