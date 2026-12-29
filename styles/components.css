@@ -6846,6 +6846,11 @@ body[data-entry="frontdoor"] .front-door-wrap {
   text-decoration: none;
 }
 
+.sgm-jump-link.active {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
 .sgm-article-col {
   min-width: 0;
   max-width: 100%;
@@ -6854,7 +6859,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
 }
 
 .sgm-section {
-  scroll-margin-top: 72px;
+  scroll-margin-top: 132px;
   min-width: 0;
 }
 
@@ -7031,6 +7036,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
   }
   .sgm-nav-col {
     top: 0;
+  }
+  .sgm-section {
+    scroll-margin-top: 62px;
   }
   .story-chart-compact {
     max-width: 100%;

@@ -1413,6 +1413,7 @@
         state.storyQuestion = state.storyFocus;
       }
       if (state.kundali) UI.renderStoryPanel(state);
+      scheduleStoryScrollSync();
     } else if (resolvedTab === 'encyclopedia' && (resolvedFocus === 'guides' || resolvedFocus === 'sandbox' || resolvedFocus === 'planets' || resolvedFocus === 'bhavas' || resolvedFocus === 'nakshatras')) {
       state.encyclopediaTab = resolvedFocus;
       if (state.kundali) UI.renderEncyclopediaPanel(state);
@@ -1449,6 +1450,75 @@
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 120));
     }
+  }
+
+  let storyScrollRaf = 0;
+
+  function applyStoryActiveJump(targetId) {
+    if (!targetId) return;
+    state.sgmActiveJump = targetId;
+    const links = document.querySelectorAll('.sgm-jump-link');
+    let activeLink = null;
+    links.forEach((lk) => {
+      const isAct = lk.getAttribute('data-sgm-jump') === targetId;
+      lk.classList.toggle('active', isAct);
+      if (isAct) {
+        lk.setAttribute('aria-current', 'location');
+        activeLink = lk;
+      } else {
+        lk.removeAttribute('aria-current');
+      }
+    });
+    if (activeLink) {
+      const navEl = activeLink.closest('.sgm-jump-nav');
+      if (navEl && navEl.scrollWidth > navEl.clientWidth + 4) {
+        const targetLeft = activeLink.offsetLeft - Math.max(8, (navEl.clientWidth - activeLink.offsetWidth) / 2);
+        navEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      }
+    }
+  }
+
+  function syncStoryScrollHighlight() {
+    if (state.entryMode !== 'workspace' || state.activeTab !== 'story') return;
+    if (state._sgmClickLockUntil && Date.now() < state._sgmClickLockUntil) return;
+    const article = document.getElementById('your-life-story-article');
+    if (!article) return;
+    const sections = Array.from(article.querySelectorAll('.sgm-section[id]'));
+    if (!sections.length) return;
+
+    const navCol = article.querySelector('.sgm-nav-col');
+    let triggerY = 175;
+    if (window.innerWidth <= 960 && navCol) {
+      const navRect = navCol.getBoundingClientRect();
+      triggerY = Math.max(90, Math.round(navRect.bottom) + 34);
+    }
+
+    let matchedId = sections[0].id;
+    for (let i = 0; i < sections.length; i += 1) {
+      const rect = sections[i].getBoundingClientRect();
+      if (rect.top <= triggerY) {
+        matchedId = sections[i].id;
+      }
+    }
+
+    const docEl = document.documentElement;
+    if ((window.innerHeight + window.scrollY) >= (docEl.scrollHeight - 28)) {
+      matchedId = sections[sections.length - 1].id;
+    }
+
+    const currentDomActive = document.querySelector('.sgm-jump-link.active');
+    const domId = currentDomActive ? currentDomActive.getAttribute('data-sgm-jump') : '';
+    if (matchedId !== state.sgmActiveJump || domId !== matchedId) {
+      applyStoryActiveJump(matchedId);
+    }
+  }
+
+  function scheduleStoryScrollSync() {
+    if (storyScrollRaf) return;
+    storyScrollRaf = window.requestAnimationFrame(() => {
+      storyScrollRaf = 0;
+      syncStoryScrollHighlight();
+    });
   }
 
   async function refreshCosmicNews() {
@@ -2989,10 +3059,9 @@
       // Editorial Reading Jump-Nav Active Pill + Bridge CTAs
       const sgmJump = ev.target.closest('[data-sgm-jump]');
       if (sgmJump) {
-        state.sgmActiveJump = sgmJump.getAttribute('data-sgm-jump');
-        document.querySelectorAll('.sgm-jump-link').forEach((lk) => {
-          lk.classList.toggle('active', lk.getAttribute('data-sgm-jump') === state.sgmActiveJump);
-        });
+        const targetId = sgmJump.getAttribute('data-sgm-jump');
+        state._sgmClickLockUntil = Date.now() + 750;
+        applyStoryActiveJump(targetId);
         return;
       }
 
@@ -3675,6 +3744,12 @@
         refreshCosmicNews();
       }
     });
+
+    const clearStoryClickLock = () => { state._sgmClickLockUntil = 0; };
+    window.addEventListener('wheel', clearStoryClickLock, { passive: true });
+    window.addEventListener('touchstart', clearStoryClickLock, { passive: true });
+    window.addEventListener('scroll', scheduleStoryScrollSync, { passive: true });
+    window.addEventListener('resize', scheduleStoryScrollSync, { passive: true });
   }
 
   function init() {
