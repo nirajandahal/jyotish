@@ -214,6 +214,7 @@
     showGochar: false,
     dashaPath: [],
     inspectedDashaKey: null,
+    storyDashaKey: null,
     encyclopediaTab: 'guides',
     learnTopic: 'kundali',
     learnSandbox: {
@@ -713,6 +714,7 @@
 
     if (syncDailyToMoon) {
       state.selectedDailyRashi = state.kundali.planets.Moon.rashiIndex;
+      state.storyDashaKey = null;
     }
 
     // Update header telemetry & compact profile summary bar
@@ -2707,11 +2709,32 @@
         return;
       }
 
-      // 6. Dasha Decoupled Inspection (Click card -> highlight in place)
+      // 6. Dasha Decoupled Inspection (Click card or Prev/Next -> highlight in place)
       const dashaCard = ev.target.closest('[data-dasha-inspect]');
       if (dashaCard) {
-        state.inspectedDashaKey = dashaCard.getAttribute('data-dasha-inspect');
-        UI.renderDashaPanel(state);
+        const dKey = dashaCard.getAttribute('data-dasha-inspect');
+        if (dKey) {
+          state.inspectedDashaKey = dKey;
+          UI.renderDashaPanel(state);
+        }
+        return;
+      }
+      const dashaJumpSub = ev.target.closest('[data-dasha-jump-sub]');
+      if (dashaJumpSub) {
+        const parts = (dashaJumpSub.getAttribute('data-dasha-jump-sub') || '').split(':');
+        const pIdx = Number(parts[0]);
+        const cIdx = Number(parts[1]);
+        if (Number.isInteger(pIdx) && Number.isInteger(cIdx)) {
+          state.dashaPath = [...state.dashaPath, pIdx];
+          let targetList = state.kundali.dashaRoot.periods;
+          state.dashaPath.forEach((step) => {
+            const chosen = targetList[step] || targetList[0];
+            if (chosen && chosen.level < 4) targetList = Engine.generateSubDashas(chosen, state.kundali.dashaRoot.tzOffset);
+          });
+          const subItem = targetList[cIdx];
+          state.inspectedDashaKey = subItem ? subItem.lineage.join('>') : null;
+          UI.renderDashaPanel(state);
+        }
         return;
       }
 
@@ -2940,11 +2963,58 @@
         return;
       }
 
-      // Dasha System Switcher (Vimshottari 120 Yr | Yogini 36 Yr) & Yogini Controls
+      // Dasha System Switcher (Vimshottari 120 Yr | Yogini 36 Yr), My Story & Dasha Explorer Switchers
       const dSysBtn = ev.target.closest('[data-dasha-system]');
       if (dSysBtn) {
+        const yPos = window.scrollY;
         state.dashaSystem = dSysBtn.getAttribute('data-dasha-system') === 'yogini' ? 'yogini' : 'vimshottari';
+        state.storyDashaKey = null;
         UI.renderDashaPanel(state);
+        if (state.activeTab === 'story') {
+          UI.renderStoryPanel(state);
+          window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        }
+        return;
+      }
+      const storyDashaNav = ev.target.closest('[data-story-dasha-nav]');
+      if (storyDashaNav) {
+        const yPos = window.scrollY;
+        const dir = storyDashaNav.getAttribute('data-story-dasha-nav');
+        const sel = document.querySelector('[data-story-dasha-select]');
+        if (dir === 'current') {
+          state.storyDashaKey = null;
+        } else if (sel && sel.options.length) {
+          const curIdx = sel.selectedIndex;
+          const nextIdx = dir === 'prev' ? Math.max(0, curIdx - 1) : Math.min(sel.options.length - 1, curIdx + 1);
+          state.storyDashaKey = sel.options[nextIdx].value;
+        }
+        UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      const storySubBtn = ev.target.closest('[data-story-subdasha]');
+      if (storySubBtn) {
+        const yPos = window.scrollY;
+        state.storyDashaKey = storySubBtn.getAttribute('data-story-subdasha') || null;
+        UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      const dashaNowBtn = ev.target.closest('[data-dasha-active-now]');
+      if (dashaNowBtn) {
+        if (dashaNowBtn.getAttribute('data-dasha-active-now') === 'yogini') {
+          state.yoginiPath = [];
+          state.inspectedYoginiKey = null;
+        } else {
+          state.dashaPath = [];
+          state.inspectedDashaKey = null;
+        }
+        UI.renderDashaPanel(state);
+        return;
+      }
+      if (ev.target.id === 'btn-jump-deity-story') {
+        const target = document.getElementById('story-deity-affinity');
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       const yDrillBtn = ev.target.closest('[data-yogini-drill]');
@@ -2964,8 +3034,11 @@
       }
       const yInspBtn = ev.target.closest('[data-yogini-inspect]');
       if (yInspBtn) {
-        state.inspectedYoginiKey = yInspBtn.getAttribute('data-yogini-inspect');
-        UI.renderDashaPanel(state);
+        const key = yInspBtn.getAttribute('data-yogini-inspect');
+        if (key) {
+          state.inspectedYoginiKey = key;
+          UI.renderDashaPanel(state);
+        }
         return;
       }
 
@@ -3557,6 +3630,23 @@
     });
 
     document.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.hasAttribute('data-story-dasha-select')) {
+        const yPos = window.scrollY;
+        state.storyDashaKey = ev.target.value || null;
+        UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      if (ev.target && ev.target.hasAttribute('data-dasha-select')) {
+        const sys = ev.target.getAttribute('data-dasha-select');
+        if (sys === 'yogini') {
+          state.inspectedYoginiKey = ev.target.value || null;
+        } else {
+          state.inspectedDashaKey = ev.target.value || null;
+        }
+        UI.renderDashaPanel(state);
+        return;
+      }
       if (ev.target && ev.target.hasAttribute('data-lab-lagna')) {
         const yPos = window.scrollY;
         state.learnSandbox.lagnaSign = Number(ev.target.value) || 0;

@@ -586,6 +586,7 @@
       yogas,
       sav,
       jaimini,
+      deityAffinity: calculateDeityAffinity(enrichedPlanets, vargas.D9, houses, jaimini, birthInput),
       panchadhaMatrix
     };
   }
@@ -1238,6 +1239,176 @@
         signIdx: karakamsaSignIdx,
         rashi: Lore.RASHIS[karakamsaSignIdx]
       }
+    };
+  }
+
+  /**
+   * Ishta Devata & Personal Prayer Affinity (12th from D9 Karakamsa + 5th House Bhakti Seat)
+   */
+  const DEITY_PROFILES = {
+    Sun: {
+      deityName: 'Lord Rama / Surya Narayana',
+      devanagari: 'श्री राम · सूर्य नारायण',
+      coreVirtues: 'Dharma (integrity), luminous clarity, righteous courage & steady inner vitality',
+      affinityQualities: 'You connect naturally with leadership rooted in truth, morning discipline, and living with a clear conscience rather than chasing approval.',
+      mantraDevanagari: 'ॐ नमो भगवते रामाय',
+      mantraTranslit: 'Om Namo Bhagavate Ramaya (or Surya Arghya at sunrise)',
+      bestDay: 'Sunday morning',
+      simplePractice: 'Offer fresh water toward the morning sun or sit quietly for 3 minutes setting one honest intention for the day.'
+    },
+    Moon: {
+      deityName: 'Goddess Gauri (Parvati) / Lord Krishna',
+      devanagari: 'माँ गौरी · श्री कृष्ण',
+      coreVirtues: 'Emotional peace, gentle devotion, compassion, nurturing grace & intuition',
+      affinityQualities: 'Your heart responds best to loving, heartfelt prayer over rigid ritual—devotion softens anxiety and turns sensitivity into quiet warmth.',
+      mantraDevanagari: 'ॐ नमः शिवाय · ॐ क्लीं कृष्णाय नमः',
+      mantraTranslit: 'Om Namah Shivaya (or Om Namo Bhagavate Vasudevaya)',
+      bestDay: 'Monday morning or evening',
+      simplePractice: 'Pause for slow breathing near water or moonlight, practice gratitude toward mothers/elders, or offer clean water/milk.'
+    },
+    Mars: {
+      deityName: 'Lord Hanuman / Kartikeya (Skanda)',
+      devanagari: 'श्री हनुमान · कार्तिकेय',
+      coreVirtues: 'Fearless protection, selfless strength, mental focus & overcoming inner doubt',
+      affinityQualities: 'High drive lives in your chart—praying to Hanuman channels restlessness, frustration, or protective energy into calm, courageous service.',
+      mantraDevanagari: 'ॐ हनुमते नमः',
+      mantraTranslit: 'Om Hanumate Namah (or reading Hanuman Chalisa)',
+      bestDay: 'Tuesday or Saturday morning',
+      simplePractice: 'Channel physical stamina into purposeful action, keep your word carefully, and help someone who feels vulnerable or stuck.'
+    },
+    Mercury: {
+      deityName: 'Lord Vishnu (Narayana)',
+      devanagari: 'श्री महाविष्णु · नारायण',
+      coreVirtues: 'Discerning wisdom, balanced speech, adaptability & harmonious stewardship',
+      affinityQualities: 'Your mind seeks understanding and coherence—Vishnu devotion calms overthinking, sharpens practical judgment, and brings steadiness through change.',
+      mantraDevanagari: 'ॐ नमो भगवते वासुदेवाय',
+      mantraTranslit: 'Om Namo Bhagavate Vasudevaya',
+      bestDay: 'Wednesday morning',
+      simplePractice: 'Practice truthful, gentle speech, study a meaningful verse, or care for plants and students.'
+    },
+    Jupiter: {
+      deityName: 'Lord Shiva (Dakshinamurthy) / Guru Dattatreya',
+      devanagari: 'श्री दक्षिणामूर्ति शिव · दत्तात्रेय',
+      coreVirtues: 'Supreme wisdom, stillness, ethical guidance, blessing & expansive grace',
+      affinityQualities: 'You naturally seek meaning, mentors, and higher truth—worshiping Guru-forms like Shiva Dakshinamurthy deepens insight and protects sound decisions.',
+      mantraDevanagari: 'ॐ नमः शिवाय · ॐ गुरुवे नमः',
+      mantraTranslit: 'Om Namah Shivaya (or Om Brihaspataye Namah)',
+      bestDay: 'Thursday morning',
+      simplePractice: 'Honor teachers and elders, read wisdom texts quietly, or share knowledge freely without expecting praise.'
+    },
+    Venus: {
+      deityName: 'Goddess Mahalakshmi (Devi Annapurna)',
+      devanagari: 'माँ महालक्ष्मी',
+      coreVirtues: 'Grace, harmony, joyful abundance, artistic beauty & loving gratitude',
+      affinityQualities: 'You thrive when devotion feels warm, aesthetic, and life-affirming—honoring Lakshmi aligns inner peace, relationships, and respectful prosperity.',
+      mantraDevanagari: 'ॐ श्रीं महालक्ष्म्यै नमः',
+      mantraTranslit: 'Om Shrim Mahalakshmyai Namah',
+      bestDay: 'Friday morning or evening',
+      simplePractice: 'Keep your living space clean and welcoming, light an evening lamp with gratitude, and treat close relationships gently.'
+    },
+    Saturn: {
+      deityName: 'Lord Shiva (Mahakala / Shankara) & Shani Dev',
+      devanagari: 'श्री महादेव · शनिदेव',
+      coreVirtues: 'Endurance, humility, karmic patience, detachment & compassionate service',
+      affinityQualities: 'Because you carry deep responsibility and lessons earned over time, surrendering perfectionism to Shiva brings profound relief, strength, and quiet dignity.',
+      mantraDevanagari: 'ॐ नमः शिवाय',
+      mantraTranslit: 'Om Namah Shivaya (or Maha Mrityunjaya Mantra)',
+      bestDay: 'Saturday evening or Monday morning',
+      simplePractice: 'Serve working people, elders, or anyone carrying heavy burdens respectfully; light a sesame-oil diya with patience.'
+    },
+    Rahu: {
+      deityName: 'Goddess Durga (Maa Chandi)',
+      devanagari: 'माँ दुर्गा',
+      coreVirtues: 'Fierce clarity, protection from illusion, breaking mental fog & bold renewal',
+      affinityQualities: 'When unconventional ambitions or anxious overthinking run high, Maa Durga acts as an unshakeable shield—cutting confusion cleanly into focused courage.',
+      mantraDevanagari: 'ॐ दुं दुर्गायै नमः',
+      mantraTranslit: 'Om Dum Durgayei Namah',
+      bestDay: 'Tuesday, Friday, or Saturday evening',
+      simplePractice: 'Notice where fear or comparison clouds judgment, simplify one overwhelming habit, and donate cleanly in silence.'
+    },
+    Ketu: {
+      deityName: 'Lord Ganesha (Vighnaharta)',
+      devanagari: 'श्री विघ्नहर्ता गणेश',
+      coreVirtues: 'Quiet intuition, removing hidden obstacles, wisdom & grounded new beginnings',
+      affinityQualities: 'Your soul carries deep intuitive or past-life depth—beginning steps with Ganesha clears subtle blocks and keeps spiritual insight practical and joyful.',
+      mantraDevanagari: 'ॐ गं गणपतये नमः',
+      mantraTranslit: 'Om Gam Ganapataye Namah',
+      bestDay: 'Wednesday or Tuesday morning',
+      simplePractice: 'Before starting important tasks, take three slow breaths with gratitude and let go of worrying about what cannot be controlled.'
+    }
+  };
+
+  function calculateDeityAffinity(planets, d9Varga, houses, jaimini, birthInput) {
+    if (!planets || !d9Varga || !jaimini || !jaimini.atmakaraka) return null;
+    const ak = jaimini.atmakaraka;
+    const karakamsaIdx = jaimini.karakamsa.signIdx;
+    const ishtaSignIdx = (karakamsaIdx + 11) % 12; // 12th house from Karakamsa in D9 Navamsa
+    const ishtaSign = Lore.RASHIS[ishtaSignIdx];
+
+    const occupants = Lore.PLANET_ORDER.filter((pid) => d9Varga.planets[pid] && d9Varga.planets[pid].signIdx === ishtaSignIdx);
+    let primaryPlanetId = ishtaSign.ruler;
+    let determinationMethod = 'Sign Ruler';
+    let coInfluences = [];
+
+    if (occupants.length > 0) {
+      const rank = [...occupants].sort((a, b) => {
+        const scA = (planets[a] && planets[a].dignityScore) || 0;
+        const scB = (planets[b] && planets[b].dignityScore) || 0;
+        if (scB !== scA) return scB - scA;
+        return Lore.PLANET_ORDER.indexOf(a) - Lore.PLANET_ORDER.indexOf(b);
+      });
+      primaryPlanetId = rank[0];
+      coInfluences = rank.slice(1);
+      determinationMethod = 'Direct Planet in 12th from Karakamsa';
+    }
+
+    const profile = DEITY_PROFILES[primaryPlanetId] || DEITY_PROFILES.Jupiter;
+    const ishtaPlanetObj = planets[primaryPlanetId];
+    const h5 = houses && houses[4] ? houses[4] : null;
+    const h5Lord = h5 ? h5.lordId : primaryPlanetId;
+    const h5Profile = DEITY_PROFILES[h5Lord] || DEITY_PROFILES.Jupiter;
+    const moonP = planets.Moon;
+    const isUnk = Boolean(birthInput && birthInput.unknownTime);
+
+    const chartTrace = occupants.length
+      ? `Atmakaraka (highest-degree soul planet) is ${ak.planetId} (${ak.dms}), forming Karakamsa in ${jaimini.karakamsa.rashi.english} (${jaimini.karakamsa.rashi.id}) inside your D9 soul chart. Its 12th house (${ishtaSign.english}) is directly occupied by ${occupants.join(' & ')} in D9—pointing directly to ${profile.deityName}.`
+      : `Atmakaraka (highest-degree soul planet) is ${ak.planetId} (${ak.dms}), forming Karakamsa in ${jaimini.karakamsa.rashi.english} (${jaimini.karakamsa.rashi.id}) inside your D9 soul chart. Its 12th house (${ishtaSign.english}) is unoccupied in D9, so its sign ruler ${ishtaSign.ruler} determines your Ishta Devata (${profile.deityName}).`;
+
+    const personalWhy = `${profile.affinityQualities} In your main chart, ${primaryPlanetId} sits in ${isUnk ? ishtaPlanetObj.rashi.english : `House ${ishtaPlanetObj.d1House} (${ishtaPlanetObj.rashi.english})`} (${ishtaPlanetObj.dignity.split('(')[0].trim()}), meaning connecting with ${profile.deityName} directly strengthens your ${primaryPlanetId}-aligned clarity and calm.`;
+
+    const dailySupport = {
+      bhava5Sign: h5 ? h5.rashi : ishtaSign,
+      bhava5Lord: h5Lord,
+      bhava5DeityName: h5Profile.deityName,
+      nakshatraId: moonP && moonP.nakshatra ? moonP.nakshatra.id : '',
+      nakshatraDeity: moonP && moonP.nakshatra ? moonP.nakshatra.deity : '',
+      dailyWhy: h5
+        ? `Your 5th house of daily prayer & mantra (Purva Punya) falls in ${h5.rashi.english}, guided by ${h5Lord} (${h5Profile.deityName}), while your birth Nakshatra ${moonP.nakshatra.id} carries the quiet backing of ${moonP.nakshatra.deity}.`
+        : ''
+    };
+
+    return {
+      deityName: profile.deityName,
+      devanagari: profile.devanagari,
+      planetId: primaryPlanetId,
+      coInfluences,
+      determinationMethod,
+      karakamsaSign: jaimini.karakamsa.rashi,
+      ishtaSign,
+      akPlanetId: ak.planetId,
+      akDms: ak.dms,
+      akHouse: ak.d1House,
+      coreVirtues: profile.coreVirtues,
+      affinityReason: personalWhy,
+      chartTrace,
+      mantraDevanagari: profile.mantraDevanagari,
+      mantraTranslit: profile.mantraTranslit,
+      bestDay: profile.bestDay,
+      simplePractice: profile.simplePractice,
+      dailySupport,
+      unknownTimeNote: isUnk
+        ? 'Note: Because exact birth time is unknown, D9 Navamsa subdivisions (which shift every ~2 hours) are approximate. Your 5th-to-Moon emotional devotion and Moon Nakshatra guardian remain dependable.'
+        : ''
     };
   }
 
@@ -2438,6 +2609,8 @@
     interpretDashaPeriod,
     buildActiveDashaBlend,
     DASHA_LIFE_ARCHETYPES,
+    DEITY_PROFILES,
+    calculateDeityAffinity,
     buildSimpleProfileContent,
     calculateKundaliMilan,
     getAspectedHouses,

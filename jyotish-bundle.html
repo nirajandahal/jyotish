@@ -7314,6 +7314,169 @@ body[data-entry="frontdoor"] .front-door-wrap {
   }
 }
 
+/* Personal Deity Affinity (Ishta Devata) & Inline Dasha Switcher */
+.deity-affinity-card {
+  border-left: 4px solid var(--saffron);
+}
+
+.deity-hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  margin: 8px 0 12px;
+}
+
+.deity-title-lg {
+  font-size: 1.24rem;
+  color: var(--text-primary);
+  margin: 2px 0;
+}
+
+.deity-mantra-box {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--saffron-soft);
+  border: 1px solid var(--border-strong);
+  margin-top: 8px;
+}
+
+.deity-overview-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  margin-top: 4px;
+}
+
+.dasha-switcher-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  margin: 8px 0 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dasha-switcher-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dasha-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dasha-switcher-select {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.dasha-subpill-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ls-document,
+.ls-chapter,
+.deity-affinity-card,
+.deity-hero-row,
+.deity-overview-strip {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dasha-subpill {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.dasha-subpill:hover {
+  border-color: var(--saffron);
+  color: var(--text-primary);
+}
+
+.dasha-subpill.active {
+  background: var(--saffron-soft);
+  border-color: var(--saffron);
+  color: var(--saffron);
+  font-weight: 700;
+}
+
+.dasha-subpill.is-now:not(.active) {
+  border-color: var(--border-strong);
+}
+
+@media (max-width: 600px) {
+  .ls-chapter-current {
+    padding: 14px 12px;
+  }
+  .dasha-switcher-strip {
+    padding: 10px 10px;
+  }
+  .dasha-nav-controls {
+    width: 100%;
+  }
+  .dasha-switcher-select {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}
+
+
 
 </style>
 </head>
@@ -10799,6 +10962,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
       yogas,
       sav,
       jaimini,
+      deityAffinity: calculateDeityAffinity(enrichedPlanets, vargas.D9, houses, jaimini, birthInput),
       panchadhaMatrix
     };
   }
@@ -11451,6 +11615,176 @@ body[data-entry="frontdoor"] .front-door-wrap {
         signIdx: karakamsaSignIdx,
         rashi: Lore.RASHIS[karakamsaSignIdx]
       }
+    };
+  }
+
+  /**
+   * Ishta Devata & Personal Prayer Affinity (12th from D9 Karakamsa + 5th House Bhakti Seat)
+   */
+  const DEITY_PROFILES = {
+    Sun: {
+      deityName: 'Lord Rama / Surya Narayana',
+      devanagari: 'श्री राम · सूर्य नारायण',
+      coreVirtues: 'Dharma (integrity), luminous clarity, righteous courage & steady inner vitality',
+      affinityQualities: 'You connect naturally with leadership rooted in truth, morning discipline, and living with a clear conscience rather than chasing approval.',
+      mantraDevanagari: 'ॐ नमो भगवते रामाय',
+      mantraTranslit: 'Om Namo Bhagavate Ramaya (or Surya Arghya at sunrise)',
+      bestDay: 'Sunday morning',
+      simplePractice: 'Offer fresh water toward the morning sun or sit quietly for 3 minutes setting one honest intention for the day.'
+    },
+    Moon: {
+      deityName: 'Goddess Gauri (Parvati) / Lord Krishna',
+      devanagari: 'माँ गौरी · श्री कृष्ण',
+      coreVirtues: 'Emotional peace, gentle devotion, compassion, nurturing grace & intuition',
+      affinityQualities: 'Your heart responds best to loving, heartfelt prayer over rigid ritual—devotion softens anxiety and turns sensitivity into quiet warmth.',
+      mantraDevanagari: 'ॐ नमः शिवाय · ॐ क्लीं कृष्णाय नमः',
+      mantraTranslit: 'Om Namah Shivaya (or Om Namo Bhagavate Vasudevaya)',
+      bestDay: 'Monday morning or evening',
+      simplePractice: 'Pause for slow breathing near water or moonlight, practice gratitude toward mothers/elders, or offer clean water/milk.'
+    },
+    Mars: {
+      deityName: 'Lord Hanuman / Kartikeya (Skanda)',
+      devanagari: 'श्री हनुमान · कार्तिकेय',
+      coreVirtues: 'Fearless protection, selfless strength, mental focus & overcoming inner doubt',
+      affinityQualities: 'High drive lives in your chart—praying to Hanuman channels restlessness, frustration, or protective energy into calm, courageous service.',
+      mantraDevanagari: 'ॐ हनुमते नमः',
+      mantraTranslit: 'Om Hanumate Namah (or reading Hanuman Chalisa)',
+      bestDay: 'Tuesday or Saturday morning',
+      simplePractice: 'Channel physical stamina into purposeful action, keep your word carefully, and help someone who feels vulnerable or stuck.'
+    },
+    Mercury: {
+      deityName: 'Lord Vishnu (Narayana)',
+      devanagari: 'श्री महाविष्णु · नारायण',
+      coreVirtues: 'Discerning wisdom, balanced speech, adaptability & harmonious stewardship',
+      affinityQualities: 'Your mind seeks understanding and coherence—Vishnu devotion calms overthinking, sharpens practical judgment, and brings steadiness through change.',
+      mantraDevanagari: 'ॐ नमो भगवते वासुदेवाय',
+      mantraTranslit: 'Om Namo Bhagavate Vasudevaya',
+      bestDay: 'Wednesday morning',
+      simplePractice: 'Practice truthful, gentle speech, study a meaningful verse, or care for plants and students.'
+    },
+    Jupiter: {
+      deityName: 'Lord Shiva (Dakshinamurthy) / Guru Dattatreya',
+      devanagari: 'श्री दक्षिणामूर्ति शिव · दत्तात्रेय',
+      coreVirtues: 'Supreme wisdom, stillness, ethical guidance, blessing & expansive grace',
+      affinityQualities: 'You naturally seek meaning, mentors, and higher truth—worshiping Guru-forms like Shiva Dakshinamurthy deepens insight and protects sound decisions.',
+      mantraDevanagari: 'ॐ नमः शिवाय · ॐ गुरुवे नमः',
+      mantraTranslit: 'Om Namah Shivaya (or Om Brihaspataye Namah)',
+      bestDay: 'Thursday morning',
+      simplePractice: 'Honor teachers and elders, read wisdom texts quietly, or share knowledge freely without expecting praise.'
+    },
+    Venus: {
+      deityName: 'Goddess Mahalakshmi (Devi Annapurna)',
+      devanagari: 'माँ महालक्ष्मी',
+      coreVirtues: 'Grace, harmony, joyful abundance, artistic beauty & loving gratitude',
+      affinityQualities: 'You thrive when devotion feels warm, aesthetic, and life-affirming—honoring Lakshmi aligns inner peace, relationships, and respectful prosperity.',
+      mantraDevanagari: 'ॐ श्रीं महालक्ष्म्यै नमः',
+      mantraTranslit: 'Om Shrim Mahalakshmyai Namah',
+      bestDay: 'Friday morning or evening',
+      simplePractice: 'Keep your living space clean and welcoming, light an evening lamp with gratitude, and treat close relationships gently.'
+    },
+    Saturn: {
+      deityName: 'Lord Shiva (Mahakala / Shankara) & Shani Dev',
+      devanagari: 'श्री महादेव · शनिदेव',
+      coreVirtues: 'Endurance, humility, karmic patience, detachment & compassionate service',
+      affinityQualities: 'Because you carry deep responsibility and lessons earned over time, surrendering perfectionism to Shiva brings profound relief, strength, and quiet dignity.',
+      mantraDevanagari: 'ॐ नमः शिवाय',
+      mantraTranslit: 'Om Namah Shivaya (or Maha Mrityunjaya Mantra)',
+      bestDay: 'Saturday evening or Monday morning',
+      simplePractice: 'Serve working people, elders, or anyone carrying heavy burdens respectfully; light a sesame-oil diya with patience.'
+    },
+    Rahu: {
+      deityName: 'Goddess Durga (Maa Chandi)',
+      devanagari: 'माँ दुर्गा',
+      coreVirtues: 'Fierce clarity, protection from illusion, breaking mental fog & bold renewal',
+      affinityQualities: 'When unconventional ambitions or anxious overthinking run high, Maa Durga acts as an unshakeable shield—cutting confusion cleanly into focused courage.',
+      mantraDevanagari: 'ॐ दुं दुर्गायै नमः',
+      mantraTranslit: 'Om Dum Durgayei Namah',
+      bestDay: 'Tuesday, Friday, or Saturday evening',
+      simplePractice: 'Notice where fear or comparison clouds judgment, simplify one overwhelming habit, and donate cleanly in silence.'
+    },
+    Ketu: {
+      deityName: 'Lord Ganesha (Vighnaharta)',
+      devanagari: 'श्री विघ्नहर्ता गणेश',
+      coreVirtues: 'Quiet intuition, removing hidden obstacles, wisdom & grounded new beginnings',
+      affinityQualities: 'Your soul carries deep intuitive or past-life depth—beginning steps with Ganesha clears subtle blocks and keeps spiritual insight practical and joyful.',
+      mantraDevanagari: 'ॐ गं गणपतये नमः',
+      mantraTranslit: 'Om Gam Ganapataye Namah',
+      bestDay: 'Wednesday or Tuesday morning',
+      simplePractice: 'Before starting important tasks, take three slow breaths with gratitude and let go of worrying about what cannot be controlled.'
+    }
+  };
+
+  function calculateDeityAffinity(planets, d9Varga, houses, jaimini, birthInput) {
+    if (!planets || !d9Varga || !jaimini || !jaimini.atmakaraka) return null;
+    const ak = jaimini.atmakaraka;
+    const karakamsaIdx = jaimini.karakamsa.signIdx;
+    const ishtaSignIdx = (karakamsaIdx + 11) % 12; // 12th house from Karakamsa in D9 Navamsa
+    const ishtaSign = Lore.RASHIS[ishtaSignIdx];
+
+    const occupants = Lore.PLANET_ORDER.filter((pid) => d9Varga.planets[pid] && d9Varga.planets[pid].signIdx === ishtaSignIdx);
+    let primaryPlanetId = ishtaSign.ruler;
+    let determinationMethod = 'Sign Ruler';
+    let coInfluences = [];
+
+    if (occupants.length > 0) {
+      const rank = [...occupants].sort((a, b) => {
+        const scA = (planets[a] && planets[a].dignityScore) || 0;
+        const scB = (planets[b] && planets[b].dignityScore) || 0;
+        if (scB !== scA) return scB - scA;
+        return Lore.PLANET_ORDER.indexOf(a) - Lore.PLANET_ORDER.indexOf(b);
+      });
+      primaryPlanetId = rank[0];
+      coInfluences = rank.slice(1);
+      determinationMethod = 'Direct Planet in 12th from Karakamsa';
+    }
+
+    const profile = DEITY_PROFILES[primaryPlanetId] || DEITY_PROFILES.Jupiter;
+    const ishtaPlanetObj = planets[primaryPlanetId];
+    const h5 = houses && houses[4] ? houses[4] : null;
+    const h5Lord = h5 ? h5.lordId : primaryPlanetId;
+    const h5Profile = DEITY_PROFILES[h5Lord] || DEITY_PROFILES.Jupiter;
+    const moonP = planets.Moon;
+    const isUnk = Boolean(birthInput && birthInput.unknownTime);
+
+    const chartTrace = occupants.length
+      ? `Atmakaraka (highest-degree soul planet) is ${ak.planetId} (${ak.dms}), forming Karakamsa in ${jaimini.karakamsa.rashi.english} (${jaimini.karakamsa.rashi.id}) inside your D9 soul chart. Its 12th house (${ishtaSign.english}) is directly occupied by ${occupants.join(' & ')} in D9—pointing directly to ${profile.deityName}.`
+      : `Atmakaraka (highest-degree soul planet) is ${ak.planetId} (${ak.dms}), forming Karakamsa in ${jaimini.karakamsa.rashi.english} (${jaimini.karakamsa.rashi.id}) inside your D9 soul chart. Its 12th house (${ishtaSign.english}) is unoccupied in D9, so its sign ruler ${ishtaSign.ruler} determines your Ishta Devata (${profile.deityName}).`;
+
+    const personalWhy = `${profile.affinityQualities} In your main chart, ${primaryPlanetId} sits in ${isUnk ? ishtaPlanetObj.rashi.english : `House ${ishtaPlanetObj.d1House} (${ishtaPlanetObj.rashi.english})`} (${ishtaPlanetObj.dignity.split('(')[0].trim()}), meaning connecting with ${profile.deityName} directly strengthens your ${primaryPlanetId}-aligned clarity and calm.`;
+
+    const dailySupport = {
+      bhava5Sign: h5 ? h5.rashi : ishtaSign,
+      bhava5Lord: h5Lord,
+      bhava5DeityName: h5Profile.deityName,
+      nakshatraId: moonP && moonP.nakshatra ? moonP.nakshatra.id : '',
+      nakshatraDeity: moonP && moonP.nakshatra ? moonP.nakshatra.deity : '',
+      dailyWhy: h5
+        ? `Your 5th house of daily prayer & mantra (Purva Punya) falls in ${h5.rashi.english}, guided by ${h5Lord} (${h5Profile.deityName}), while your birth Nakshatra ${moonP.nakshatra.id} carries the quiet backing of ${moonP.nakshatra.deity}.`
+        : ''
+    };
+
+    return {
+      deityName: profile.deityName,
+      devanagari: profile.devanagari,
+      planetId: primaryPlanetId,
+      coInfluences,
+      determinationMethod,
+      karakamsaSign: jaimini.karakamsa.rashi,
+      ishtaSign,
+      akPlanetId: ak.planetId,
+      akDms: ak.dms,
+      akHouse: ak.d1House,
+      coreVirtues: profile.coreVirtues,
+      affinityReason: personalWhy,
+      chartTrace,
+      mantraDevanagari: profile.mantraDevanagari,
+      mantraTranslit: profile.mantraTranslit,
+      bestDay: profile.bestDay,
+      simplePractice: profile.simplePractice,
+      dailySupport,
+      unknownTimeNote: isUnk
+        ? 'Note: Because exact birth time is unknown, D9 Navamsa subdivisions (which shift every ~2 hours) are approximate. Your 5th-to-Moon emotional devotion and Moon Nakshatra guardian remain dependable.'
+        : ''
     };
   }
 
@@ -12651,6 +12985,8 @@ body[data-entry="frontdoor"] .front-door-wrap {
     interpretDashaPeriod,
     buildActiveDashaBlend,
     DASHA_LIFE_ARCHETYPES,
+    DEITY_PROFILES,
+    calculateDeityAffinity,
     buildSimpleProfileContent,
     calculateKundaliMilan,
     getAspectedHouses,
@@ -17969,6 +18305,135 @@ body[data-entry="frontdoor"] .front-door-wrap {
     const activePast = data.pastChapters.slice(-5);
     const yearOutlook = (state.timeframeOutlook && state.timeframeOutlook.year) || null;
     const activeJump = state.sgmActiveJump || 'sgm-overview';
+    const kundali = state.kundali;
+    const nowJD = Eph.toJulianDayUTC(
+      new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, new Date().getUTCDate(),
+      new Date().getUTCHours(), new Date().getUTCMinutes(), new Date().getUTCSeconds(), 0
+    );
+    const tz = (state.birthInput && Number.isFinite(state.birthInput.tz)) ? state.birthInput.tz : 5.75;
+    const dashaSystem = state.dashaSystem === 'yogini' ? 'yogini' : 'vimshottari';
+
+    // Determine currently selected Dasha (Mahadasha + Antardasha) for switching inside 03 RIGHT NOW
+    let storyDashaView = null;
+    if (dashaSystem === 'yogini') {
+      const yRoot = kundali.yoginiRoot || Engine.buildYoginiDashaRoot(kundali.planets.Moon.siderealLon, kundali.jd, tz);
+      const yList = yRoot.periods.slice(0, 16);
+      const curYIdx = Math.max(0, yList.findIndex((yp) => nowJD >= yp.startJD && nowJD < yp.endJD));
+      let selYIdx = curYIdx;
+      let selSubIdx = -1;
+      if (state.storyDashaKey && state.storyDashaKey.startsWith('yogini:')) {
+        const parts = state.storyDashaKey.split(':');
+        const parsedY = Number(parts[1]);
+        if (Number.isInteger(parsedY) && parsedY >= 0 && parsedY < yList.length) selYIdx = parsedY;
+        if (parts[2] !== undefined && parts[2] !== '') {
+          const parsedS = Number(parts[2]);
+          if (Number.isInteger(parsedS)) selSubIdx = parsedS;
+        }
+      }
+      const chosenY = yList[selYIdx] || yList[0];
+      const subsY = Engine.generateYoginiSubDashas(chosenY, yRoot.tzOffset);
+      const activeSubYIdx = subsY.findIndex((s) => nowJD >= s.startJD && nowJD < s.endJD);
+      const resolvedSubIdx = (selSubIdx >= 0 && selSubIdx < subsY.length)
+        ? selSubIdx
+        : (activeSubYIdx >= 0 ? activeSubYIdx : 0);
+      const chosenSubY = subsY[resolvedSubIdx] || chosenY;
+      const yArch = Engine.YOGINI_ARCHETYPES || {};
+      const mainArch = yArch[chosenY.yogini] || {};
+      const subArch = yArch[chosenSubY.yogini] || mainArch;
+      const isLiveNow = nowJD >= chosenY.startJD && nowJD < chosenY.endJD && nowJD >= chosenSubY.startJD && nowJD < chosenSubY.endJD;
+      const natalP = kundali.planets[chosenSubY.planet] || kundali.planets[chosenY.planet];
+
+      storyDashaView = {
+        system: 'yogini',
+        idx: selYIdx,
+        total: yList.length,
+        curIdx: curYIdx,
+        isLiveNow,
+        kickerLabel: isLiveNow ? '03 · RIGHT NOW & THIS YEAR (YOGINI)' : '03 · SWITCHED YOGINI CHAPTER PREVIEW',
+        headline: `${chosenY.yogini} (${chosenY.planet}) · ${chosenSubY.yogini} (${chosenSubY.planet})`,
+        mainRange: `${chosenY.startLabel} – ${chosenY.endLabel}`,
+        subRange: `${chosenSubY.startLabel} – ${chosenSubY.endLabel}`,
+        lead: `${mainArch.vibe || `${chosenY.yogini} cycle shaped by ${chosenY.planet}.`}`,
+        paragraphs: [
+          `In the 36-year Yogini Dasha clock, ${chosenY.yogini} (${chosenY.planet}) sets the overarching season (${chosenY.startLabel}–${chosenY.endLabel}), while ${chosenSubY.yogini} (${chosenSubY.planet}) refines day-to-day focus through ${chosenSubY.endLabel}.`,
+          `In your chart, ${natalP.id} sits in ${data.isUnk ? natalP.rashi.english : `House ${natalP.d1House} (${natalP.rashi.english})`}, steering energy toward ${data.isUnk ? natalP.rashi.traits.split(',').slice(0, 2).join(' and ').toLowerCase() : houseDomainShort(natalP.d1House)}. Practical focus: ${subArch.focus || mainArch.focus || 'Stay steady and consistent.'}`
+        ],
+        simpleWhy: `Yogini Dasha divides life into rapid 36-year cycles across 8 archetypes (Mangala through Sankata), helping spotlight shorter turning points alongside Vimshottari.`,
+        panditWhy: `Yogini MD: ${chosenY.yogini} (${chosenY.planet}, ${chosenY.startLabel}–${chosenY.endLabel}); Sub: ${chosenSubY.yogini} (${chosenSubY.planet}, ${chosenSubY.startLabel}–${chosenSubY.endLabel}); Natal ${natalP.id} in ${natalP.rashi.id}${data.isUnk ? '' : ` H${natalP.d1House}`}.`,
+        options: yList.map((yp, i) => {
+          const stLbl = yp.endJD <= nowJD ? 'PAST' : (yp.startJD <= nowJD && yp.endJD > nowJD ? 'NOW' : 'NEXT');
+          return { value: `yogini:${i}`, label: `[${stLbl}] ${yp.yogini} (${yp.planet}) · ${yp.startLabel.split(' ').slice(-1)[0]}–${yp.endLabel.split(' ').slice(-1)[0]}` };
+        }),
+        selectedOptionVal: `yogini:${selYIdx}`,
+        subPills: subsY.map((s, si) => ({
+          key: `yogini:${selYIdx}:${si}`,
+          label: `${s.yogini} (${s.planet.slice(0, 2)})`,
+          active: si === resolvedSubIdx,
+          isNow: nowJD >= s.startJD && nowJD < s.endJD,
+          title: `${s.yogini} (${s.planet}) · ${s.startLabel} → ${s.endLabel}`
+        }))
+      };
+    } else {
+      const mList = kundali.dashaRoot.periods || [];
+      const curMIdx = Math.max(0, mList.findIndex((mp) => nowJD >= mp.startJD && nowJD < mp.endJD));
+      let selMIdx = curMIdx;
+      let selSubIdx = -1;
+      if (state.storyDashaKey && state.storyDashaKey.startsWith('vim:')) {
+        const parts = state.storyDashaKey.split(':');
+        const parsedM = Number(parts[1]);
+        if (Number.isInteger(parsedM) && parsedM >= 0 && parsedM < mList.length) selMIdx = parsedM;
+        if (parts[2] !== undefined && parts[2] !== '') {
+          const parsedS = Number(parts[2]);
+          if (Number.isInteger(parsedS)) selSubIdx = parsedS;
+        }
+      }
+      const chosenM = mList[selMIdx] || mList[0];
+      const subsM = Engine.generateSubDashas(chosenM, tz);
+      const activeSubMIdx = subsM.findIndex((s) => nowJD >= s.startJD && nowJD < s.endJD);
+      const resolvedSubIdx = (selSubIdx >= 0 && selSubIdx < subsM.length)
+        ? selSubIdx
+        : (activeSubMIdx >= 0 ? activeSubMIdx : 0);
+      const chosenSubM = subsM[resolvedSubIdx] || chosenM;
+      const isLiveNow = nowJD >= chosenM.startJD && nowJD < chosenM.endJD && nowJD >= chosenSubM.startJD && nowJD < chosenSubM.endJD;
+      const interp = Engine.interpretDashaPeriod(chosenSubM, kundali);
+      const mdNatal = kundali.planets[chosenM.planet];
+      const adNatal = kundali.planets[chosenSubM.planet];
+
+      storyDashaView = {
+        system: 'vimshottari',
+        idx: selMIdx,
+        total: mList.length,
+        curIdx: curMIdx,
+        isLiveNow,
+        kickerLabel: isLiveNow ? '03 · RIGHT NOW & THIS YEAR' : '03 · SWITCHED DASHA CHAPTER PREVIEW',
+        headline: `${chosenM.planet} Chapter · ${chosenSubM.planet} Season`,
+        mainRange: `${chosenM.startLabel} – ${chosenM.endLabel}`,
+        subRange: `${chosenSubM.startLabel} – ${chosenSubM.endLabel}`,
+        lead: isLiveNow ? data.currentChapter.summaryLead : interp.plainMeaning,
+        paragraphs: isLiveNow
+          ? data.currentChapter.paragraphs
+          : [
+              `During ${chosenM.planet} Mahadasha (${chosenM.startLabel}–${chosenM.endLabel}) with ${chosenSubM.planet} Antardasha (${chosenSubM.startLabel}–${chosenSubM.endLabel}), themes around ${mdNatal.id} (${data.isUnk ? mdNatal.rashi.english : `House ${mdNatal.d1House}: ${houseDomainShort(mdNatal.d1House)}`}) blend with ${adNatal.id} (${data.isUnk ? adNatal.rashi.english : `House ${adNatal.d1House}: ${houseDomainShort(adNatal.d1House)}`}).`,
+              `${interp.growthHabit} Watchout: ${interp.watchoutTip}`
+            ],
+        simpleWhy: isLiveNow ? data.currentChapter.simpleWhy : `${chosenM.planet} sets the multi-year climate while ${chosenSubM.planet} acts as the daily focus window through ${chosenSubM.endLabel}.`,
+        panditWhy: `MD: ${chosenM.planet} (${mdNatal.rashi.id}${data.isUnk ? '' : ` H${mdNatal.d1House}`}, ${chosenM.startLabel}–${chosenM.endLabel}) · AD: ${chosenSubM.planet} (${adNatal.rashi.id}${data.isUnk ? '' : ` H${adNatal.d1House}`}, ${chosenSubM.startLabel}–${chosenSubM.endLabel}).`,
+        options: mList.map((mp, i) => {
+          const stLbl = mp.endJD <= nowJD ? 'PAST' : (mp.startJD <= nowJD && mp.endJD > nowJD ? 'NOW' : 'NEXT');
+          return { value: `vim:${i}`, label: `[${stLbl}] ${mp.planet} Mahadasha · ${mp.startLabel.split(' ').slice(-1)[0]}–${mp.endLabel.split(' ').slice(-1)[0]}` };
+        }),
+        selectedOptionVal: `vim:${selMIdx}`,
+        subPills: subsM.map((s, si) => ({
+          key: `vim:${selMIdx}:${si}`,
+          label: `${s.planet} (${s.startLabel.split(' ').slice(-1)[0]})`,
+          active: si === resolvedSubIdx,
+          isNow: nowJD >= s.startJD && nowJD < s.endJD,
+          title: `${chosenM.planet}–${s.planet} · ${s.startLabel} → ${s.endLabel}`
+        }))
+      };
+    }
+
+    const deity = kundali.deityAffinity || (typeof Engine.calculateDeityAffinity === 'function' ? Engine.calculateDeityAffinity(kundali.planets, kundali.vargas.D9, kundali.houses, kundali.jaimini, kundali.birthInput) : null);
 
     const triadHeadline = data.isUnk
       ? `${data.moonP.rashi.english} Moon & ${data.moonP.nakshatra.id} Nakshatra, paired with a ${data.sunP.rashi.english} core.`
@@ -18033,6 +18498,17 @@ body[data-entry="frontdoor"] .front-door-wrap {
               </div>
             </div>
 
+            ${deity ? `
+              <div class="deity-overview-strip">
+                <div style="font-size:0.86rem;">
+                  <span class="muted">🙏 Guiding Deity Affinity (<em>Ishta Devata</em>):</span>
+                  <strong style="margin-left:4px;">${esc(deity.deityName)}</strong>
+                  <span class="badge badge-gold" style="margin-left:6px; font-size:0.7rem;">via ${esc(deity.planetId)}</span>
+                </div>
+                <button type="button" class="btn-secondary btn-compact" id="btn-jump-deity-story">See Affinity &amp; Reason ↓</button>
+              </div>
+            ` : ''}
+
             ${data.isUnk ? `
               <div class="unknown-time-notice">
                 <strong>Birth Time Unknown — Transparent Mode:</strong> Your Moon sign (<strong>${esc(data.moonP.rashi.english)}</strong>), Nakshatra (<strong>${esc(data.moonP.nakshatra.id)}</strong>), planetary positions, and Dasha chapter timeline remain dependable. House cusps and Rising Sign (Ascendant) are treated as approximate rather than guessed.
@@ -18085,21 +18561,51 @@ body[data-entry="frontdoor"] .front-door-wrap {
             </div>
           </section>
 
-          <!-- 3. RIGHT NOW & THIS YEAR -->
+          <!-- 3. RIGHT NOW & THIS YEAR (INTERACTIVE DASHA SYSTEM + CHAPTER SWITCHER) -->
           <section class="sgm-section ls-chapter ls-chapter-current" id="sgm-right-now">
             <div class="ls-current-banner">
               <div>
-                <div class="ls-chapter-kicker">03 · RIGHT NOW &amp; THIS YEAR</div>
-                <h3 class="font-vedic ls-chapter-title" style="margin-bottom:2px;">${esc(data.md.planet)} Chapter · ${esc(data.ad.planet)} Season</h3>
+                <div class="ls-chapter-kicker">${esc(storyDashaView.kickerLabel)}</div>
+                <h3 class="font-vedic ls-chapter-title" style="margin-bottom:2px;">${esc(storyDashaView.headline)}</h3>
               </div>
               <div class="ls-current-dates font-mono">
-                <span>Main Chapter: ${esc(data.currentChapter.mdRange)}</span>
-                <span>Sub-Period: ${esc(data.currentChapter.adRange)}</span>
+                <span>Main Chapter: ${esc(storyDashaView.mainRange)}</span>
+                <span>Sub-Period: ${esc(storyDashaView.subRange)}</span>
               </div>
             </div>
-            <p class="ls-current-lead">${esc(data.currentChapter.summaryLead)}</p>
-            ${data.currentChapter.paragraphs.map((p) => `<p class="ls-narrative-p">${esc(p)}</p>`).join('')}
-            ${renderWhyToggleHtml('current_ch3', data.currentChapter.simpleWhy, data.currentChapter.panditWhy, state)}
+
+            <div class="dasha-switcher-strip" aria-label="Switch Dasha System and Chapter">
+              <div class="dasha-switcher-top">
+                <div class="cal-toggle" role="tablist" aria-label="Dasha Clock System">
+                  <button type="button" class="cal-btn ${dashaSystem === 'vimshottari' ? 'active' : ''}" data-dasha-system="vimshottari">Vimshottari (120 Yr)</button>
+                  <button type="button" class="cal-btn ${dashaSystem === 'yogini' ? 'active' : ''}" data-dasha-system="yogini">Yogini (36 Yr)</button>
+                </div>
+                <div class="dasha-nav-controls">
+                  <button type="button" class="btn-secondary btn-compact" data-story-dasha-nav="prev" ${storyDashaView.idx <= 0 ? 'disabled' : ''}>‹ Prev</button>
+                  <select class="dasha-switcher-select" data-story-dasha-select aria-label="Switch Dasha Chapter">
+                    ${storyDashaView.options.map((opt) => `<option value="${esc(opt.value)}" ${opt.value === storyDashaView.selectedOptionVal ? 'selected' : ''}>${esc(opt.label)}</option>`).join('')}
+                  </select>
+                  <button type="button" class="btn-secondary btn-compact" data-story-dasha-nav="next" ${storyDashaView.idx >= storyDashaView.total - 1 ? 'disabled' : ''}>Next ›</button>
+                  ${!storyDashaView.isLiveNow ? `<button type="button" class="btn-primary btn-compact" data-story-dasha-nav="current">🎯 Active Now</button>` : ''}
+                </div>
+              </div>
+              <div class="dasha-subpill-row" role="tablist" aria-label="Switch Sub-Period (Antardasha)">
+                ${storyDashaView.subPills.map((sp) => `
+                  <button type="button"
+                    class="dasha-subpill ${sp.active ? 'active' : ''} ${sp.isNow ? 'is-now' : ''}"
+                    data-story-subdasha="${esc(sp.key)}"
+                    title="${esc(sp.title)}">${esc(sp.label)}${sp.isNow ? ' · Now' : ''}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <p class="ls-current-lead">${esc(storyDashaView.lead)}</p>
+            ${storyDashaView.paragraphs.map((p) => `<p class="ls-narrative-p">${esc(p)}</p>`).join('')}
+            ${renderWhyToggleHtml('current_ch3', storyDashaView.simpleWhy, storyDashaView.panditWhy, state)}
+
+            <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+              <button type="button" class="btn-secondary btn-compact" data-switch-tab="dasha">Open Full 5-Level Dasha Explorer →</button>
+            </div>
 
             ${varshaHtml}
 
@@ -18215,6 +18721,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
             </div>
 
             ${extras.numerologyCardHtml || ''}
+            ${extras.deityHtml || ''}
             ${extras.ratnaHtml || ''}
 
             <!-- BRIDGE CTA TO DEEP WORKSPACE -->
@@ -19117,6 +19624,63 @@ body[data-entry="frontdoor"] .front-door-wrap {
         });
       }
     }
+  }
+
+  function renderDeityAffinityCardHtml(kundali) {
+    const d = kundali.deityAffinity || (typeof Engine.calculateDeityAffinity === 'function'
+      ? Engine.calculateDeityAffinity(kundali.planets, kundali.vargas.D9, kundali.houses, kundali.jaimini, kundali.birthInput)
+      : null);
+    if (!d) return '';
+    return `
+      <div class="card deity-affinity-card" style="margin-bottom:16px;">
+        <div class="card-title">
+          <span>🙏 Which Deity Should You Pray To? — Personal Affinity (<em>Ishta Devata</em>)</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-saffron">${esc(d.planetId)} Affinity</span>
+            ${detailSidebarBtn('deity', '📖 Read Deity & Reason in Detail →')}
+          </div>
+        </div>
+
+        <div class="deity-hero-row">
+          <div>
+            <div class="step-box-label">Primary Spiritual Affinity · ${esc(d.devanagari)}</div>
+            <h3 class="font-vedic deity-title-lg">${esc(d.deityName)}</h3>
+            <div class="muted" style="font-size:0.83rem;"><strong>Core Virtues:</strong> ${esc(d.coreVirtues)}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge badge-gold">Best Day: ${esc(d.bestDay)}</span>
+            ${d.coInfluences && d.coInfluences.length ? `<span class="badge badge-neutral">Also touches: ${esc(d.coInfluences.join(', '))}</span>` : ''}
+          </div>
+        </div>
+
+        ${d.unknownTimeNote ? `<div class="muted" style="font-size:0.79rem; margin-bottom:8px; padding:7px 10px; border-radius:8px; background:var(--bg-surface-inset); border:1px solid var(--border-subtle);">${esc(d.unknownTimeNote)}</div>` : ''}
+
+        <div class="grid-2">
+          <div class="step-box">
+            <div class="step-box-label">✨ Why This Deity Resonates With You (Plain English)</div>
+            <div style="font-size:0.86rem; line-height:1.58;">${esc(d.affinityReason)}</div>
+            <div class="muted" style="font-size:0.79rem; margin-top:7px; line-height:1.5;">
+              <strong>Chart Basis:</strong> ${esc(d.chartTrace)}
+            </div>
+          </div>
+          <div class="step-box">
+            <div class="step-box-label">🕉️ Daily Prayer &amp; Supporting Guardian</div>
+            <div class="deity-mantra-box">
+              <div class="font-devanagari" style="font-size:1rem; font-weight:700; color:var(--marigold-bright);">${esc(d.mantraDevanagari)}</div>
+              <div style="font-size:0.8rem; margin-top:2px;">${esc(d.mantraTranslit)}</div>
+            </div>
+            <div style="font-size:0.83rem; margin-top:8px; line-height:1.54;">
+              <strong>Simple Practice:</strong> ${esc(d.simplePractice)}
+            </div>
+            ${d.dailySupport && d.dailySupport.dailyWhy ? `
+              <div class="muted" style="font-size:0.78rem; margin-top:6px; line-height:1.48;">
+                <strong>Daily Mind &amp; Mantra Support:</strong> ${esc(d.dailySupport.dailyWhy)}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function renderRatnaCardHtml(kundali) {
@@ -20347,6 +20911,8 @@ body[data-entry="frontdoor"] .front-door-wrap {
           <button type="button" class="btn-secondary" data-action="share-url-trigger">🔗 Share Link</button>
         </div>
       </div>
+
+      ${renderDeityAffinityCardHtml(kundali, state)}
     `;
 
     // ---- PANDIT / STUDY MODE VIEW ----
@@ -20548,6 +21114,8 @@ body[data-entry="frontdoor"] .front-door-wrap {
 
       ${renderPanchadhaMatrixHtml(kundali)}
 
+      ${renderDeityAffinityCardHtml(kundali, state)}
+
       ${renderRatnaCardHtml(kundali, state)}
 
       ${yutiHtml}
@@ -20600,8 +21168,11 @@ body[data-entry="frontdoor"] .front-door-wrap {
       const selArch = yArch[selY.yogini] || {};
       const isSelActive = nowJD >= selY.startJD && nowJD < selY.endJD;
       const selPct = Math.max(0, Math.min(100, Math.round(((nowJD - selY.startJD) / Math.max(0.01, selY.endJD - selY.startJD)) * 100)));
+      const selIdxY = Math.max(0, yList.findIndex((p) => p.lineage.join('>') === selY.lineage.join('>')));
       const first8 = yRoot.periods.slice(0, 8);
       const yTotalDays = first8.reduce((acc, p) => acc + Math.max(1, p.endJD - p.startJD), 0) || 1;
+      const prevYKey = selIdxY > 0 ? yList[selIdxY - 1].lineage.join('>') : '';
+      const nextYKey = selIdxY < yList.length - 1 ? yList[selIdxY + 1].lineage.join('>') : '';
 
       const container = document.getElementById('dasha-explorer-container');
       container.innerHTML = `
@@ -20617,8 +21188,9 @@ body[data-entry="frontdoor"] .front-door-wrap {
               const spanRatio = Math.max(5, ((yp.endJD - yp.startJD) / yTotalDays) * 100);
               const isNow = nowJD >= yp.startJD && nowJD < yp.endJD;
               const isPast = nowJD >= yp.endJD;
+              const isSelSeg = yPath.length === 0 && selY && selY.lineage.join('>') === yp.lineage.join('>');
               return `
-                <button type="button" class="dasha-tl-seg ${isNow ? 'now' : ''} ${isPast ? 'past' : 'future'}"
+                <button type="button" class="dasha-tl-seg ${isNow ? 'now' : ''} ${isPast ? 'past' : 'future'} ${isSelSeg ? 'selected' : ''}"
                   style="flex:${spanRatio.toFixed(2)} 1 0%; --tl-color:${semanticPlanetDot(yp.planet)};"
                   data-yogini-inspect="${esc(yp.lineage.join('>'))}"
                   title="${esc(yp.yogini)} (${esc(yp.planet)}) · ${esc(yp.startLabel)} → ${esc(yp.endLabel)}">
@@ -20638,7 +21210,24 @@ body[data-entry="frontdoor"] .front-door-wrap {
               ${readDetailBtn('dasha', '📖 How Dashas Work →')}
             </div>
           </div>
-          <div class="muted" style="font-size:0.84rem; line-height:1.55; margin-bottom:10px; padding:8px 10px; border-radius:10px; background:rgba(217,119,6,0.06); border:1px solid var(--border-subtle);">
+          <div class="dasha-switcher-strip" style="margin:6px 0 10px;">
+            <div class="dasha-switcher-top">
+              <span class="step-box-label" style="margin:0;">Switch Yogini Chapter</span>
+              <div class="dasha-nav-controls">
+                <button type="button" class="btn-secondary btn-compact" data-yogini-inspect="${esc(prevYKey)}" ${!prevYKey ? 'disabled' : ''}>‹ Prev</button>
+                <select class="dasha-switcher-select" data-dasha-select="yogini" aria-label="Switch Yogini Period">
+                  ${yList.map((yp) => {
+                    const key = yp.lineage.join('>');
+                    const st = nowJD >= yp.endJD ? 'PAST' : (nowJD >= yp.startJD && nowJD < yp.endJD ? 'NOW' : 'NEXT');
+                    return `<option value="${esc(key)}" ${key === selY.lineage.join('>') ? 'selected' : ''}>[${st}] ${esc(yp.yogini)} (${esc(yp.planet)}) · ${esc(yp.startLabel.split(' ').slice(-1)[0])}–${esc(yp.endLabel.split(' ').slice(-1)[0])}</option>`;
+                  }).join('')}
+                </select>
+                <button type="button" class="btn-secondary btn-compact" data-yogini-inspect="${esc(nextYKey)}" ${!nextYKey ? 'disabled' : ''}>Next ›</button>
+                ${!isSelActive ? `<button type="button" class="btn-primary btn-compact" data-dasha-active-now="yogini">🎯 Active Now</button>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="muted" style="font-size:0.84rem; line-height:1.55; margin-bottom:10px; padding:8px 10px; border-radius:10px; background:var(--saffron-soft); border:1px solid var(--border-subtle);">
             <strong>What is Yogini Dasha?</strong> Think of Dashas as life’s weather seasons. While your birth chart shows your lifelong strengths, Yogini Dasha cycles every 36 years through 8 quick-moving planetary chapters—showing which themes step onto center stage right now.
           </div>
           ${isSelActive ? `
@@ -20763,6 +21352,13 @@ body[data-entry="frontdoor"] .front-door-wrap {
       `;
     }).join('');
 
+    const inspectedIdx = Math.max(0, list.findIndex((p) => p.lineage.join('>') === inspectedPeriod.lineage.join('>')));
+    const prevDashaKey = inspectedIdx > 0 ? list[inspectedIdx - 1].lineage.join('>') : '';
+    const nextDashaKey = inspectedIdx < list.length - 1 ? list[inspectedIdx + 1].lineage.join('>') : '';
+    const subPreviewList = (inspectedPeriod && inspectedPeriod.level < 4)
+      ? Engine.generateSubDashas(inspectedPeriod, kundali.dashaRoot.tzOffset)
+      : [];
+
     const container = document.getElementById('dasha-explorer-container');
     container.innerHTML = `
       ${systemToggleHtml}
@@ -20776,7 +21372,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
           </div>
         </div>
         ${activeBlend ? `<p class="prose-block" style="margin:4px 0 10px; line-height:1.6;">${esc(activeBlend.seasonNarrative)}</p>` : ''}
-        <div class="muted" style="font-size:0.84rem; line-height:1.58; margin-bottom:12px; padding:10px 12px; border-radius:10px; background:rgba(217,119,6,0.06); border:1px solid var(--border-subtle);">
+        <div class="muted" style="font-size:0.84rem; line-height:1.58; margin-bottom:12px; padding:10px 12px; border-radius:10px; background:var(--saffron-soft); border:1px solid var(--border-subtle);">
           <strong>Understanding Your Timing (What Is a Dasha?):</strong> Think of your Kundali as the blueprint of a house, and <strong>Dasha</strong> as which rooms have the lights switched on during a specific season of life. The big timeline bar below shows your multi-year <em>Mahadasha</em> (major theme), while sub-periods below it (<em>Antardasha</em> &amp; <em>Pratyantardasha</em>) fine-tune which specific goals, relationships, or shifts show up month by month.
         </div>
         <div class="dasha-tl-track" role="list" aria-label="120-Year Dasha Timeline">
@@ -20788,7 +21384,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
         </div>
       </div>
 
-      <!-- 2. CLEAN EDITORIAL SPOTLIGHT (NO BOX SOUP) -->
+      <!-- 2. CLEAN EDITORIAL SPOTLIGHT WITH DIRECT DASHA SWITCHER -->
       <div class="card-elevated" style="margin-bottom:16px;">
         <div class="card-title">
           <span>${isInspectedActive ? '🔥 Happening Now' : '🔍 Chapter Preview'}: ${entityLink('planet', interp.planet, `${interp.planet} (${interp.sanskrit})`)} — ${esc(interp.lineageStr)}</span>
@@ -20796,6 +21392,36 @@ body[data-entry="frontdoor"] .front-door-wrap {
             ${signalPillHtml(kundali.deductions[interp.planet] ? kundali.deductions[interp.planet].statusTone : 'effort')}
             ${pinBtnHtml(`dasha-${interp.planet}`, `Dasha Period: ${interp.lineageStr}`, interp.plainMeaning)}
           </div>
+        </div>
+
+        <div class="dasha-switcher-strip" style="margin:6px 0 10px;">
+          <div class="dasha-switcher-top">
+            <span class="step-box-label" style="margin:0;">Switch ${esc(currentLevelName)}</span>
+            <div class="dasha-nav-controls">
+              <button type="button" class="btn-secondary btn-compact" data-dasha-inspect="${esc(prevDashaKey)}" ${!prevDashaKey ? 'disabled' : ''}>‹ Prev</button>
+              <select class="dasha-switcher-select" data-dasha-select="vimshottari" aria-label="Switch Vimshottari Dasha Period">
+                ${list.map((p) => {
+                  const key = p.lineage.join('>');
+                  const st = nowJD >= p.endJD ? 'PAST' : (nowJD >= p.startJD && nowJD < p.endJD ? 'NOW' : 'NEXT');
+                  const yrSpan = `${p.startLabel.split(' ').slice(-1)[0]}–${p.endLabel.split(' ').slice(-1)[0]}`;
+                  return `<option value="${esc(key)}" ${key === inspectedPeriod.lineage.join('>') ? 'selected' : ''}>[${st}] ${esc(p.planet)} · ${esc(yrSpan)}</option>`;
+                }).join('')}
+              </select>
+              <button type="button" class="btn-secondary btn-compact" data-dasha-inspect="${esc(nextDashaKey)}" ${!nextDashaKey ? 'disabled' : ''}>Next ›</button>
+              ${!isInspectedActive || dashaPath.length > 0 ? `<button type="button" class="btn-primary btn-compact" data-dasha-active-now="vimshottari">🎯 Active Now</button>` : ''}
+            </div>
+          </div>
+          ${subPreviewList.length ? `
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <span class="muted" style="font-size:0.74rem; font-weight:600;">Jump inside ${esc(inspectedPeriod.planet)}'s sub-periods:</span>
+              <div class="dasha-subpill-row" role="group" aria-label="Sub-periods inside selected Dasha">
+                ${subPreviewList.map((sp, si) => {
+                  const isSubNow = nowJD >= sp.startJD && nowJD < sp.endJD;
+                  return `<button type="button" class="dasha-subpill ${isSubNow ? 'is-now' : ''}" data-dasha-jump-sub="${inspectedIdx}:${si}" title="${esc(sp.lineage.join(' → '))} · ${esc(sp.startLabel)} → ${esc(sp.endLabel)}">${esc(sp.planet)} (${esc(sp.startLabel.split(' ').slice(-1)[0])})${isSubNow ? ' · Now' : ''}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
         </div>
 
         ${isInspectedActive ? `
@@ -21405,6 +22031,8 @@ body[data-entry="frontdoor"] .front-door-wrap {
           </table>
         </div>
       </div>
+
+      ${renderDeityAffinityCardHtml(kundali, state)}
     `;
   }
 
@@ -22638,6 +23266,56 @@ body[data-entry="frontdoor"] .front-door-wrap {
             <button type="button" class="btn-secondary" data-open-guide="yogas">Read Yogas &amp; Jaimini Guide →</button>
             <button type="button" class="btn-primary" id="btn-drawer-done">← Return to Yogas Page</button>
           </div>
+        `
+      };
+    }
+
+    // 5B. ISHTA DEVATA & PRAYER AFFINITY DETAIL SIDEBAR
+    if (key === 'deity') {
+      const d = k.deityAffinity || (typeof Engine.calculateDeityAffinity === 'function'
+        ? Engine.calculateDeityAffinity(k.planets, k.vargas.D9, k.houses, k.jaimini, k.birthInput)
+        : null);
+      if (!d) return null;
+      return {
+        kicker: 'Personal Spiritual Affinity · Ishta Devata (Jaimini + Parashari)',
+        title: `${d.deityName} (${d.devanagari})`,
+        body: `
+          <div class="personal-signifies-box">
+            <div class="step-box-label">🙏 Why This Deity Matches Your Chart</div>
+            <div>${esc(d.affinityReason)}</div>
+          </div>
+
+          ${d.unknownTimeNote ? `<div class="unknown-time-notice">${esc(d.unknownTimeNote)}</div>` : ''}
+
+          <div class="step-box" style="margin-bottom:12px;">
+            <div class="step-box-label">1. Step-by-Step Chart Derivation (Ishta Devata)</div>
+            <p style="margin:4px 0 0; font-size:0.86rem; line-height:1.58;">${esc(d.chartTrace)}</p>
+            <div class="muted" style="font-size:0.8rem; margin-top:6px;">
+              <strong>Method:</strong> ${esc(d.determinationMethod)} · <strong>Karakamsa (D9):</strong> ${esc(d.karakamsaSign.english)} · <strong>12th from Karakamsa:</strong> ${esc(d.ishtaSign.english)}
+            </div>
+          </div>
+
+          <div class="step-box" style="margin-bottom:12px;">
+            <div class="step-box-label">2. Mantra, Best Day &amp; Everyday Practice</div>
+            <div class="deity-mantra-box" style="margin-bottom:8px;">
+              <div class="font-devanagari" style="font-size:1.05rem; font-weight:700; color:var(--marigold-bright);">${esc(d.mantraDevanagari)}</div>
+              <div style="font-size:0.82rem; margin-top:2px;">${esc(d.mantraTranslit)}</div>
+            </div>
+            <ul class="guide-list" style="margin:4px 0 0;">
+              <li><strong>Core Virtues Awakened:</strong> ${esc(d.coreVirtues)}</li>
+              <li><strong>Best Weekly Day:</strong> ${esc(d.bestDay)}</li>
+              <li><strong>Practical Daily Devotion:</strong> ${esc(d.simplePractice)}</li>
+            </ul>
+          </div>
+
+          ${d.dailySupport && d.dailySupport.dailyWhy ? `
+            <div class="step-box" style="margin-bottom:14px;">
+              <div class="step-box-label">3. Supporting Daily Mantra &amp; Emotional Guardian (5th House + Moon Nakshatra)</div>
+              <p style="margin:4px 0 0; font-size:0.85rem; line-height:1.58;">${esc(d.dailySupport.dailyWhy)}</p>
+            </div>
+          ` : ''}
+
+          <button type="button" class="btn-primary" id="btn-drawer-done">← Return to Reading</button>
         `
       };
     }
@@ -24821,6 +25499,12 @@ body[data-entry="frontdoor"] .front-door-wrap {
       </section>
     `;
 
+    const deityHtml = `
+      <section id="story-deity-affinity" style="margin-top:12px;" aria-label="Personal Deity Affinity">
+        ${renderDeityAffinityCardHtml(kundali, state)}
+      </section>
+    `;
+
     const ratnaHtml = `
       <section style="margin-top:12px;" aria-label="Gemstones and Remedies">
         ${renderRatnaCardHtml(kundali, state)}
@@ -24872,7 +25556,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
         </section>
 
         <!-- "STARS GET ME" INSPIRED CALM EDITORIAL FIRST READING (STICKY LEFT NAV + 5 SECTIONS) -->
-        ${global.JyotishLifeStory ? global.JyotishLifeStory.renderEditorialReadingHtml(state, { chartCardHtml, numerologyCardHtml, ratnaHtml }) : `${chartCardHtml}${numerologyCardHtml}${ratnaHtml}`}
+        ${global.JyotishLifeStory ? global.JyotishLifeStory.renderEditorialReadingHtml(state, { chartCardHtml, numerologyCardHtml, ratnaHtml, deityHtml }) : `${chartCardHtml}${numerologyCardHtml}${deityHtml}${ratnaHtml}`}
       `;
     }
 
@@ -25787,6 +26471,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
     showGochar: false,
     dashaPath: [],
     inspectedDashaKey: null,
+    storyDashaKey: null,
     encyclopediaTab: 'guides',
     learnTopic: 'kundali',
     learnSandbox: {
@@ -26286,6 +26971,7 @@ body[data-entry="frontdoor"] .front-door-wrap {
 
     if (syncDailyToMoon) {
       state.selectedDailyRashi = state.kundali.planets.Moon.rashiIndex;
+      state.storyDashaKey = null;
     }
 
     // Update header telemetry & compact profile summary bar
@@ -28280,11 +28966,32 @@ body[data-entry="frontdoor"] .front-door-wrap {
         return;
       }
 
-      // 6. Dasha Decoupled Inspection (Click card -> highlight in place)
+      // 6. Dasha Decoupled Inspection (Click card or Prev/Next -> highlight in place)
       const dashaCard = ev.target.closest('[data-dasha-inspect]');
       if (dashaCard) {
-        state.inspectedDashaKey = dashaCard.getAttribute('data-dasha-inspect');
-        UI.renderDashaPanel(state);
+        const dKey = dashaCard.getAttribute('data-dasha-inspect');
+        if (dKey) {
+          state.inspectedDashaKey = dKey;
+          UI.renderDashaPanel(state);
+        }
+        return;
+      }
+      const dashaJumpSub = ev.target.closest('[data-dasha-jump-sub]');
+      if (dashaJumpSub) {
+        const parts = (dashaJumpSub.getAttribute('data-dasha-jump-sub') || '').split(':');
+        const pIdx = Number(parts[0]);
+        const cIdx = Number(parts[1]);
+        if (Number.isInteger(pIdx) && Number.isInteger(cIdx)) {
+          state.dashaPath = [...state.dashaPath, pIdx];
+          let targetList = state.kundali.dashaRoot.periods;
+          state.dashaPath.forEach((step) => {
+            const chosen = targetList[step] || targetList[0];
+            if (chosen && chosen.level < 4) targetList = Engine.generateSubDashas(chosen, state.kundali.dashaRoot.tzOffset);
+          });
+          const subItem = targetList[cIdx];
+          state.inspectedDashaKey = subItem ? subItem.lineage.join('>') : null;
+          UI.renderDashaPanel(state);
+        }
         return;
       }
 
@@ -28513,11 +29220,58 @@ body[data-entry="frontdoor"] .front-door-wrap {
         return;
       }
 
-      // Dasha System Switcher (Vimshottari 120 Yr | Yogini 36 Yr) & Yogini Controls
+      // Dasha System Switcher (Vimshottari 120 Yr | Yogini 36 Yr), My Story & Dasha Explorer Switchers
       const dSysBtn = ev.target.closest('[data-dasha-system]');
       if (dSysBtn) {
+        const yPos = window.scrollY;
         state.dashaSystem = dSysBtn.getAttribute('data-dasha-system') === 'yogini' ? 'yogini' : 'vimshottari';
+        state.storyDashaKey = null;
         UI.renderDashaPanel(state);
+        if (state.activeTab === 'story') {
+          UI.renderStoryPanel(state);
+          window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        }
+        return;
+      }
+      const storyDashaNav = ev.target.closest('[data-story-dasha-nav]');
+      if (storyDashaNav) {
+        const yPos = window.scrollY;
+        const dir = storyDashaNav.getAttribute('data-story-dasha-nav');
+        const sel = document.querySelector('[data-story-dasha-select]');
+        if (dir === 'current') {
+          state.storyDashaKey = null;
+        } else if (sel && sel.options.length) {
+          const curIdx = sel.selectedIndex;
+          const nextIdx = dir === 'prev' ? Math.max(0, curIdx - 1) : Math.min(sel.options.length - 1, curIdx + 1);
+          state.storyDashaKey = sel.options[nextIdx].value;
+        }
+        UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      const storySubBtn = ev.target.closest('[data-story-subdasha]');
+      if (storySubBtn) {
+        const yPos = window.scrollY;
+        state.storyDashaKey = storySubBtn.getAttribute('data-story-subdasha') || null;
+        UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      const dashaNowBtn = ev.target.closest('[data-dasha-active-now]');
+      if (dashaNowBtn) {
+        if (dashaNowBtn.getAttribute('data-dasha-active-now') === 'yogini') {
+          state.yoginiPath = [];
+          state.inspectedYoginiKey = null;
+        } else {
+          state.dashaPath = [];
+          state.inspectedDashaKey = null;
+        }
+        UI.renderDashaPanel(state);
+        return;
+      }
+      if (ev.target.id === 'btn-jump-deity-story') {
+        const target = document.getElementById('story-deity-affinity');
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       const yDrillBtn = ev.target.closest('[data-yogini-drill]');
@@ -28537,8 +29291,11 @@ body[data-entry="frontdoor"] .front-door-wrap {
       }
       const yInspBtn = ev.target.closest('[data-yogini-inspect]');
       if (yInspBtn) {
-        state.inspectedYoginiKey = yInspBtn.getAttribute('data-yogini-inspect');
-        UI.renderDashaPanel(state);
+        const key = yInspBtn.getAttribute('data-yogini-inspect');
+        if (key) {
+          state.inspectedYoginiKey = key;
+          UI.renderDashaPanel(state);
+        }
         return;
       }
 
@@ -29130,6 +29887,23 @@ body[data-entry="frontdoor"] .front-door-wrap {
     });
 
     document.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.hasAttribute('data-story-dasha-select')) {
+        const yPos = window.scrollY;
+        state.storyDashaKey = ev.target.value || null;
+        UI.renderStoryPanel(state);
+        window.requestAnimationFrame(() => window.scrollTo(0, yPos));
+        return;
+      }
+      if (ev.target && ev.target.hasAttribute('data-dasha-select')) {
+        const sys = ev.target.getAttribute('data-dasha-select');
+        if (sys === 'yogini') {
+          state.inspectedYoginiKey = ev.target.value || null;
+        } else {
+          state.inspectedDashaKey = ev.target.value || null;
+        }
+        UI.renderDashaPanel(state);
+        return;
+      }
       if (ev.target && ev.target.hasAttribute('data-lab-lagna')) {
         const yPos = window.scrollY;
         state.learnSandbox.lagnaSign = Number(ev.target.value) || 0;

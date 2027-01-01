@@ -7110,3 +7110,166 @@ body[data-entry="frontdoor"] .front-door-wrap {
   }
 }
 
+/* Personal Deity Affinity (Ishta Devata) & Inline Dasha Switcher */
+.deity-affinity-card {
+  border-left: 4px solid var(--saffron);
+}
+
+.deity-hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  margin: 8px 0 12px;
+}
+
+.deity-title-lg {
+  font-size: 1.24rem;
+  color: var(--text-primary);
+  margin: 2px 0;
+}
+
+.deity-mantra-box {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--saffron-soft);
+  border: 1px solid var(--border-strong);
+  margin-top: 8px;
+}
+
+.deity-overview-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  margin-top: 4px;
+}
+
+.dasha-switcher-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  margin: 8px 0 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dasha-switcher-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dasha-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dasha-switcher-select {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.dasha-subpill-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ls-document,
+.ls-chapter,
+.deity-affinity-card,
+.deity-hero-row,
+.deity-overview-strip {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dasha-subpill {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.dasha-subpill:hover {
+  border-color: var(--saffron);
+  color: var(--text-primary);
+}
+
+.dasha-subpill.active {
+  background: var(--saffron-soft);
+  border-color: var(--saffron);
+  color: var(--saffron);
+  font-weight: 700;
+}
+
+.dasha-subpill.is-now:not(.active) {
+  border-color: var(--border-strong);
+}
+
+@media (max-width: 600px) {
+  .ls-chapter-current {
+    padding: 14px 12px;
+  }
+  .dasha-switcher-strip {
+    padding: 10px 10px;
+  }
+  .dasha-nav-controls {
+    width: 100%;
+  }
+  .dasha-switcher-select {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}
+
+
